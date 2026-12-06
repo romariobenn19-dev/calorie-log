@@ -223,6 +223,8 @@ dialog.ph{border:0;border-radius:14px;padding:0;max-width:min(92vw,560px);backgr
 <section class="band">
  <h2>Full-body calisthenics</h2>
  <p class="mut" style="margin:0 0 4px">3 sets of each, resting <span id="restt">60–90 seconds</span>. Type the reps (or seconds) you did. Hit the target on all 3 sets and you level up automatically.</p>
+ <button type="button" class="gold" id="wstart" style="width:100%;min-height:60px;font-size:19px;margin:10px 0 4px">▶ Start guided workout</button>
+ <p class="mut" style="margin:0 0 10px;text-align:center">Timers, rest countdowns and voice cues walk you through every set. Or type your reps below.</p>
  <div id="fitcard" class="fit"></div>
  <div id="exlist"></div>
  <div class="row" style="align-items:end;margin-top:14px"><label class="mut" style="display:grid;gap:4px">Minutes<input id="tmin" type="number" inputmode="numeric" value="35"></label><button class="go" id="tdone">Finish workout</button></div>
@@ -413,9 +415,26 @@ dialog.ph{border:0;border-radius:14px;padding:0;max-width:min(92vw,560px);backgr
 </main>
 
 <style data-k>
-.toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:6;background:#121a33;color:#fff;border-radius:12px;padding:8px 8px 8px 16px;display:flex;gap:10px;align-items:center;box-shadow:0 8px 24px rgba(0,0,0,.25);max-width:calc(100% - 32px)}
+#player{position:fixed;inset:0;z-index:20;background:#00267f;color:#fff;display:flex;flex-direction:column;padding:calc(12px + env(safe-area-inset-top)) 18px calc(16px + env(safe-area-inset-bottom));overflow:auto}
+#player.rest{background:#0b1433}#player.done{background:#00267f}
+.pl-top{display:flex;justify-content:space-between;align-items:center;gap:8px}.pl-top button{background:rgba(255,255,255,.14);color:#fff;min-height:40px;padding:0 14px}
+.pl-bar{height:6px;border-radius:3px;background:rgba(255,255,255,.2);margin:12px 0 4px;overflow:hidden}.pl-bar i{display:block;height:100%;background:var(--gold);transition:width .3s}
+.pl-steps{display:flex;gap:4px;margin:6px 0 0}.pl-steps i{flex:1;height:4px;border-radius:2px;background:rgba(255,255,255,.2)}.pl-steps i.d{background:var(--gold)}.pl-steps i.c{background:#fff}
+.pl-main{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:6px;padding:10px 0}
+.pl-kicker{font-size:15px;letter-spacing:.06em;text-transform:uppercase;opacity:.8;margin:0}
+.pl-name{font-size:clamp(28px,8vw,40px);font-weight:800;line-height:1.1;margin:0;text-wrap:balance}
+.pl-big{font-size:clamp(72px,24vw,120px);font-weight:800;line-height:1;font-variant-numeric:tabular-nums;margin:4px 0;color:var(--gold)}
+.pl-ring{width:230px;height:230px;position:relative}.pl-ring svg{position:absolute;inset:0;transform:rotate(-90deg)}.pl-ring .pl-big{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;margin:0;font-size:68px}
+.pl-cues{list-style:none;padding:0;margin:6px 0 0;text-align:left;max-width:420px;font-size:16px;opacity:.92}.pl-cues li{margin:5px 0;padding-left:22px;position:relative}.pl-cues li::before{content:"✓";position:absolute;left:0;color:var(--gold);font-weight:800}
+.pl-next{margin-top:8px;padding:12px 14px;border-radius:14px;background:rgba(255,255,255,.1);text-align:left;width:100%;max-width:440px}
+.pl-step{display:flex;align-items:center;gap:16px;justify-content:center;margin:8px 0}.pl-step button{width:60px;height:60px;border-radius:50%;font-size:28px;background:rgba(255,255,255,.14);color:#fff;padding:0}
+.pl-step output{font-size:64px;font-weight:800;min-width:2ch;font-variant-numeric:tabular-nums}
+.pl-acts{display:grid;gap:10px}.pl-acts .row{margin:0}.pl-acts button{min-height:56px;font-size:18px}.pl-acts .ghost{background:rgba(255,255,255,.14);color:#fff}
+.pl-sum{width:100%;max-width:440px;text-align:left;list-style:none;padding:0;margin:8px 0}.pl-sum li{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid rgba(255,255,255,.15)}
+.toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:30;background:#121a33;color:#fff;border-radius:12px;padding:8px 8px 8px 16px;display:flex;gap:10px;align-items:center;box-shadow:0 8px 24px rgba(0,0,0,.25);max-width:calc(100% - 32px)}
 .toast button{background:var(--gold);color:#121a33}
 </style>
+<div id="player" hidden data-k></div>
 <dialog class="ph" id="phview" data-k><img alt="Meal photo"><div><button type="button" id="phdel" style="color:var(--bad)">Delete photo</button><button type="button" class="go" id="phclose">Close</button></div></dialog>
 <div class="toast" id="toast" hidden data-k><span id="tmsg"></span><button id="tundo">Undo</button></div>
 
@@ -1259,9 +1278,92 @@ $('#exlist').onclick=e=>{const b=e.target.closest('[data-lv]');if(!b)return;cons
 $('#fitcard').onclick=e=>{if(e.target.id==='fitgo'){go('portions');$('#page').focus()}
  if(e.target.id==='fitset'){const old={...S.lv},F2=fitted();Object.assign(S.lv,F2.lv);draft={};save(5000);toast('Starting levels set',()=>{S.lv=old;save()})}};
 $('#tdays').onclick=e=>{const b=e.target.closest('[data-td]');if(!b)return;const d=+b.dataset.td;S.tdays=S.tdays.includes(d)?S.tdays.filter(x=>x!==d):[...S.tdays,d];if(!S.tdays.length)S.tdays=[d];save()};
+// ---------- guided workout player ----------
+const WARM=[['March in place',40,['Lift knees to hip height','Swing your arms','Breathe steadily']],['Arm circles',30,['Arms straight out to the sides','Small circles, getting bigger','Switch direction halfway']],['Hip circles',30,['Hands on hips, feet apart','Big slow circles','Switch direction halfway']],['Slow squats',30,['Sit back to a comfortable depth','Stand up tall and squeeze glutes','Slow and controlled']]];
+let PL=null;
+S.snd??=true;
+function restSecs(){const m=me();return m?m.age>=50?105:m.age>=35?75:60:75}
+function buildPlan(warm){const st=[];if(warm)WARM.forEach(([n,sec,c])=>st.push({t:'warm',n,sec,cues:c}));
+ const ks=Object.keys(PROG),R=restSecs();
+ ks.forEach((k,ki)=>{const L=PROG[k][1],i=Math.min(S.lv[k]??0,L.length-1),[n,tg,tm]=L[i];
+  for(let si=0;si<3;si++){st.push({t:'work',k,si,n,tg,tm:!!tm,lab:PROG[k][0]});if(!(ki===ks.length-1&&si===2))st.push({t:'rest',sec:si===2?R+15:R})}});
+ return st}
+let actx=null;
+function beep(f=880,d=.15){if(!S.snd)return;try{actx??=new (window.AudioContext||window.webkitAudioContext)();const o=actx.createOscillator(),g=actx.createGain();o.frequency.value=f;g.gain.value=.25;o.connect(g);g.connect(actx.destination);o.start();g.gain.exponentialRampToValueAtTime(.001,actx.currentTime+d);o.stop(actx.currentTime+d)}catch(e){}}
+function say(t){if(!S.snd||!('speechSynthesis' in window))return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.rate=1.02;speechSynthesis.speak(u)}catch(e){}}
+function buzz(p){try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}}
+let wlock=null;async function keepAwake(on){try{if(on&&'wakeLock' in navigator)wlock=await navigator.wakeLock.request('screen');else if(!on&&wlock){await wlock.release();wlock=null}}catch(e){}}
+document.addEventListener('visibilitychange',()=>{if(PL&&document.visibilityState==='visible')keepAwake(true)});
+function startPlayer(warm){PL={st:buildPlan(warm),i:-1,res:{},t0:Date.now(),paused:0,pauseAt:null};try{actx??=new (window.AudioContext||window.webkitAudioContext)();actx.resume()}catch(e){}
+ $('#player').hidden=false;document.body.style.overflow='hidden';keepAwake(true);nextStep()}
+function cur(){return PL.st[PL.i]}
+function nextWork(from){for(let j=from;j<PL.st.length;j++)if(PL.st[j].t!=='rest')return PL.st[j];return null}
+function nextStep(){PL.i++;const s=cur();if(!s){finishPlayer();return}
+ PL.ready=0;PL.endAt=null;PL.left=null;PL.val=null;
+ if(s.t==='rest'){PL.endAt=Date.now()+s.sec*1000;const nx=nextWork(PL.i+1);say(`Rest ${s.sec} seconds. Next, ${nx.n}${nx.t==='work'?`, set ${nx.si+1}`:''}`);beep(520,.25)}
+ else if(s.t==='warm'){PL.ready=Date.now()+3000;say(s.n)}
+ else if(s.tm){PL.ready=Date.now()+3000;say(`${s.n}. ${s.tg} seconds. Get ready`)}
+ else{PL.val=s.tg;PL.setStart=Date.now();say(`${s.n}. Set ${s.si+1}. ${s.tg} reps`);beep(880,.2);buzz(80)}
+ renderPlayer()}
+function tick(){if(!PL||PL.pauseAt)return;const s=cur();if(!s)return;const now=Date.now();
+ if(PL.ready){const r=Math.ceil((PL.ready-now)/1000);if(r!==PL.lastR){PL.lastR=r;if(r>0)beep(660,.1)}if(now>=PL.ready){PL.ready=0;PL.endAt=now+(s.t==='warm'?s.sec:s.tg)*1000;beep(990,.3);buzz(120);if(s.t!=='warm')say('Go')}renderPlayer();return}
+ if(PL.endAt){const r=Math.ceil((PL.endAt-now)/1000);if(r!==PL.lastR){PL.lastR=r;if(r<=3&&r>0)beep(660,.1);if(r===10&&s.t==='rest')say('10 seconds')}
+  if(now>=PL.endAt){beep(990,.35);buzz([100,60,100]);if(s.t==='work'){(PL.res[s.k]??=[])[s.si]=s.tg}nextStep();return}}
+ updTime()}
+setInterval(tick,200);
+function fmt(sec){sec=Math.max(0,Math.ceil(sec));return sec>=60?`${Math.floor(sec/60)}:${String(sec%60).padStart(2,'0')}`:String(sec)}
+function updTime(){if(!PL)return;const now=PL.pauseAt||Date.now(),el=$('#pl-el');if(el)el.textContent=fmt((now-PL.t0-PL.paused)/1000);const b=$('#pl-t');if(!b)return;const s=cur();
+ if(PL.ready){b.textContent=Math.max(1,Math.ceil((PL.ready-now)/1000));return}
+ if(PL.endAt){const left=(PL.endAt-now)/1000,tot=s.t==='rest'?s.sec:s.t==='warm'?s.sec:s.tg;b.textContent=fmt(left);const a=$('#pl-arc');if(a)a.setAttribute('stroke-dasharray',`${Math.max(0,left/tot)*666} 666`)}
+}
+function renderPlayer(){const box=$('#player');if(!PL){box.hidden=true;return}const s=cur(),works=PL.st.filter(x=>x.t==='work'),wi=PL.st.slice(0,PL.i).filter(x=>x.t==='work').length,pct=Math.round(PL.i/PL.st.length*100);
+ box.className=s.t==='rest'?'rest':'';
+ const top=`<div class="pl-top"><button type="button" data-pl="quit">✕ End</button><span class="num" style="font-weight:700">⏱ <span id="pl-el">0</span></span><button type="button" data-pl="snd">${S.snd?'🔊':'🔇'}</button></div>
+  <div class="pl-bar"><i style="width:${pct}%"></i></div><div class="pl-steps">${Object.keys(PROG).map(k=>{const d=(PL.res[k]||[]).filter(v=>v!=null).length;return `<i class="${d>=3?'d':s.k===k?'c':''}"></i>`}).join('')}</div>`;
+ const ring=(col)=>`<div class="pl-ring"><svg viewBox="0 0 230 230"><circle cx="115" cy="115" r="106" fill="none" stroke="rgba(255,255,255,.15)" stroke-width="14"/><circle id="pl-arc" cx="115" cy="115" r="106" fill="none" stroke="${col}" stroke-width="14" stroke-linecap="round" stroke-dasharray="666 666"/></svg><div class="pl-big" id="pl-t"></div></div>`;
+ const pause=`<button type="button" class="ghost" data-pl="pause">${PL.pauseAt?'▶ Resume':'❚❚ Pause'}</button>`;
+ let mid='',acts='';
+ if(s.t==='rest'){const nx=nextWork(PL.i+1),cues=(FORM[nx.n]||[]).filter(x=>!x.startsWith('Avoid')).slice(0,3);
+  mid=`<p class="pl-kicker">Rest</p>${ring('#5ad08b')}<div class="pl-next"><p class="pl-kicker" style="margin-bottom:4px">Next up${nx.t==='work'?` · set ${nx.si+1} of 3`:''}</p><p style="font-size:22px;font-weight:800;margin:0">${esc(nx.n)}</p><p style="margin:2px 0 0;opacity:.85">${nx.t==='work'?`Target ${nx.tg}${nx.tm?' seconds':' reps'}`:''}</p>${cues.length?`<ul class="pl-cues">${cues.map(c=>`<li>${esc(c)}</li>`).join('')}</ul>`:''}</div>`;
+  acts=`<div class="row"><button type="button" class="ghost" data-pl="add">+15 s</button><button type="button" class="gold" data-pl="skip">Skip rest ›</button></div>${pause}`}
+ else if(s.t==='warm'){mid=`<p class="pl-kicker">Warm-up · ${WARM.findIndex(w=>w[0]===s.n)+1} of ${WARM.length}</p><p class="pl-name">${esc(s.n)}</p>${PL.ready?`<p style="margin:8px 0 0;opacity:.85">Get ready</p><div class="pl-big" id="pl-t"></div>`:ring('var(--gold)')}<ul class="pl-cues">${s.cues.map(c=>`<li>${esc(c)}</li>`).join('')}</ul>`;
+  acts=`<button type="button" class="gold" data-pl="skip">Next ›</button><div class="row"><button type="button" class="ghost" data-pl="skipwarm">Skip warm-up</button>${pause}</div>`}
+ else{const cues=(FORM[s.n]||[]).filter(x=>!x.startsWith('Avoid')).slice(0,4),avoid=(FORM[s.n]||[]).find(x=>x.startsWith('Avoid'));
+  mid=`<p class="pl-kicker">${esc(s.lab)} · exercise ${Object.keys(PROG).indexOf(s.k)+1} of 6 · set ${s.si+1} of 3</p><p class="pl-name">${esc(s.n)}</p>`+
+   (s.tm?(PL.ready?`<p style="margin:8px 0 0;opacity:.85">Get ready</p><div class="pl-big" id="pl-t"></div>`:`${ring('var(--gold)')}<p style="margin:0;opacity:.85">Hold for ${s.tg} seconds</p>`)
+   :`<p style="margin:6px 0 0;opacity:.85">Target: <b>${s.tg} reps</b>. How many did you do?</p><div class="pl-step"><button type="button" data-pl="minus" aria-label="One less">−</button><output id="pl-val">${PL.val}</output><button type="button" data-pl="plus" aria-label="One more">+</button></div>`)+
+   `${cues.length?`<ul class="pl-cues">${cues.map(c=>`<li>${esc(c)}</li>`).join('')}</ul>`:''}${avoid?`<p style="margin:6px 0 0;color:#ffb4ab;font-size:15px;max-width:420px">${esc(avoid)}</p>`:''}`;
+  acts=s.tm?`<button type="button" class="gold" data-pl="stop">${PL.ready?'Start now':'✓ Done, stop here'}</button><div class="row"><button type="button" class="ghost" data-pl="skipex">Skip exercise</button>${pause}</div>`
+   :`<button type="button" class="gold" data-pl="done">✓ Done · ${PL.val} reps</button><div class="row"><button type="button" class="ghost" data-pl="skipex">Skip exercise</button>${pause}</div>`}
+ box.innerHTML=`${top}<div class="pl-main">${mid}</div><div class="pl-acts">${acts}</div>`;updTime()}
+function finishPlayer(){const mins=Math.max(5,Math.round((Date.now()-PL.t0-PL.paused)/6e4)),done=Object.entries(PL.res).filter(([,r])=>r.some(v=>v>0)),kc=Math.round(5*latestKg()*mins/60);
+ const ups=done.filter(([k,r])=>{const L=PROG[k][1],i=Math.min(S.lv[k]??0,L.length-1);return r.filter(v=>v>0).length>=3&&r.every(v=>v>=L[i][1])&&i<L.length-1&&!(k==='fin'&&(me()?.bmi||0)>=30)}).map(([k])=>{const n=PROG[k][1][Math.min(S.lv[k]??0,PROG[k][1].length-1)+1];return `${n[0]} (${n[1]}${n[2]?' s':' reps'})`});
+ PL.sum={mins,kc,done};say(ups.length?`Workout complete. You levelled up on ${ups.length} exercise${ups.length>1?'s':''}. Great work.`:'Workout complete. Great work.');beep(990,.5);buzz([120,80,120,80,240]);keepAwake(false);
+ const box=$('#player');box.className='done';
+ box.innerHTML=`<div class="pl-main"><p class="pl-kicker">Workout complete</p><p class="pl-name">💪 Great work</p>
+  <div style="display:flex;gap:26px;margin:10px 0"><div><div class="num" style="font-size:40px;font-weight:800;color:var(--gold)">${mins}</div>minutes</div><div><div class="num" style="font-size:40px;font-weight:800;color:var(--gold)">${kc}</div>cal burned</div><div><div class="num" style="font-size:40px;font-weight:800;color:var(--gold)">${done.length}</div>exercises</div></div>
+  <ul class="pl-sum">${done.map(([k,r])=>{const L=PROG[k][1],i=Math.min(S.lv[k]??0,L.length-1);return `<li><span>${esc(L[i][0])}</span><span class="num">${r.map(v=>v??'–').join(' / ')}${L[i][2]?' s':''}</span></li>`}).join('')}</ul>
+  ${ups.length?`<p style="margin:6px 0 0;font-size:18px"><b style="color:var(--gold)">Level up!</b> Next time: ${esc(ups.join(', '))}</p>`:'<p style="margin:6px 0 0;opacity:.85">Hit the target on all 3 sets of an exercise to unlock the next level.</p>'}</div>
+  <div class="pl-acts"><button type="button" class="gold" data-pl="save">Save workout</button><button type="button" class="ghost" data-pl="discard">Close without saving</button></div>`}
+function closePlayer(){PL=null;$('#player').hidden=true;$('#player').innerHTML='';document.body.style.overflow='';keepAwake(false);try{speechSynthesis.cancel()}catch(e){}}
+$('#wstart').onclick=()=>startPlayer(true);
+$('#player').onclick=e=>{const b=e.target.closest('[data-pl]');if(!b||!PL)return;const a=b.dataset.pl,s=cur();
+ if(a==='snd'){S.snd=!S.snd;LS.set('bcl_state',JSON.stringify(S));b.textContent=S.snd?'🔊':'🔇';if(!S.snd)try{speechSynthesis.cancel()}catch(e){}}
+ if(a==='quit'){if(!Object.keys(PL.res).length){if(confirm('End the workout?'))closePlayer()}else if(confirm('End the workout now? You can still save the sets you have done.'))finishPlayer()}
+ if(a==='pause'){if(PL.pauseAt){const d=Date.now()-PL.pauseAt;PL.paused+=d;if(PL.endAt)PL.endAt+=d;if(PL.ready)PL.ready+=d;PL.pauseAt=null}else PL.pauseAt=Date.now();renderPlayer()}
+ if(a==='add'&&PL.endAt){PL.endAt+=15000;updTime()}
+ if(a==='skip')nextStep();
+ if(a==='skipwarm'){while(cur()&&cur().t==='warm')PL.i++;PL.i--;nextStep()}
+ if(a==='minus'){PL.val=Math.max(0,PL.val-1);renderPlayer()}
+ if(a==='plus'){PL.val++;renderPlayer()}
+ if(a==='done'){(PL.res[s.k]??=[])[s.si]=PL.val;beep(990,.2);nextStep()}
+ if(a==='stop'){if(PL.ready){PL.ready=Date.now();tick()}else{(PL.res[s.k]??=[])[s.si]=Math.max(1,Math.round(s.tg-(PL.endAt-Date.now())/1000));nextStep()}}
+ if(a==='skipex'){const k=s.k;while(cur()&&(cur().k===k||cur().t==='rest'&&PL.st[PL.i+1]?.k===k))PL.i++;PL.i--;nextStep()}
+ if(a==='save'){draft={};for(const [k,r] of PL.sum.done)draft[k]=r.map(v=>v??0);$('#tmin').value=PL.sum.mins;closePlayer();$('#tdone').click()}
+ if(a==='discard')closePlayer()};
 $('#tdone').onclick=()=>{const done=Object.entries(draft).filter(([,r])=>r&&r.some(v=>v>0));if(!done.length){toast('Type the reps you did first');return}
  const min=Math.max(5,+$('#tmin').value||30),kcal=Math.round(5*latestKg()*min/60),ups=[];
- const detail=done.map(([k,r])=>{const L=PROG[k][1],i=Math.min(S.lv[k]??0,L.length-1),[n,t]=L[i],reps=r.filter(v=>v>0);if(reps.length>=3&&reps.every(v=>v>=t)&&i<L.length-1){S.lv[k]=i+1;ups.push(L[i+1][0])}return `${n} ${reps.join('/')}`}).join(' · ');
+ const detail=done.map(([k,r])=>{const L=PROG[k][1],i=Math.min(S.lv[k]??0,L.length-1),[n,t]=L[i],reps=r.filter(v=>v>0);if(reps.length>=3&&reps.every(v=>v>=t)&&i<L.length-1&&!(k==='fin'&&(me()?.bmi||0)>=30)){S.lv[k]=i+1;ups.push(L[i+1][0])}return `${n} ${reps.join('/')}`}).join(' · ');
  draft={};addEx({kind:'cal',name:'Calisthenics workout',min,kcal,detail});toast(ups.length?`Workout saved. Level up: ${ups.join(', ')}`:`Workout saved: about ${kcal} cal burned`)};
 $('#cadd').onclick=()=>{const i=+$('#ctype').value,min=+$('#cmin').value;if(!(min>0&&min<600))return;const [n,met]=CARDIO[i];$('#cmin').value='';addEx({kind:'cardio',name:n,min,kcal:Math.round(met*latestKg()*min/60)})};
 $('#exlog').onclick=e=>{const b=e.target.closest('[data-xdel]');if(!b)return;const L=S.ex[day],i=L.findIndex(x=>x.id===b.dataset.xdel),[it]=L.splice(i,1);save(5000);toast(`Removed ${it.name}`,()=>{L.splice(i,0,it);save()})};
