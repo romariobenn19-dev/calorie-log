@@ -94,6 +94,7 @@ h1,h2,h3,h4,.fstate,.exn b{text-wrap:balance}p,li{text-wrap:pretty}
 .hint button{min-height:38px;font-size:14px}
 </style>
 <section class="band">
+ <div id="coach1"></div>
  <h2>Add food</h2>
  <div class="chips" id="meals"></div>
  <div class="plt" id="plate" hidden></div>
@@ -136,6 +137,7 @@ dialog.ph{border:0;border-radius:14px;padding:0;max-width:min(92vw,560px);backgr
 .pi{display:grid;grid-template-columns:minmax(0,1fr) 84px 44px;gap:8px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
 .pi input{text-align:center;padding:4px;min-height:40px}.pi small{display:block;color:var(--mut);font-size:13px}
 .plt .tips2{margin:8px 0 0;padding-left:18px;font-size:14px}.plt .tips2 li{margin:2px 0}
+.coach{padding:12px 14px;border-radius:12px;background:var(--card);border-left:6px solid var(--gold);margin:0 0 12px}.coach.ok{border-left-color:var(--grn)}.coach.fast,.coach.slow{border-left-color:var(--bad)}
 .empty{padding:18px;border-radius:12px;background:var(--card);color:var(--mut)}
 </style>
 <section class="band">
@@ -367,6 +369,7 @@ dialog.ph{border:0;border-radius:14px;padding:0;max-width:min(92vw,560px);backgr
  <h2>Body weight</h2>
  <div class="chips" id="units"></div>
  <p id="wrate" style="margin:0 0 12px;padding:12px 14px;border-radius:12px;background:var(--card)" hidden></p>
+ <div id="coach2" style="margin:0 0 12px"></div>
  <form class="row3" id="wform"><input id="win" type="number" inputmode="decimal" step="0.1" placeholder="kg on the selected day"><button class="go">Log</button></form>
  <p class="mut" style="margin:8px 0 0">Steady readings: hard flat floor, scale showing 0.0 first, same time each morning.</p>
  <p id="wsum" style="margin:10px 0 0;font-weight:600"></p>
@@ -593,7 +596,9 @@ function swapFor(f){const n=f.n.toLowerCase();
 const foods=()=>[...S.foods.map(f=>({c:'mine',z:'M',r:'a',...f,mine:1})),...F];
 const byName=n=>foods().find(f=>f.n===n);
 const MEALS=['Breakfast','Lunch','Dinner','Snacks','Drinks'];
-const SPLIT={Breakfast:.25,Lunch:.35,Dinner:.30,Snacks:.10,Drinks:.05};
+const SPLIT={Breakfast:.20,Lunch:.35,Dinner:.30,Snacks:.10,Drinks:.05},SPLIT_FAST={Breakfast:0,Lunch:.45,Dinner:.40,Snacks:.10,Drinks:.05};
+const noBkfst=()=>fastH()>=14&&parseInt(S.fast.open)>=10;
+const split=()=>noBkfst()?SPLIT_FAST:SPLIT;
 const CUIS=[['all','All'],['B','Bajan'],['G','Guyanese'],['E','Everyday'],['treat','Treats'],['go','Go-to'],['drink','Drinks'],['M','Mine']];
 
 const key=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
@@ -607,7 +612,8 @@ let tab=(location.hash||'').slice(1)||SS.get('bcl_tab')||'today';if(!['today','t
 let meal=(h=>h<11?'Breakfast':h<16?'Lunch':h<21?'Dinner':'Snacks')(new Date().getHours());
 let cuis='all',pmeal='Lunch',sel=null,art=null,smp=null,undo=null;
 const total=k=>(S.log[k]||[]).reduce((a,e)=>a+e.kcal,0);
-const budget=m=>Math.round(S.goal*SPLIT[m]);
+const budget=m=>Math.round(S.goal*split()[m]);
+const pbudget=m=>budget(m)||Math.round(S.goal*.2);
 
 // ---------- fasting maths ----------
 const fastH=()=>parseInt(S.fast.plan),eatH=()=>24-fastH();
@@ -645,7 +651,7 @@ function renderSearch(){
  $('#res').innerHTML=list.map(f=>`<li><button type="button" data-f="${esc(f.n)}"><span>${esc(f.n)}${f.mine?' <small>(yours)</small>':''}</span><small><b class="num">${Math.round(f.k*f.u[0][1]/100)} cal</b> per ${esc(f.u[0][0])} · <span style="color:${RATE[f.r||'a'][1]};font-weight:600">${RATE[f.r||'a'][0]}</span></small></button></li>`).join('');
 }
 function suggest(f,m){
- const b=budget(m),share={starch:.4,protein:.35,meal:.85,fat:.1,veg:.1}[f.c];
+ const b=pbudget(m),share={starch:.4,protein:.35,meal:.85,fat:.1,veg:.1}[f.c];
  if(f.c==='veg')return{txt:'Veg: fill half your plate, 150 g or more.',g:150};
  if(f.c==='drink'){if(f.k<5)return{txt:'Zero or near-zero calories. Drink up.',g:null};const g=Math.round(S.goal*.05/f.k*100/5)*5;return{txt:`A drink that fits about 5% of your day: up to ${g} ml (${Math.round(S.goal*.05)} cal).`,g}}
  const kc=share?b*share:S.goal*.1,g=Math.max(5,Math.round(kc/f.k*100/5)*5),u=f.u[0],n=g/u[1];
@@ -675,7 +681,7 @@ function selInfo(){const kc=kcalOf();$('#kc').textContent=Math.round(kc);const f
 // ---------- plan my plate ----------
 let plate=[];try{plate=JSON.parse(SS.get('bcl_plate')||'[]')}catch(e){plate=[]}
 const SHARE={starch:.40,protein:.35,meal:.85,fat:.10};
-function balance(){const b=budget(meal),main=plate.filter(x=>SHARE[x.f.c]!=null),cnt={};main.forEach(x=>cnt[x.f.c]=(cnt[x.f.c]||0)+1);
+function balance(){const b=pbudget(meal),main=plate.filter(x=>SHARE[x.f.c]!=null),cnt={};main.forEach(x=>cnt[x.f.c]=(cnt[x.f.c]||0)+1);
  const veg=plate.some(x=>x.f.c==='veg');let room=b;
  plate.forEach(x=>{if(x.edit)return;const c=x.f.c;
   if(c==='veg')x.g=150;else if(c==='drink')x.g=x.f.k<5?(x.f.u[0][1]):Math.round(S.goal*.05/x.f.k*100/5)*5;else if(SHARE[c]==null)x.g=Math.max(5,Math.round(Math.min(S.goal*.1,b*.25)/x.f.k*100/5)*5)});
@@ -687,7 +693,7 @@ function balance(){const b=budget(meal),main=plate.filter(x=>SHARE[x.f.c]!=null)
 function handy(f,g){const u=f.u[0],n=g/u[1],uu=u[0].replace(/\s*\(.*?\)/g,'');const e=n>=.25?`${n<1?'about '+Math.max(.25,Math.round(n*4)/4):Math.round(n*10)/10} ${uu}`:'';
  const hn=f.c==='starch'?Math.max(.5,Math.round(g/150*2)/2):Math.max(.5,Math.round(g/100*2)/2),h=f.c==='starch'?`${hn} fist${hn>1?'s':''}`:f.c==='protein'?`${hn} palm${hn>1?'s':''}`:'';return[e,h].filter(Boolean).join(' · ')}
 function renderPlate(){const box=$('#plate');plate=plate.map(x=>x.f?x:{f:byName(x.n),g:x.g,edit:x.edit}).filter(x=>x.f);if(!plate.length){box.hidden=true;SS.set('bcl_plate','[]');return}
- balance();box.hidden=false;const b=budget(meal),tot=plate.reduce((a,x)=>a+x.f.k*x.g/100,0),sg=plate.reduce((a,x)=>a+(x.f.s||0)*x.g/100,0),sl=salt(plate.reduce((a,x)=>a+(x.f.na||0)*x.g/100,0));
+ balance();box.hidden=false;const b=pbudget(meal),tot=plate.reduce((a,x)=>a+x.f.k*x.g/100,0),sg=plate.reduce((a,x)=>a+(x.f.s||0)*x.g/100,0),sl=salt(plate.reduce((a,x)=>a+(x.f.na||0)*x.g/100,0));
  const cs=plate.map(x=>x.f.c),tips=[];
  if(!cs.includes('veg'))tips.push('Add veg or salad to fill half the plate. It is room for about '+Math.round(b*.1)+' cal and keeps you full.');
  if(cs.filter(c=>c==='starch').length>1)tips.push('Two starches: the app has split the starch portion between them. One is better.');
@@ -731,7 +737,7 @@ function renderLog(){
  const L=S.log[day]||[];
  if(!L.length){$('#logbody').innerHTML=`<div class="empty">Nothing logged yet. Search above, or weigh your plate: press ZERO, add one food, read the grams.</div>`;return}
  $('#logbody').innerHTML=MEALS.filter(m=>L.some(e=>e.m===m)).map(m=>{const es=L.filter(e=>e.m===m),sum=es.reduce((a,e)=>a+e.kcal,0);
-  return `<div class="meal"><h3><span>${m}</span><span class="num">${sum} / ${budget(m)} cal</span></h3><div class="pics" data-pics="${m}"></div>${es.map(e=>{const out=e.t&&e.kcal>5&&!windowAt(e.t).inside;
+  return `<div class="meal"><h3><span>${m}</span><span class="num">${budget(m)?`${sum} / ${budget(m)} cal`:`${sum} cal · no budget while fasting`}</span></h3><div class="pics" data-pics="${m}"></div>${es.map(e=>{const out=e.t&&e.kcal>5&&!windowAt(e.t).inside;
    return `<div class="ent"><span>${esc(e.n)}${out?'<span class="tag">outside eating window</span>':''}<br><span class="mut">${['g','ml'].includes(e.u)?esc(e.a)+' '+e.u:esc(e.a)+' × '+esc(e.u)}${e.t?' · '+tfmt(new Date(e.t)):''}</span></span><span class="num">${esc(e.kcal)}</span><button class="x" data-del="${esc(e.id)}" aria-label="Remove ${esc(e.n)}">×</button></div>`}).join('')}</div>`}).join('');
 }
 
@@ -758,15 +764,40 @@ function renderPortions(){
  $('#psex').value=P.sex||'m';$('#page').value=P.age||'';$('#pft').value=P.ft||'';$('#pin').value=P.inch??'';
  $('#pkglbl').textContent=`Weight (${U()})`;const pk=latestKg(true)||P.kg;$('#pkg').value=pk?disp(pk).toFixed(1):'';$('#pact').value=P.act||'1.375';$('#paim').value=P.aim??'-1000';$('#peth').value=P.eth||'';
  if(P.tdee)showCalc();
- $('#pmeals').innerHTML=['Breakfast','Lunch','Dinner'].map(m=>`<button type="button" data-pm="${m}" aria-pressed="${m===pmeal}">${m} · ${budget(m)} cal</button>`).join('');
+ if(noBkfst()&&pmeal==='Breakfast')pmeal='Lunch';
+ $('#pmeals').innerHTML=['Breakfast','Lunch','Dinner'].filter(m=>budget(m)).map(m=>`<button type="button" data-pm="${m}" aria-pressed="${m===pmeal}">${m} · ${budget(m)} cal</button>`).join('');
  const b=budget(pmeal),opt=(names,kc)=>names.map(n=>{const f=byName(n);if(!f)return'';const g=Math.round(kc/f.k*100/5)*5,u=f.u[0],x=g/u[1];return `<li>${g} ${f.ml?'ml':'g'} ${esc(f.n.toLowerCase())} <span class="mut">(${x<1?'about '+Math.max(.25,Math.round(x*4)/4):Math.round(x*10)/10} ${esc(u[0].replace(/\s*\(.*?\)/g,''))})</span></li>`}).join('');
  $('#legend').innerHTML=`
   <div><h4><i style="background:#c0563a"></i>Protein, ¼ plate · ${Math.round(b*.35)} cal</h4><ul>${opt(['Baked chicken, skinless','Curry chicken','Flying fish, steamed','Saltfish, sautéed','Pepperpot','Dhal (split peas)'],b*.35)}</ul></div>
   <div><h4><i style="background:#e8a33d"></i>Starch, ¼ plate · ${Math.round(b*.4)} cal</h4><ul>${opt(['White rice, cooked','Rice and peas / rice and lentils','Cook-up rice','Oil roti / paratha','Macaroni pie','Cassava, boiled','Breadfruit, boiled'],b*.4)}</ul><p class="mut" style="margin:4px 0 0">Pick one starch, not two.</p></div>
   <div><h4><i style="background:#2f9e5b"></i>Veg, ½ plate · about ${Math.round(b*.1)} cal</h4><ul><li>150 g or more: bora, cabbage, pak choi, callaloo, salad</li></ul></div>
   <div><h4><i style="background:var(--gold)"></i>Fat and sauce · ${Math.round(b*.15)} cal</h4><ul><li>About 1 tbsp oil, butter or coconut milk in the cooking, or 3 tbsp gravy</li></ul></div>`;
- $('#budg').innerHTML=MEALS.map(m=>`<div><span>${m}</span><span class="num"><b>${budget(m)}</b> cal</span></div>`).join('')+`<p class="mut" style="margin:4px 0 0">Based on your goal of ${S.goal.toLocaleString()}. Skip breakfast when fasting and move its calories to lunch and dinner.</p>`;
+ $('#budg').innerHTML=MEALS.map(m=>`<div><span>${m}</span><span class="num">${budget(m)?`<b>${budget(m)}</b> cal`:'skipped (fasting)'}</span></div>`).join('')+`<p class="mut" style="margin:4px 0 0">These add up to your goal of ${S.goal.toLocaleString()}. ${noBkfst()?`Your eating window opens at ${tfmt(windowAt(Date.now()).o)}, so breakfast calories have moved to lunch and dinner.`:'If you fast past 10 am, breakfast calories move to lunch and dinner automatically.'}</p>`;
 }
+function calcTarget(P,kg){const cm=(P.ft*12+(+P.inch||0))*2.54,bmr=10*kg+6.25*cm-5*P.age+(P.sex==='m'?5:-161),tdee=Math.round(bmr*+P.act/10)*10,min=P.sex==='m'?1500:1200;
+ let target=Math.round((tdee+ +P.aim)/10)*10,floor=false;if(target<min){target=min;floor=true}return{tdee,target,floor,gap:floor?Math.max(0,target-(tdee+ +P.aim)):0,min}}
+// coach: compares the plan with what the scale is doing and says what to change
+function coach(){const P=S.prof,out=[];
+ if(!P.tdee){out.push({k:'setup',msg:`Your goal is the default ${S.goal.toLocaleString()} cal. Put in your age, height and weight so the whole app (portions, plates, workouts) is sized to you.`,btn:'Set my number'});return out}
+ const kg=latestKg(true);
+ if(kg&&P.kg&&P.kg-kg>=4.5){const t=calcTarget(P,kg);if(t.target!==S.goal)out.push({k:'retarget',t,msg:`You have lost ${Math.round((P.kg-kg)*2.20462)} lb since you set your goal. A lighter body burns less, so your number is now about ${t.target.toLocaleString()} cal to keep losing at the same pace.`,btn:`Update goal to ${t.target.toLocaleString()}`})}
+ const A=[...S.weights].sort((a,b)=>a.d.localeCompare(b.d)),last=A.at(-1);
+ if(last){const from=shift(last.d,-28),W=A.filter(w=>w.d>=from),sp=W.length>1?(+parse(last.d)-+parse(W[0].d))/864e5:0;
+  if(sp>=14&&W.length>=4){const lbw=(W[0].kg-last.kg)/(sp/7)*2.20462,min=P.sex==='f'?1200:1500;
+   if(lbw<1&&S.goal-150>=min)out.push({k:'slow',g:S.goal-150,msg:`Over the last ${Math.round(sp)} days you lost ${lbw>0?lbw.toFixed(1)+' lb a week':'nothing'}, below the 2 lb target. First check you log everything (oil, drinks, tasting while cooking). If you do, eat 150 less a day.`,btn:`Lower goal to ${(S.goal-150).toLocaleString()}`});
+   else if(lbw<1)out.push({k:'floor',msg:`Loss is slow (${Math.max(0,lbw).toFixed(1)} lb a week), but your goal is already at the safe minimum. Add walking: 30 extra minutes a day is about 1 lb more a month.`});
+   else if(lbw>2.6&&sp>=21)out.push({k:'fast',g:S.goal+150,msg:`You are losing ${lbw.toFixed(1)} lb a week, faster than the safe 2 lb. That risks losing muscle and feeling run-down. Eat 150 more a day.`,btn:`Raise goal to ${(S.goal+150).toLocaleString()}`});
+   else out.push({k:'ok',msg:`On track: ${lbw.toFixed(1)} lb a week over the last ${Math.round(sp)} days. Keep going.`})}}
+ // never give opposite advice: losing too fast beats "lower your goal", and an updated target covers "losing slowly"
+ const has=k=>out.some(c=>c.k===k);
+ return out.filter(c=>!(c.k==='retarget'&&(has('fast')||has('ok')))&&!(c.k==='slow'&&has('retarget')))}
+function renderCoach(){const C=coach(),html=C.map((c,i)=>`<div class="coach ${c.k}"><p style="margin:0">${esc(c.msg)}</p>${c.btn?`<button type="button" class="go" data-coach="${i}" style="margin-top:8px">${esc(c.btn)}</button>`:''}</div>`).join('');
+ $('#coach1').innerHTML=C.filter(c=>c.k!=='ok').length?html:'';$('#coach2').innerHTML=html}
+function applyCoach(i){const c=coach()[+i];if(!c)return;const old=S.goal,oldP={...S.prof};
+ if(c.k==='setup'){go('portions');$('#page').focus();return}
+ if(c.k==='retarget'){Object.assign(S.prof,{kg:latestKg(true),...c.t});S.goal=c.t.target}
+ if(c.k==='slow'||c.k==='fast')S.goal=c.g;
+ save();toast(`Daily goal is now ${S.goal.toLocaleString()}`,()=>{S.goal=old;S.prof=oldP;save()})}
 function showCalc(){const P=S.prof;$('#calcres').hidden=false;
  $('#calcres').innerHTML=`<div class="mut">To stay the same weight you burn about</div><div class="kc num">${P.tdee.toLocaleString()} cal</div><div class="mut" style="margin-top:6px">For your aim, eat about</div><div class="kc num" style="color:var(--blue)">${P.target.toLocaleString()} cal a day</div>${P.floor?`<p class="mut" style="margin:6px 0 0">Raised to a safe minimum. To still reach your aim, burn about <b>${P.gap} cal a day</b> with training and walking (see Train).</p>`:''}${+P.aim<=-750?'<p class="mut" style="margin:6px 0 0">2 lb a week is the top safe rate for most people. Faster usually means losing muscle and feeling run-down, so the app tops out here. The first week or two often drop faster from water weight.</p>':''}<div style="margin-top:12px"><button class="go" id="usegoal" ${P.target===S.goal?'disabled':''}>${P.target===S.goal?'This is your goal':'Use as my daily goal'}</button></div><p class="mut" style="margin:8px 0 0">An estimate (Mifflin–St Jeor). Check your weight trend after 2–3 weeks and adjust by 100–200 cal.</p>${health()}`}
 function me(){const P=S.prof;if(!P.age||!P.ft)return null;const cm=(P.ft*12+(+P.inch||0))*2.54,kg=latestKg(true)||P.kg||null;if(!kg)return null;
@@ -807,7 +838,7 @@ function renderNotify(){const b=$('#nbtn'),m=$('#nmsg');
  if(Notification.permission==='denied'){b.hidden=true;m.textContent='Notifications are blocked for this app. Allow them in your phone settings to get reminders.';return}
  const on=S.notify&&Notification.permission==='granted';b.textContent=on?'Turn off reminders':'Turn on reminders';b.className=on?'':'gold';
  m.textContent=on?'Reminders are on: when your window opens, 15 minutes before it closes, and when it closes. Keep the app open in the background for them to arrive on time.':'Get a notification when your eating window opens, 15 minutes before it closes, and when it closes.'}
-function all(){renderPlate();renderWater();renderNotify();renderTabs();renderTop();renderChips();renderSearch();renderSel();renderLog();renderTrain();renderFast();renderPortions();renderWeek();renderWeight()}
+function all(){renderPlate();renderCoach();renderWater();renderNotify();renderTabs();renderTop();renderChips();renderSearch();renderSel();renderLog();renderTrain();renderFast();renderPortions();renderWeek();renderWeight()}
 
 // ---------- training ----------
 const U=()=>S.unit==='kg'?'kg':'lb',disp=kg=>U()==='lb'?kg*2.20462:kg,undisp=v=>U()==='lb'?v/2.20462:v;
@@ -933,6 +964,7 @@ $('#sel').onclick=e=>{const id=e.target.id;
 };
 $('#logbody').onclick=e=>{const b=e.target.closest('[data-del]');if(!b)return;const L=S.log[day],i=L.findIndex(x=>x.id===b.dataset.del),[it]=L.splice(i,1);
  save(5000);toast(`Removed ${it.n}`,()=>{L.splice(i,0,it);save()})};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-coach]');if(b)applyCoach(b.dataset.coach)});
 $('#tundo').onclick=()=>{$('#toast').hidden=true;if(undo){const u=undo;undo=null;u()}};
 $('#custom').onsubmit=e=>{e.preventDefault();const n=$('#cn').value.trim(),k=parseFloat($('#ck').value),g=parseFloat($('#cg').value);if(!n||!(k>=0)||!(g>0))return;
  S.foods=S.foods.filter(f=>f.n!==n);S.foods.push({n,k:k/g*100,u:[[$('#cu').value.trim()||`portion (${g} g)`,g]],c:'meal',s:(parseFloat($('#csg').value)||0)/g*100,na:(parseFloat($('#cna').value)||0)/g*100,r:$('#ctr').checked?'t':'a'});S.recent=[n,...S.recent.filter(x=>x!==n)].slice(0,12);
@@ -981,8 +1013,8 @@ setInterval(()=>{renderTop();if(tab==='fast')renderFast()},30000);
 // portions
 $('#calc').onsubmit=e=>{e.preventDefault();const sex=$('#psex').value,age=+$('#page').value,ft=+$('#pft').value,inch=+$('#pin').value||0,kg=undisp(+$('#pkg').value),act=+$('#pact').value,aim=+$('#paim').value;
  if(!(age>=14&&ft>=3&&kg>=30)){$('#calcres').hidden=false;$('#calcres').textContent='Fill in age, height and weight first.';return}
- const cm=(ft*12+inch)*2.54,bmr=10*kg+6.25*cm-5*age+(sex==='m'?5:-161),tdee=Math.round(bmr*act/10)*10,min=sex==='m'?1500:1200;let target=Math.round((tdee+aim)/10)*10,floor=false;if(target<min){target=min;floor=true}
- S.prof={sex,age,ft,inch,kg,eth:$('#peth').value,act:String(act),aim:String(aim),tdee,target,floor,gap:floor?Math.max(0,target-(tdee+aim)):0};save()};
+ const t=calcTarget({sex,age,ft,inch,act,aim},kg);
+ S.prof={sex,age,ft,inch,kg,eth:$('#peth').value,act:String(act),aim:String(aim),...t};save()};
 $('#calcres').onclick=e=>{if(e.target.id==='usegoal'){S.goal=S.prof.target;save();toast(`Daily goal set to ${S.goal.toLocaleString()}`)}};
 $('#pmeals').onclick=e=>{const b=e.target.closest('[data-pm]');if(b){pmeal=b.dataset.pm;renderPortions()}};
 // progress
