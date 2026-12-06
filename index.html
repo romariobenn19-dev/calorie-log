@@ -94,6 +94,7 @@ h1,h2,h3,h4,.fstate,.exn b{text-wrap:balance}p,li{text-wrap:pretty}
 .hint button{min-height:38px;font-size:14px}
 </style>
 <section class="band">
+ <div id="now"></div>
  <div id="coach1"></div>
  <h2>Add food</h2>
  <div class="chips" id="meals"></div>
@@ -148,6 +149,13 @@ dialog.ph{border:0;border-radius:14px;padding:0;max-width:min(92vw,560px);backgr
 .verdict{margin:12px 0 0;padding:12px 14px;border-radius:12px;border-left:6px solid}.verdict ul{margin:6px 0 0;padding-left:18px}.verdict li{margin:2px 0}
 .verdict.v-go{border-color:var(--grn);background:light-dark(#eaf7ef,#12301f)}.verdict.v-ok{border-color:#e0a400;background:light-dark(#fff6dc,#33290c)}.verdict.v-no{border-color:var(--bad);background:light-dark(#fdeceb,#3a1714)}
 .sthumb{width:72px;height:72px;border-radius:10px;object-fit:cover;float:right;margin:0 0 6px 10px}
+.now{padding:14px 16px;border-radius:14px;background:var(--blue);color:#fff;margin:0 0 16px}
+.now h3{margin:0;font-size:20px;line-height:1.2}.now .sub{margin:4px 0 0;opacity:.85;font-size:15px}
+.now ul{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:8px}.now li{display:grid;grid-template-columns:1.6em minmax(0,1fr);gap:6px;align-items:start;padding:8px 10px;border-radius:10px;background:rgba(255,255,255,.1);font-size:15px}
+.now li button{grid-column:2;justify-self:start;min-height:36px;margin-top:6px;background:var(--gold);color:#121a33;font-size:14px;padding:0 12px}
+.sum{padding:14px 16px;border-radius:14px;background:var(--card);margin:0 0 16px;border-left:6px solid var(--gold)}
+.sum h3{margin:0 0 6px;display:flex;justify-content:space-between;gap:8px}.sum ul{list-style:none;margin:0;padding:0;display:grid;gap:4px}
+.sum li{display:grid;grid-template-columns:1.4em minmax(0,1fr);gap:6px;font-size:15px}.sum .y{color:var(--grn);font-weight:800}.sum .n{color:var(--bad);font-weight:800}
 .empty{padding:18px;border-radius:12px;background:var(--card);color:var(--mut)}
 </style>
 <section class="band">
@@ -824,6 +832,68 @@ function coach(){const P=S.prof,out=[],days=Object.keys(S.log).filter(k=>S.log[k
  // never give opposite advice: losing too fast beats "lower your goal", and an updated target covers "losing slowly"
  const has=k=>out.some(c=>c.k===k);
  return out.filter(c=>!(c.k==='retarget'&&(has('fast')||has('ok')))&&!(c.k==='slow'&&has('retarget')))}
+// ---------- right now + day summary ----------
+const MEALNOW=h=>h<11?'Breakfast':h<16?'Lunch':h<21?'Dinner':'Snacks';
+function dayFacts(k){const L=S.log[k]||[],eaten=total(k),dn=dayNut(k),pg=proGoal(),E=S.ex[k]||[],wkt=E.some(e=>e.kind==='cal'),mins=E.reduce((a,e)=>a+e.min,0),
+ out=L.filter(e=>e.t&&e.kcal>5&&!windowAt(e.t).inside).length,fasts=S.fast.hist.filter(h=>key(new Date(h.e))===k),water=S.water[k]||0,tday=S.tdays.includes(parse(k).getDay());
+ return{L,eaten,left:S.goal-eaten,dn,pg,sl:salt(dn.na),wkt,mins,burn:burned(k),out,fasts,water,tday,treats:L.filter(e=>e.kcal>5&&nut(e).r==='t').length}}
+function summaryHTML(k,title){const d=dayFacts(k);if(!d.L.length)return'';
+ const W=[];const add=(ok,txt,fix)=>W.push({ok,txt,fix});
+ add(d.eaten<=S.goal&&d.eaten>=S.goal*.7,d.eaten>S.goal?`Calories: ${d.eaten.toLocaleString()}, ${(d.eaten-S.goal).toLocaleString()} over`:d.eaten<S.goal*.7?`Calories: ${d.eaten.toLocaleString()}, well under (too little slows things down)`:`Calories: ${d.eaten.toLocaleString()} of ${S.goal.toLocaleString()}`,d.eaten>S.goal?'Plan your plates before eating so the portions are set before you are hungry.':'Eat at least 70% of your goal: too little leads to bingeing and muscle loss.');
+ if(d.pg)add(d.dn.p>=d.pg*.85,`Protein: ${Math.round(d.dn.p)} of ${d.pg} g`,'Start each meal with the protein: a palm of chicken or fish, eggs, dhal or channa.');
+ add(d.dn.s<=sugarGoal(),`Added sugar: ${Math.round(d.dn.s)} of ${sugarGoal()} g`,'Swap sweet drinks for water with lime, and halve the sugar in tea.');
+ add(d.sl<=SALT_GOAL,`Salt: ${d.sl.toFixed(1)} of ${SALT_GOAL} g`,'Season with herbs, garlic, pepper and lime instead of salt and cubes.');
+ add(d.water>=S.wgoal,`Water: ${d.water} of ${S.wgoal} glasses`,'Keep a bottle with you and drink a glass with every meal.');
+ add(d.wkt||d.mins>=30,d.wkt?`Trained: workout${d.mins?`, ${d.mins} active min`:''}`:d.mins?`Moved: ${d.mins} active min`:'No exercise logged',d.tday?'Tomorrow, do the workout before the day gets busy.':'Get a 30–45 minute brisk walk in.');
+ add(!d.out,d.out?`${d.out} item${d.out>1?'s':''} eaten outside your eating window`:`Ate inside your ${S.fast.plan} window`,'Start the fast timer right after your last meal so you know when to stop.');
+ const wins=W.filter(w=>w.ok).length,miss=W.filter(w=>!w.ok),grade=wins===W.length?'Perfect day':wins>=W.length-1?'Great day':wins>=W.length-3?'Solid day':'Tough day';
+ return `<div class="sum"><h3><span>${title}</span><span class="num">${wins}/${W.length}</span></h3><p style="margin:0 0 8px"><b>${grade}.</b> ${miss.length?'':'Everything on target. Keep it up.'}${d.burn?` You burned about ${d.burn} cal extra.`:''}</p>
+ <ul>${W.map(w=>`<li><span class="${w.ok?'y':'n'}">${w.ok?'✓':'✗'}</span><span>${esc(w.txt)}</span></li>`).join('')}</ul>
+ ${miss.length?`<p style="margin:10px 0 0"><b>${k===TODAY?'Tomorrow':'Next time'}:</b> ${esc(miss[0].fix)}</p>`:''}</div>`}
+function suggestPlan(){const H=[...S.fast.hist].sort((a,b)=>b.s-a.s).slice(0,3),plans=['12:12','14:10','16:8','18:6'],i=plans.indexOf(S.fast.plan);
+ if(H.length>=3&&H.every(h=>(h.e-h.s)/36e5>=h.g)&&i>=0&&i<2)return{plan:plans[i+1],why:`You hit your last 3 fasts. Ready to step up to ${plans[i+1]}?`};
+ if(H.length>=3&&H.filter(h=>(h.e-h.s)/36e5<h.g).length>=2&&i>0)return{plan:plans[i-1],why:`You missed 2 of your last 3 fasts. ${plans[i-1]} is easier to stick to, and consistency beats length.`};
+ if(!S.fast.hist.length&&i>=2)return{plan:'14:10',why:'New to fasting? Start with 14:10 for a week, then move to 16:8.'};return null}
+function renderNow(){const box=$('#now');
+ if(day!==TODAY){box.innerHTML=summaryHTML(day,'Day summary')||'';return}
+ const now=Date.now(),h=new Date().getHours(),d=dayFacts(TODAY),w=windowAt(now),nextOpen=new Date(+w.o+864e5),closeIn=(+w.c-now)/6e4,tips=[];let head,sub='';
+ const tip=(icon,txt,btn,act)=>tips.push(`<li><span>${icon}</span><span>${txt}</span>${btn?`<button type="button" data-now="${act}">${btn}</button>`:''}</li>`);
+ const nextMeal=MEALNOW(h),pleft=d.pg?Math.max(0,d.pg-d.dn.p):0;
+ if(S.fast.on){const hrs=(now-S.fast.on)/36e5,goal=S.fast.on+fastH()*36e5;
+  if(now>=goal){head='Fast goal reached';sub=`${dur(now-S.fast.on)} fasted. Break it when you are ready.`;tip('🍳','Break the fast with protein and veg first (eggs, chicken, fish, dhal), then the starch.','End fast and plan a plate','endplan')}
+  else{head=`Fasting · ${dur(now-S.fast.on)}`;sub=`Goal at ${tfmt(new Date(goal))} (${dur(goal-now)} to go).`;tip('💧','Water, black coffee and plain tea are fine. Hunger comes in waves and passes in 15–20 minutes.')}
+ }else if(!w.inside){
+  if(d.left<=0||now-+w.c<3*36e5){head=`Eating window closed at ${tfmt(w.c)}`;sub='Start your fast so it is tracked.';tip('⏱️',`Start the timer now to aim for ${fastH()} hours, until ${tfmt(new Date(now+fastH()*36e5))}.`,'Start fast now','fast')}
+  else{head=`Fasting time · eat at ${tfmt(nextOpen)}`;sub=`${dur(+nextOpen-now)} to go.`;tip('⏱️','Start the timer so this fast counts toward your streak.','Start fast now','fast')}
+ }else if(d.left<=0){head="You're done eating for today";sub=d.left<0?`${(-d.left).toLocaleString()} cal over: no more food today, and no stress. Tomorrow is a fresh start.`:'Right on your goal. Nice work.';tip('⏱️','Close the kitchen and start your fast now. It also stops late-night snacking.','Start fast now','fast')}
+ else if(d.left<200){head="You're good for the day";sub=`${d.left} cal left.`;tip('🥚',`If you get hungry: a boiled egg (75 cal) or a piece of fruit. Then start your fast${closeIn>0?`, at ${tfmt(w.c)} at the latest`:''}.`,'Start fast now','fast')}
+ else{head=`${d.left.toLocaleString()} cal left today`;sub=closeIn<=90?`Window closes at ${tfmt(w.c)}: ${Math.round(closeIn)} min to eat.`:`Eat until ${tfmt(w.c)}.`;
+  // next main meal not yet logged, from the current time of day onward
+  const order=['Breakfast','Lunch','Dinner'].filter(m=>budget(m)>0),from=Math.max(0,order.indexOf(nextMeal==='Snacks'?'Dinner':nextMeal)),
+   todo=order.slice(from).filter(m=>!d.L.some(e=>e.m===m)),lastMeal=closeIn<=120,nm=todo[0]||'Snacks';
+  const room=Math.min(d.left,lastMeal||nm==='Snacks'?d.left:pbudget(nm)),spare=d.left-room;
+  if(nm==='Snacks'&&d.L.length){head="Your meals are done for today";tip('✅',`You have ${d.left.toLocaleString()} cal spare. A light protein snack if you are hungry (an egg, tuna, yogurt), otherwise close the kitchen and start your fast.`,'Start fast now','fast')}else
+  tip('🍽️',`${lastMeal?'Last meal':'Next'}: ${nm.toLowerCase()}, about ${room.toLocaleString()} cal.${spare>=100&&!lastMeal?` That leaves about ${spare} for a snack.`:''}${pleft>25?` Make it protein-first: you still need about ${Math.round(pleft)} g of protein.`:''}`,`Plan my ${nm.toLowerCase()}`,'plan:'+nm)}
+ if(!S.fast.on&&w.inside||d.left>0){
+  if(d.pg&&pleft>40&&w.inside&&d.left>=200&&d.L.length)tip('💪',`Protein is behind (${Math.round(d.dn.p)} of ${d.pg} g). Best picks: baked chicken without skin (31 g per 100 g), tuna (26 g), steamed fish (22 g), eggs.`)}
+ if(d.dn.s>sugarGoal())tip('🍬',`Sugar is over today (${Math.round(d.dn.s)} of ${sugarGoal()} g). No more sweet drinks or sweets today.`);else if(d.dn.s>sugarGoal()*.75)tip('🍬',`Sugar is at ${Math.round(d.dn.s)} of ${sugarGoal()} g. Stick to water and unsweetened drinks.`);
+ if(d.sl>SALT_GOAL)tip('🧂',`Salt is high (${d.sl.toFixed(1)} g). Drink extra water and skip salty snacks for the rest of today.`);
+ const due=Math.round(S.wgoal*Math.min(1,Math.max(0,(h-7)/14)));if(d.water<due)tip('💧',`Water: ${d.water} of ${S.wgoal} glasses. You should be at about ${due} by now.`,'+1 glass','water');
+ if(!S.weights.some(x=>x.d===TODAY)&&h<12)tip('⚖️','Weigh in now, before you eat or drink, for the most accurate reading.','Log weight','weigh');
+ if(d.tday&&!d.wkt&&h<20)tip('🏋️','Training day: your full-body workout takes about 35 minutes.','Go to workout','train');
+ else if(!d.tday&&d.mins<30&&h>=6&&h<20)tip('🚶',`Walk day: ${d.mins?`${30-d.mins} more minutes`:'a brisk 30–45 minute walk'} gets you toward 250 active minutes this week.`,'Log a walk','train');
+ const sp=suggestPlan();if(sp)tip('🔁',sp.why,`Switch to ${sp.plan}`,'plan2:'+sp.plan);
+ const tr=treatsIn(weekKeys(TODAY));if(tr>=TREATS)tip('🚫',`All ${TREATS} treats used this week. Go-to foods only until Monday.`);
+ const late=!w.inside&&!S.fast.on||h>=21;
+ box.innerHTML=`<div class="now"><h3>${esc(head)}</h3>${sub?`<p class="sub">${esc(sub)}</p>`:''}<ul>${tips.slice(0,5).join('')}</ul></div>${late?summaryHTML(TODAY,"Today's summary"):''}`}
+$('#now').onclick=e=>{const b=e.target.closest('[data-now]');if(!b)return;const a=b.dataset.now;
+ if(a==='fast'){if(!S.fast.on){S.fast.on=Date.now();save();toast(`Fast started. Goal: ${fastH()} hours`)}}
+ if(a==='endplan'){const s0=S.fast.on;S.fast.hist.push({s:s0,e:Date.now(),g:fastH()});S.fast.hist=S.fast.hist.slice(-60);S.fast.on=null;meal=MEALNOW(new Date().getHours())==='Breakfast'&&budget('Breakfast')===0?'Lunch':MEALNOW(new Date().getHours());save();toast(`Fast saved: ${dur(Date.now()-s0)}`);$('#q').focus()}
+ if(a.startsWith('plan:')){meal=a.slice(5);renderChips();renderSel();renderQuick();renderPlate();$('#q').focus();toast(`Search a food and tap + Plate to build your ${meal.toLowerCase()}`)}
+ if(a.startsWith('plan2:')){const old=S.fast.plan;S.fast.plan=a.slice(6);save();toast(`Fasting plan is now ${S.fast.plan}`,()=>{S.fast.plan=old;save()})}
+ if(a==='water'){S.water[TODAY]=(S.water[TODAY]||0)+1;save()}
+ if(a==='weigh'){go('progress');$('#win').focus()}
+ if(a==='train')go('train')};
 function renderCoach(){const C=coach(),html=C.map((c,i)=>`<div class="coach ${c.k}"><p style="margin:0">${esc(c.msg)}</p>${c.btn?`<button type="button" class="go" data-coach="${i}" style="margin-top:8px">${esc(c.btn)}</button>`:''}</div>`).join('');
  $('#coach1').innerHTML=C.filter(c=>c.k!=='ok').map(c=>html.split('<div class="coach ').find(h=>h.startsWith(c.k+'"'))).filter(Boolean).map(h=>'<div class="coach '+h).join('');$('#coach2').innerHTML=html}
 function applyCoach(i){const c=coach()[+i];if(!c)return;const old=S.goal,oldP={...S.prof};
@@ -872,7 +942,7 @@ function renderNotify(){const b=$('#nbtn'),m=$('#nmsg');
  if(Notification.permission==='denied'){b.hidden=true;m.textContent='Notifications are blocked for this app. Allow them in your phone settings to get reminders.';return}
  const on=S.notify&&Notification.permission==='granted';b.textContent=on?'Turn off reminders':'Turn on reminders';b.className=on?'':'gold';
  m.textContent=on?'Reminders are on: when your window opens, 15 minutes before it closes, and when it closes. Keep the app open in the background for them to arrive on time.':'Get a notification when your eating window opens, 15 minutes before it closes, and when it closes.'}
-function all(){renderQuick();renderPlate();renderCoach();renderWater();renderNotify();renderTabs();renderTop();renderChips();renderSearch();renderSel();renderLog();renderTrain();renderFast();renderPortions();renderWeek();renderWeight()}
+function all(){renderNow();renderQuick();renderPlate();renderCoach();renderWater();renderNotify();renderTabs();renderTop();renderChips();renderSearch();renderSel();renderLog();renderTrain();renderFast();renderPortions();renderWeek();renderWeight()}
 
 // ---------- training ----------
 const U=()=>S.unit==='kg'?'kg':'lb',disp=kg=>U()==='lb'?kg*2.20462:kg,undisp=v=>U()==='lb'?v/2.20462:v;
@@ -1166,7 +1236,7 @@ $('#fbtn').onclick=()=>{if(S.fast.on){const s=S.fast.on;S.fast.hist.push({s,e:Da
 $('#plans').onclick=e=>{const b=e.target.closest('[data-plan]');if(b){S.fast.plan=b.dataset.plan;save()}};
 $('#fopen').onchange=e=>{if(e.target.value){S.fast.open=e.target.value;save()}};
 $('#fhist').onclick=e=>{const b=e.target.closest('[data-fdel]');if(!b)return;const h=S.fast.hist.find(x=>String(x.s)===b.dataset.fdel);S.fast.hist=S.fast.hist.filter(x=>x!==h);save(5000);toast('Removed fast',()=>{S.fast.hist.push(h);save()})};
-setInterval(()=>{renderTop();if(tab==='fast')renderFast()},30000);
+setInterval(()=>{renderTop();if(tab==='fast')renderFast();if(tab==='today')renderNow()},30000);
 // portions
 $('#calc').onsubmit=e=>{e.preventDefault();const sex=$('#psex').value,age=+$('#page').value,ft=+$('#pft').value,inch=+$('#pin').value||0,kg=undisp(+$('#pkg').value),act=+$('#pact').value,aim=+$('#paim').value;
  if(!(age>=14&&ft>=3&&kg>=30)){$('#calcres').hidden=false;$('#calcres').textContent='Fill in age, height and weight first.';return}
