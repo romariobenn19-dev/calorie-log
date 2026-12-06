@@ -16,8 +16,8 @@
    PICTURE: the big "calories left" readout on an ultramarine band; the plate and the fasting ring
    COLOUR/TYPE: ultramarine dominant, gold accent, white ground; Archivo 800 + 400
    LAYOUT: one column up to 720px; four tabs: Today, Fasting, Portions, Progress */
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0a0f24);--ink:light-dark(#121a33,#eef1fb);--mut:light-dark(#5b6585,#9aa3c4);--card:light-dark(#f1f4fb,#141c3a);--line:light-dark(#dfe4f2,#25305a);--blue:#00267f;--gold:#ffc726;--grn:light-dark(#1f8a4c,#5ad08b);--bad:light-dark(#c0362c,#ff7a6e)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root{color-scheme:light;--bg:light-dark(#ffffff,#0a0f24);--ink:light-dark(#121a33,#eef1fb);--mut:light-dark(#5b6585,#9aa3c4);--card:light-dark(#f1f4fb,#141c3a);--line:light-dark(#dfe4f2,#25305a);--blue:#00267f;--gold:#ffc726;--grn:light-dark(#1f8a4c,#5ad08b);--bad:light-dark(#c0362c,#ff7a6e)}
+
 *{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,system-ui,sans-serif;overflow-x:clip;padding-bottom:calc(84px + env(safe-area-inset-bottom))}
 .wrap{max-width:720px;margin:0 auto;padding:0 16px}
@@ -30,6 +30,9 @@ input,select,textarea{min-height:44px;border:1px solid var(--line);border-radius
 :focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .mut{color:var(--mut);font-size:14px}.num{font-variant-numeric:tabular-nums;white-space:nowrap}
 .chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}.chips button{min-height:38px;font-size:15px;padding:0 12px}.chips button[aria-pressed=true]{background:var(--blue);color:#fff}
+h1,h2,h3,h4,.fstate,.exn b{text-wrap:balance}p,li{text-wrap:pretty}
+.chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-left:-16px;margin-right:-16px;padding:2px 16px}.chips::-webkit-scrollbar{display:none}.chips button{flex:none}
+#tdays{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));margin:0 0 10px;padding:0;overflow:visible}#tdays button{padding:0;font-size:14px}
 .row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin:10px 0}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
@@ -66,7 +69,7 @@ input,select,textarea{min-height:44px;border:1px solid var(--line);border-radius
 .nav button svg{width:22px;height:22px}
 .nav button[aria-current=page]{color:var(--blue);background:var(--card)}
 :root[data-theme=dark] .nav button[aria-current=page]{color:var(--gold)}
-@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .nav button[aria-current=page]{color:var(--gold)}}
+
 </style>
 <nav class="nav" data-k aria-label="Sections">
  <button data-tab="today"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.5"/></svg>Today</button>
@@ -82,7 +85,7 @@ input,select,textarea{min-height:44px;border:1px solid var(--line);border-radius
 <div data-pane="today">
 <style>
 .res{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:6px}
-.res button{width:100%;display:flex;justify-content:space-between;gap:10px;text-align:left;font-weight:400}
+.res button{width:100%;display:grid;gap:1px;text-align:left;font-weight:600;padding:10px 16px;line-height:1.3}.res button small{font-weight:400;font-size:14px}
 .res small{color:var(--mut)}
 .sel{margin-top:14px;padding:16px;border-radius:14px;background:var(--card);border-left:6px solid var(--gold)}
 .row3{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center}
@@ -128,7 +131,6 @@ input,select,textarea{min-height:44px;border:1px solid var(--line);border-radius
  .wat{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 12px}
  .wat i{width:30px;height:38px;border-radius:4px 4px 10px 10px;border:2px solid var(--blue);display:block;position:relative;overflow:hidden}
  .wat i.on::after{content:"";position:absolute;inset:30% 0 0 0;background:#3b8fd9}
- @media (prefers-color-scheme:dark){.wat i{border-color:#6f8fe0}}
  </style>
  <h2>Water</h2>
  <p style="margin:0"><b class="num" id="wcount">0</b> <span class="mut" id="wtxt">of 8 glasses (250 ml each)</span></p>
@@ -204,7 +206,7 @@ input,select,textarea{min-height:44px;border:1px solid var(--line);border-radius
 .fstate{font-size:28px;font-weight:800;line-height:1.1;margin:0}
 .fbig{font-size:clamp(36px,10vw,48px);font-weight:800;color:var(--blue);margin:6px 0}
 :root[data-theme=dark] .fbig{color:var(--gold)}
-@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .fbig{color:var(--gold)}}
+
 .fh{list-style:none;padding:0;margin:0}
 .fh li{display:grid;grid-template-columns:minmax(0,1fr) auto auto 44px;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
 .ok{color:var(--grn);font-weight:800}
@@ -270,7 +272,7 @@ input,select,textarea{min-height:44px;border:1px solid var(--line);border-radius
  <form class="calc" id="calc">
   <div class="row" style="margin:0"><label>Sex<select id="psex"><option value="m">Male</option><option value="f">Female</option></select></label><label>Age<input id="page" type="number" inputmode="numeric" min="14" max="99"></label></div>
   <div class="row" style="margin:0"><label>Height (feet)<input id="pft" type="number" inputmode="numeric" min="3" max="8"></label><label>and inches<input id="pin" type="number" inputmode="numeric" min="0" max="11"></label></div>
-  <div class="row" style="margin:0"><label><span id="pkglbl">Weight (kg)</span><input id="pkg" type="number" inputmode="decimal" step="0.1"></label><label>Activity<select id="pact"><option value="1.2">Mostly sitting</option><option value="1.375">Light: walking, some work on feet</option><option value="1.55">Active job or exercise 3–5 days</option><option value="1.725">Very active</option></select></label></div>
+  <div class="row" style="margin:0;grid-template-columns:minmax(0,1fr)"><label><span id="pkglbl">Weight (kg)</span><input id="pkg" type="number" inputmode="decimal" step="0.1"></label><label>Activity<select id="pact"><option value="1.2">Mostly sitting</option><option value="1.375">Lightly active</option><option value="1.55">Active (exercise 3–5 days)</option><option value="1.725">Very active</option></select></label></div>
   <label>Aim<select id="paim"><option value="-1000">Lose 2 lb (0.9 kg) a week</option><option value="-750">Lose 1.5 lb (0.7 kg) a week</option><option value="-500">Lose 1 lb (0.45 kg) a week</option><option value="-250">Lose ½ lb a week</option><option value="0">Stay the same</option><option value="250">Gain slowly</option></select></label>
   <button class="go">Work it out</button>
  </form>
@@ -340,7 +342,7 @@ input,select,textarea{min-height:44px;border:1px solid var(--line);border-radius
 <section class="band">
  <h2>Back up or move your data</h2>
  <p class="mut" style="margin:0 0 8px">Copy a backup to keep in your notes, or to move your log between this page and the installed app.</p>
- <div class="row" style="margin:0"><button id="bfile" class="go">Download backup file</button><button id="bcopy">Copy backup</button></div>
+ <div class="row" style="margin:0"><button id="bfile" class="go">Download backup</button><button id="bcopy">Copy backup</button></div>
  <label class="mut" style="display:block;margin-top:10px">Restore from a backup file<input id="bpick" type="file" accept=".json,application/json"></label>
  <textarea id="bin" placeholder="Paste a backup here to restore it" style="margin-top:10px;min-height:70px"></textarea>
  <div style="margin-top:8px"><button id="bload">Restore backup</button></div>
@@ -498,7 +500,7 @@ function fastNow(){const now=Date.now();
  if(S.fast.on){const goal=S.fast.on+fastH()*36e5;return{mode:'on',p:(now-S.fast.on)/(fastH()*36e5),state:now>=goal?'Fast goal reached':'Fasting',big:dur(now-S.fast.on),sub:now>=goal?`You hit ${fastH()} hours at ${tfmt(new Date(goal))}. Eat when you are ready.`:`${dur(goal-now)} to go · goal at ${tfmt(new Date(goal))}`,pill:`Fasting ${dur(now-S.fast.on)}`}}
  const w=windowAt(now);
  if(w.inside)return{mode:'eat',p:(now-w.o)/(w.c-w.o),state:'Eating window open',big:dur(w.c-now)+' left',sub:`Closes at ${tfmt(w.c)}. Tap below when you finish your last meal.`,pill:`Eat until ${tfmt(w.c)}`};
- const nxt=new Date(+w.o+864e5);return{mode:'sched',p:(now-w.c)/(nxt-w.c),state:'Fasting time (by your plan)',big:dur(nxt-now)+' to go',sub:`Eating opens at ${tfmt(nxt)}. Start the timer to record this fast.`,pill:`Eat at ${tfmt(nxt)}`};
+ const nxt=new Date(+w.o+864e5);return{mode:'sched',p:(now-w.c)/(nxt-w.c),state:'Fasting time',big:dur(nxt-now)+' to go',sub:`Eating opens at ${tfmt(nxt)}. Start the timer to record this fast.`,pill:`Eat at ${tfmt(nxt)}`};
 }
 
 // ---------- render: top ----------
@@ -524,7 +526,7 @@ function renderSearch(){
  if(q){const w=q.split(/\s+/);list=all.filter(f=>w.every(x=>f.n.toLowerCase().includes(x))).slice(0,12);$('#qhint').textContent=list.length?'':'No match. Save it as your own food below'+(smp?', or describe it to Claude.':'.')}
  else if(cuis==='all'){list=S.recent.map(byName).filter(Boolean).slice(0,8);$('#qhint').textContent=list.length?'Your recent foods':'Type to search, or pick Bajan or Guyanese to browse'}
  else{list=all;$('#qhint').textContent=`${all.length} foods`}
- $('#res').innerHTML=list.map(f=>`<li><button type="button" data-f="${esc(f.n)}"><span>${esc(f.n)}${f.mine?' <small>(yours)</small>':''}</span><small class="num">${Math.round(f.k*f.u[0][1]/100)} / ${esc(f.u[0][0])}</small></button></li>`).join('');
+ $('#res').innerHTML=list.map(f=>`<li><button type="button" data-f="${esc(f.n)}"><span>${esc(f.n)}${f.mine?' <small>(yours)</small>':''}</span><small><b class="num">${Math.round(f.k*f.u[0][1]/100)} cal</b> per ${esc(f.u[0][0])}</small></button></li>`).join('');
 }
 function suggest(f,m){
  const b=budget(m),share={starch:.4,protein:.35,meal:.85,fat:.1,veg:.1}[f.c];
@@ -532,7 +534,7 @@ function suggest(f,m){
  if(f.c==='drink'){if(f.k<5)return{txt:'Zero or near-zero calories. Drink up.',g:null};const g=Math.round(S.goal*.05/f.k*100/5)*5;return{txt:`A drink that fits about 5% of your day: up to ${g} ml (${Math.round(S.goal*.05)} cal).`,g}}
  const kc=share?b*share:S.goal*.1,g=Math.max(5,Math.round(kc/f.k*100/5)*5),u=f.u[0],n=g/u[1];
  const lab=share?`Plate portion for ${m.toLowerCase()}`:'Snack portion (10% of your day)';
- return{txt:`${lab}: about ${g} ${f.ml?'ml':'g'}${n>=.25?` (${n<1?'about '+(Math.round(n*4)/4):Math.round(n*10)/10} × ${u[0]})`:''} · ${Math.round(kc)} cal`,g};
+ return{txt:`${lab}: about ${g} ${f.ml?'ml':'g'}${n>=.25?` (${n<1?'about '+(Math.round(n*4)/4):Math.round(n*10)/10} × ${u[0].replace(/\s*\(.*?\)/g,'')})`:''} · ${Math.round(kc)} cal`,g};
 }
 function kcalOf(){if(!sel)return 0;const a=parseFloat($('#amt')?.value)||0,u=$('#unit')?.value;return u==='g'?sel.f.k*a/100:sel.f.k*a*sel.f.u[+u][1]/100}
 function renderSel(){
@@ -581,7 +583,7 @@ function renderPortions(){
  $('#pkglbl').textContent=`Weight (${U()})`;const pk=latestKg(true)||P.kg;$('#pkg').value=pk?disp(pk).toFixed(1):'';$('#pact').value=P.act||'1.375';$('#paim').value=P.aim??'-1000';
  if(P.tdee)showCalc();
  $('#pmeals').innerHTML=['Breakfast','Lunch','Dinner'].map(m=>`<button type="button" data-pm="${m}" aria-pressed="${m===pmeal}">${m} · ${budget(m)} cal</button>`).join('');
- const b=budget(pmeal),opt=(names,kc)=>names.map(n=>{const f=byName(n);if(!f)return'';const g=Math.round(kc/f.k*100/5)*5,u=f.u[0],x=g/u[1];return `<li>${g} ${f.ml?'ml':'g'} ${esc(f.n.toLowerCase())} <span class="mut">(${x<1?'about '+Math.max(.25,Math.round(x*4)/4):Math.round(x*10)/10} ${esc(u[0])})</span></li>`}).join('');
+ const b=budget(pmeal),opt=(names,kc)=>names.map(n=>{const f=byName(n);if(!f)return'';const g=Math.round(kc/f.k*100/5)*5,u=f.u[0],x=g/u[1];return `<li>${g} ${f.ml?'ml':'g'} ${esc(f.n.toLowerCase())} <span class="mut">(${x<1?'about '+Math.max(.25,Math.round(x*4)/4):Math.round(x*10)/10} ${esc(u[0].replace(/\s*\(.*?\)/g,''))})</span></li>`}).join('');
  $('#legend').innerHTML=`
   <div><h4><i style="background:#c0563a"></i>Protein, ¼ plate · ${Math.round(b*.35)} cal</h4><ul>${opt(['Baked chicken, skinless','Curry chicken','Flying fish, steamed','Saltfish, sautéed','Pepperpot','Dhal (split peas)'],b*.35)}</ul></div>
   <div><h4><i style="background:#e8a33d"></i>Starch, ¼ plate · ${Math.round(b*.4)} cal</h4><ul>${opt(['White rice, cooked','Rice and peas / rice and lentils','Cook-up rice','Oil roti / paratha','Macaroni pie','Cassava, boiled','Breadfruit, boiled'],b*.4)}</ul><p class="mut" style="margin:4px 0 0">Pick one starch, not two.</p></div>
