@@ -594,7 +594,9 @@ const PRO={'Macaroni pie':9,'Cou-cou':2.5,'Breadfruit, boiled':1.1,'Salt bread /
 'Beer, regular 5%':.5,'Soft drink, regular':0,'Orange juice':.7,'Tea or coffee with milk and sugar':.6,'Black coffee or plain tea':.1,'Water':0};
 F.forEach(f=>{const x=NUT[f.n]||[0,0,'a'];f.s=x[0];f.na=x[1];f.r=x[2];f.p=PRO[f.n]||0});
 const RATE={g:['Go-to','var(--grn)'],a:['In portions','#b07800'],t:['Treat','var(--bad)']};
-const SUGAR_GOAL=50,SALT_GOAL=5,TREATS=3;
+const SALT_GOAL=5,TREATS=3;
+// added-sugar limit: the lower of 10% of your daily goal (WHO) and the American Heart Association's 36 g for men / 25 g for women
+const sugarGoal=()=>Math.min(Math.round(S.goal*.1/4),S.prof.sex==='f'?25:36);
 // sugar (g) and sodium (mg) for a log entry, worked out from its calories
 function nut(e){const f=byName(e.n);if(!f||!(f.k>0))return{s:0,na:0,p:0,r:'a'};const g=e.kcal/f.k*100;return{s:(f.s||0)*g/100,na:(f.na||0)*g/100,p:(f.p||0)*g/100,r:f.r||'a',g}}
 // protein target: 1.8 g per kg of a healthy-BMI weight for your height (keeps muscle while losing fat)
@@ -699,7 +701,7 @@ function advice(f){const r=f.r||'a',[lab,col]=RATE[r],had=treatsIn(weekKeys(day)
  return `<p class="adv" style="border-left-color:${col}"><b style="color:${col}">${lab}.</b> ${msg}</p>`}
 function selInfo(){const kc=kcalOf();$('#kc').textContent=Math.round(kc);const f=sel.f;if(!(f.k>0)){$('#ss').textContent='';return}
  const g=kc/f.k*100,sg=(f.s||0)*g/100,sl=salt((f.na||0)*g/100);
- const warn=sl>=1.5?` · <b style="color:var(--bad)">High in salt: ${Math.round(sl/SALT_GOAL*100)}% of your day</b>`:sg>=15?` · <b style="color:var(--bad)">High in sugar: ${Math.round(sg/SUGAR_GOAL*100)}% of your day</b>`:'';
+ const warn=sl>=1.5?` · <b style="color:var(--bad)">High in salt: ${Math.round(sl/SALT_GOAL*100)}% of your day</b>`:sg>=15?` · <b style="color:var(--bad)">High in sugar: ${Math.round(sg/sugarGoal()*100)}% of your day</b>`:'';
  const pr=(f.p||0)*g/100;$('#ss').innerHTML=`Protein ${Math.round(pr)} g · added sugar ${sg<1?'under 1':Math.round(sg)} g${sg>=8?` (${Math.round(sg/4)} tsp)`:''} · salt ${sl.toFixed(1)} g${warn}`}
 // ---------- plan my plate ----------
 let plateName='';let plate=[];try{plate=JSON.parse(SS.get('bcl_plate')||'[]')}catch(e){plate=[]}
@@ -751,17 +753,17 @@ function renderWeekCard(){const ks=weekKeys(day).filter(k=>k<=TODAY),logged=ks.f
  let adv;
  if(tr>TREATS)adv=`You are ${tr-TREATS} over your ${TREATS} treats this week. Keep the rest of the week treat-free: it resets on Monday.`;
  else if(sl>SALT_GOAL)adv=`<b>Salt is your main thing to work on</b> (about ${sl.toFixed(1)} g a day; aim under ${SALT_GOAL} g). Most came from ${top('na').join(' and ')}. Season with fresh herbs, lime, garlic and pepper instead of salt, cubes and packet seasoning, and soak salted meat and fish overnight.`;
- else if(sg>SUGAR_GOAL)adv=`<b>Sugar is your main thing to work on</b> (about ${Math.round(sg)} g a day; aim under ${SUGAR_GOAL} g, ideally 25). Most came from ${top('s').join(' and ')}. Drinks are the easiest win: cut the sugar in tea, mauby and sorrel by half.`;
+ else if(sg>sugarGoal())adv=`<b>Sugar is your main thing to work on</b> (about ${Math.round(sg)} g a day; aim under ${sugarGoal()} g). Most came from ${top('s').join(' and ')}. Drinks are the easiest win: cut the sugar in tea, mauby and sorrel by half.`;
  else if(tr===TREATS)adv=`That is all ${TREATS} treats for this week. Sugar and salt are on target, so stick with go-to foods until Monday.`;
  else adv=`Good week so far: sugar and salt are under target and you have ${TREATS-tr} treat${TREATS-tr===1?'':'s'} left.`;
  box.innerHTML=`<h3>Your week so far</h3>
  <p style="margin:0 0 8px">Treats <b class="num" style="color:${tr>TREATS?'var(--bad)':'inherit'}">${tr} of ${TREATS}</b> <span class="mut">· resets Monday</span></p>
- <p class="mut" style="margin:0">Daily average over ${n} day${n===1?'':'s'}:</p>${pg?bar('Protein',pa,pg,'reach'):''}${bar('Added sugar',sg,SUGAR_GOAL)}${bar('Salt',sl,SALT_GOAL,'g1')}
+ <p class="mut" style="margin:0">Daily average over ${n} day${n===1?'':'s'}:</p>${pg?bar('Protein',pa,pg,'reach'):''}${bar('Added sugar',sg,sugarGoal())}${bar('Salt',sl,SALT_GOAL,'g1')}
  <p style="margin:10px 0 0">${adv}</p>${pg&&pa<pg*.75?`<p style="margin:8px 0 0"><b>Protein is low</b> (about ${Math.round(pa)} g a day; aim for ${pg} g). It keeps your muscle while you lose fat and keeps you full. Add an egg at breakfast, a palm of chicken or fish at lunch and dinner, or swap some rice for dhal or channa.</p>`:''}
  <p style="margin:10px 0 0"><b>Lean towards:</b> steamed or baked fish, baked chicken without the skin, dhal and channa, boiled provisions (cassava, eddoe, green plantain, sweet potato), bora, pak choi and salad, fruit, and water. Tap <b>Go-to</b> above to see them all.</p>`}
 function renderLog(){
  $('#logtitle').textContent=(day===TODAY?"Today's":$('#dlabel').textContent+"'s")+' log';
- renderWeekCard();const dn=dayNut(day);const pg=proGoal();$('#ssday').innerHTML=(S.log[day]||[]).length?(pg?bar('Protein',dn.p,pg,'reach'):'')+bar('Added sugar',dn.s,SUGAR_GOAL)+bar('Salt',salt(dn.na),SALT_GOAL,'g1'):'';
+ renderWeekCard();const dn=dayNut(day);const pg=proGoal();$('#ssday').innerHTML=(S.log[day]||[]).length?(pg?bar('Protein',dn.p,pg,'reach'):'')+bar('Added sugar',dn.s,sugarGoal())+bar('Salt',salt(dn.na),SALT_GOAL,'g1'):'';
  $('#photomeal').textContent=meal.toLowerCase();
  setTimeout(showPhotos,0);
  const L=S.log[day]||[];
@@ -1059,7 +1061,7 @@ function verdict(v,qty){const kc=v.kcal*qty,sg=v.sugar*qty,na=v.sodium*qty,pr=v.
  else if(kc>left){up(2);why.push(`${Math.round(kc)} cal would put you ${Math.round(kc-left)} over today's goal (${left} left).`)}
  else if(kc>left*.5&&left<S.goal*.5){up(1);why.push(`Uses ${Math.round(kc)} of the ${left} cal you have left today.`)}
  else why.push(`${Math.round(kc)} cal fits: you have ${left} left today.`);
- if(dn.s+sg>SUGAR_GOAL){up(sg>=10?2:1);why.push(`Takes your added sugar to ${Math.round(dn.s+sg)} g today (limit ${SUGAR_GOAL} g).`)}else if(sg>=12){up(1);why.push(`${Math.round(sg)} g of sugar is about ${Math.round(sg/4)} teaspoons.`)}
+ if(dn.s+sg>sugarGoal()){up(sg>=10?2:1);why.push(`Takes your added sugar to ${Math.round(dn.s+sg)} g today (limit ${sugarGoal()} g).`)}else if(sg>=12){up(1);why.push(`${Math.round(sg)} g of sugar is about ${Math.round(sg/4)} teaspoons.`)}
  if(salt(dn.na+na)>SALT_GOAL){up(salt(na)>=1?2:1);why.push(`Takes your salt to ${salt(dn.na+na).toFixed(1)} g today (limit ${SALT_GOAL} g).`)}else if(salt(na)>=1.2){up(1);why.push(`Salty: ${salt(na).toFixed(1)} g of salt, a quarter of your day.`)}
  if(r==='t'){const had=treatsIn(weekKeys(day));if(had>=TREATS){up(2);why.push(`It counts as a treat, and you have had ${had} of ${TREATS} this week.`)}else{up(1);why.push(`It counts as a treat: ${had+1} of ${TREATS} this week.`)}}
  if(day===TODAY&&!S.fast.on&&!windowAt(Date.now()).inside&&kc>5){up(1);const w=windowAt(Date.now());why.push(`Your eating window is closed. It opens at ${tfmt(new Date(+w.o+864e5))}: save it till then.`)}
