@@ -643,7 +643,7 @@ function showCalc(){const P=S.prof;$('#calcres').hidden=false;
 function me(){const P=S.prof;if(!P.age||!P.ft)return null;const cm=(P.ft*12+(+P.inch||0))*2.54,kg=latestKg(true)||P.kg||null;if(!kg)return null;
  const bmi=kg/(cm/100)**2,low=['afro','indo','mixed'].includes(P.eth),cut=low?[23,27.5]:[25,30];return{cm,kg,bmi,low,cut,age:+P.age,eth:P.eth,waist:cm/2/2.54}}
 function health(){const m=me();if(!m)return'';const b=m.bmi.toFixed(1),band=m.bmi<18.5?'under the healthy range':m.bmi<m.cut[0]?'in the healthy range':m.bmi<m.cut[1]?'in the overweight range':'in the obesity range';
- return `<div style="margin-top:12px;padding-top:12px;border-top:1px solid var(--line)"><b>Your health lines</b><p style="margin:4px 0 0">BMI <b class="num">${b}</b>, ${band}${m.low?` using the lower lines (${m.cut[0]} and ${m.cut[1]}) recommended for people of African-Caribbean and South Asian background, who tend to get type 2 diabetes and high blood pressure at lower weights`:''}.</p><p style="margin:6px 0 0">Waist target: under <b class="num">${Math.round(m.waist)} inches</b> (half your height), measured around the belly button. This matters more than BMI for heart and diabetes risk${m.low?', especially for Caribbean families':''}.</p>${m.low||m.age>=40?`<p class="mut" style="margin:6px 0 0">Worth getting a yearly blood-sugar (HbA1c) and blood-pressure check at the polyclinic or your doctor.</p>`:''}</div>`}
+ return `<div style="margin-top:12px;padding-top:12px;border-top:1px solid var(--line)"><b>Your health lines</b><p style="margin:4px 0 0">BMI <b class="num">${b}</b>, ${band}${m.low?` using the lower lines (${m.cut[0]} and ${m.cut[1]}) recommended for people of African-Caribbean and South Asian background, who tend to get type 2 diabetes and high blood pressure at lower weights`:''}.</p><p style="margin:6px 0 0">Waist target: under <b class="num">${Math.round(m.waist)} inches</b> (half your height), measured around the belly button. This matters more than BMI for heart and diabetes risk${m.low?'':''}.</p>${m.age>=40&&(m.low||m.bmi>=m.cut[1])?`<p class="mut" style="margin:6px 0 0">Worth getting a yearly blood-sugar (HbA1c) and blood-pressure check at the polyclinic or your doctor.</p>`:m.age<40&&m.bmi>=m.cut[1]?`<p class="mut" style="margin:6px 0 0">At ${m.age} your risk is low, and losing 5–10% of your weight (about ${Math.round(m.kg*.05*2.20462)}–${Math.round(m.kg*.1*2.20462)} lb) is the best protection there is. A blood-pressure and blood-sugar check every few years is plenty, unless a parent has diabetes.</p>`:''}</div>`}
 
 // ---------- render: progress ----------
 function renderWeek(){
@@ -727,13 +727,13 @@ const FORM={
  'Burpee, no jump':['Squat down and put your hands on the floor.','Step your feet back one at a time to a plank.','Step them back in.','Stand up tall.','Avoid: sagging hips in the plank.'],
  'Burpee':['Squat and put your hands down.','Jump your feet back to a plank.','Jump your feet back in.','Jump up and reach overhead, landing softly.','Avoid: crashing into the floor. Go at your own pace.']
 };
-function fitted(){const m=me();if(!m)return null;const heavy=m.bmi>=35,over=m.bmi>=m.cut[1],older=m.age>=55,young=m.age<40;
+function fitted(){const m=me();if(!m)return null;const heavy=m.bmi>=35,over=m.bmi>=30,older=m.age>=55,young=m.age<40;
  let lv;if(m.bmi>=40||m.age>=65)lv={push:0,pull:0,squat:0,hinge:0,core:0,fin:0};
  else if(heavy||older)lv={push:1,pull:0,squat:0,hinge:0,core:1,fin:0};
- else if(over)lv={push:1,pull:1,squat:1,hinge:0,core:1,fin:0};
+ else if(over)lv={push:young?2:1,pull:1,squat:1,hinge:young?1:0,core:1,fin:0};
  else lv={push:young?3:2,pull:1,squat:1,hinge:1,core:1,fin:young?1:0};
  const rest=m.age>=50?'90–120 seconds':'60–90 seconds',why=[];
- why.push(`BMI ${m.bmi.toFixed(1)}${m.low?` (risk lines ${m.cut[0]} / ${m.cut[1]} for your background)`:''}: ${m.bmi>=40?'start with the gentlest versions so your joints and heart adapt first':heavy?'push-ups on a table and chair squats protect wrists and knees while you lose the first stone':over?'low-impact finisher (no jumping) until you are under BMI '+m.cut[1]+' or your knees feel good':'you can start a step up on most movements'}.`);
+ why.push(`BMI ${m.bmi.toFixed(1)}${m.low?` (risk lines ${m.cut[0]} / ${m.cut[1]} for your background)`:''}: ${m.bmi>=40?'start with the gentlest versions so your joints and heart adapt first':heavy?'push-ups on a table and chair squats protect wrists and knees while you lose the first stone':over?`low-impact finisher (no jumping) until you are under BMI 30, about ${Math.max(1,Math.ceil((m.kg-30*(m.cm/100)**2)*2.20462))} lb away. Jumping puts 3–4× your weight through your knees`:'you can start a step up on most movements'}.`);
  why.push(`Age ${m.age}: rest ${rest} between sets${m.age>=40?', and warm up a full 5 minutes':''}.`);
  return{lv,rest,why}}
 const CARDIO=[['Brisk walk',4.3],['Easy walk',3],['Jog',7],['Run',9.8],['Cycling',6],['Football, basketball or cricket',7],['Swimming',6],['Skipping rope',11],['Dancing',5],['Yard work or housework',3.5]];
