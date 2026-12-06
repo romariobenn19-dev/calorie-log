@@ -96,6 +96,7 @@ h1,h2,h3,h4,.fstate,.exn b{text-wrap:balance}p,li{text-wrap:pretty}
 <section class="band">
  <h2>Add food</h2>
  <div class="chips" id="meals"></div>
+ <div class="plt" id="plate" hidden></div>
  <div class="chips" id="cuis"></div>
  <label class="mut" for="q">Search Bajan, Guyanese and everyday foods</label>
  <input id="q" type="search" placeholder="e.g. cook-up rice, roti, macaroni pie, Banks" autocomplete="off">
@@ -130,6 +131,11 @@ h1,h2,h3,h4,.fstate,.exn b{text-wrap:balance}p,li{text-wrap:pretty}
 .pics{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 4px}.pics button{padding:0;width:64px;height:64px;min-height:0;border-radius:10px;overflow:hidden;background:var(--card)}.pics img{width:100%;height:100%;object-fit:cover;display:block}
 dialog.ph{border:0;border-radius:14px;padding:0;max-width:min(92vw,560px);background:var(--bg);color:var(--ink)}dialog.ph img{display:block;width:100%;max-height:70vh;object-fit:contain;background:#000}dialog.ph div{display:flex;justify-content:space-between;gap:8px;padding:10px}dialog.ph::backdrop{background:rgba(0,0,0,.7)}
 .pbtn{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 16px;border-radius:10px;background:var(--card);font-weight:600;cursor:pointer}
+.plt{margin:4px 0 14px;padding:14px 16px;border-radius:14px;background:var(--card);border-left:6px solid var(--blue)}
+.plt h3{margin:0 0 4px;display:flex;justify-content:space-between;gap:8px}
+.pi{display:grid;grid-template-columns:minmax(0,1fr) 84px 44px;gap:8px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
+.pi input{text-align:center;padding:4px;min-height:40px}.pi small{display:block;color:var(--mut);font-size:13px}
+.plt .tips2{margin:8px 0 0;padding-left:18px;font-size:14px}.plt .tips2 li{margin:2px 0}
 .empty{padding:18px;border-radius:12px;background:var(--card);color:var(--mut)}
 </style>
 <section class="band">
@@ -496,6 +502,13 @@ const F=[
  ['Butter or margarine',717,[['tbsp',14],['tsp',5]],'fat','E'],
  ['Coconut milk, canned',200,[['tbsp',15],['cup',240]],'fat','E',1],
  ['Sugar',387,[['tsp',4]],'sweet','E'],
+ ['Stew chicken (brown stew)',190,[['serving (2 pieces, 200 g)',200],['piece',100]],'protein','C'],
+ ['Stew beef',220,[['serving (150 g)',150]],'protein','C'],
+ ['Stew pork',250,[['serving (150 g)',150]],'protein','C'],
+ ['Stew fish',150,[['serving (150 g)',150]],'protein','C'],
+ ['Stew peas / red beans with salt meat',150,[['cup',250]],'meal','C'],
+ ['Saturday soup (Bajan, with dumplings)',75,[['bowl',450]],'meal','B'],
+ ['Chicken foot souse',130,[['bowl',250]],'meal','C'],
  ['Beef patty',290,[['patty',140]],'snack','C'],
  ['Chicken patty',280,[['patty',140]],'snack','C'],
  ['Vegetable patty',260,[['patty',130]],'snack','C'],
@@ -553,7 +566,7 @@ const NUT={'Macaroni pie':[3,450,'a'],'Cou-cou':[1,300,'a'],'Breadfruit, boiled'
 'Cook-up rice':[1,350,'a'],'Pepperpot':[6,500,'a'],'Metemgee':[1,300,'a'],'Dhal (split peas)':[0,250,'g'],'Dhal and rice':[0,200,'g'],'Oil roti / paratha':[2,400,'a'],'Dhal puri':[2,400,'a'],'Curry chicken':[1,450,'g'],'Curry goat':[1,450,'a'],'Channa curry':[2,350,'g'],'Aloo (potato) curry':[1,350,'a'],'Chicken chow mein':[4,600,'a'],'Chinese-style fried rice':[1,550,'a'],'Fried bake':[3,450,'t'],'Saltfish, sautéed':[1,1100,'a'],'Garlic pork':[1,1200,'t'],'Cassava, boiled':[0,150,'g'],'Eddoe / dasheen, boiled':[0,150,'g'],'Green plantain, boiled':[0,150,'g'],'Bora and shrimp':[1,350,'g'],'Cheese roll':[3,650,'t'],'Egg ball':[1,450,'t'],'Phulourie':[1,450,'t'],'Pine tart':[25,250,'t'],'Black cake':[45,200,'t'],'Salara':[28,250,'t'],
 'Baked chicken thigh, with skin':[0,400,'a'],'Baked chicken drumstick, with skin':[0,400,'a'],'Baked chicken leg (thigh + drumstick)':[0,400,'a'],'Baked chicken breast, with skin':[0,380,'g'],'Baked chicken, skinless':[0,380,'g'],'Chicken wings, baked':[1,500,'a'],'Fried chicken piece':[0,650,'t'],'Rice and peas / rice and lentils':[0,250,'a'],'Chicken roti (wrapped)':[1,380,'a'],'Fried plantain':[0,5,'a'],'Sweet potato, boiled':[0,100,'g'],'Mango':[0,1,'g'],'Good Time peanuts':[4,400,'a'],'Teatime double chocolate':[35,250,'t'],'Banks beer':[0,4,'t'],'Rum (El Dorado, Mount Gay)':[0,1,'t'],'Mauby':[9,5,'t'],'Sorrel drink':[11,5,'t'],'Malt drink':[13,15,'t'],
 'White rice, cooked':[0,150,'a'],'Lentils, boiled':[0,200,'g'],'Pasta, cooked':[0,150,'a'],'White bread':[5,490,'a'],'Oatmeal, cooked':[0,50,'g'],'Cornflakes':[9,700,'a'],'Instant noodles':[2,1700,'t'],'Egg, boiled or fried':[0,140,'g'],'Fish, baked or steamed':[0,250,'g'],'Fish, fried':[0,350,'a'],'Tuna, canned in water':[0,300,'g'],'Sardines, canned':[0,400,'g'],'Cheddar cheese':[0,650,'a'],'Milk, whole':[0,43,'g'],'Evaporated milk':[0,106,'a'],'Yogurt, plain':[0,46,'g'],'Peanut butter':[9,450,'a'],'Banana':[0,1,'g'],'Apple':[0,1,'g'],'Orange':[0,0,'g'],'Avocado (pear)':[0,7,'g'],'Steamed vegetables (cabbage, pak choi, carrot)':[0,100,'g'],'Salad (lettuce, tomato, cucumber)':[0,10,'g'],'Pizza':[3,600,'t'],'Burger (fast food)':[5,500,'t'],'French fries':[0,300,'t'],'Gravy':[1,550,'a'],'Cooking oil':[0,0,'a'],'Butter or margarine':[0,600,'a'],'Coconut milk, canned':[0,15,'a'],'Sugar':[100,0,'a'],
-'Beef patty':[2,550,'t'],'Chicken patty':[2,500,'t'],'Vegetable patty':[3,450,'t'],'Cheese pastry / cheese puff':[2,550,'t'],'Sausage roll':[2,700,'t'],'Chicken foot (fried dough snack)':[1,600,'t'],'Cheese straws':[1,700,'t'],'Plait bread':[6,400,'a'],'Coconut bread':[22,300,'t'],'Rock bun / rock cake':[28,250,'t'],'Jam puff / jam tart':[30,250,'t'],'Croissant':[11,400,'t'],'Danish pastry':[25,300,'t'],'Cinnamon roll':[25,350,'t'],'Muffin':[30,350,'t'],
+'Stew chicken (brown stew)':[3,450,'g'],'Stew beef':[3,450,'a'],'Stew pork':[3,450,'a'],'Stew fish':[2,400,'g'],'Stew peas / red beans with salt meat':[1,450,'a'],'Saturday soup (Bajan, with dumplings)':[1,350,'a'],'Chicken foot souse':[1,600,'a'],'Beef patty':[2,550,'t'],'Chicken patty':[2,500,'t'],'Vegetable patty':[3,450,'t'],'Cheese pastry / cheese puff':[2,550,'t'],'Sausage roll':[2,700,'t'],'Chicken foot (fried dough snack)':[1,600,'t'],'Cheese straws':[1,700,'t'],'Plait bread':[6,400,'a'],'Coconut bread':[22,300,'t'],'Rock bun / rock cake':[28,250,'t'],'Jam puff / jam tart':[30,250,'t'],'Croissant':[11,400,'t'],'Danish pastry':[25,300,'t'],'Cinnamon roll':[25,350,'t'],'Muffin':[30,350,'t'],
 'Ice cream, vanilla':[21,80,'t'],'Ice cream, chocolate':[22,75,'t'],'Ice cream, coconut (homemade)':[22,50,'t'],'Soft-serve ice cream cone':[21,100,'t'],'Ice cream sundae with syrup':[28,100,'t'],'Ice cream cake':[25,150,'t'],'Rum cake':[35,250,'t'],'Sponge cake, plain':[30,300,'t'],'Pound cake':[30,300,'t'],'Birthday cake with icing':[45,300,'t'],'Chocolate cake with frosting':[40,350,'t'],'Cheesecake':[22,350,'t'],'Fruit cake (light, not black cake)':[40,200,'t'],'Cassava pone':[25,150,'t'],'Bread pudding':[20,250,'t'],'Custard':[15,60,'t'],'Coconut turnover':[25,250,'t'],'Tennis roll':[15,350,'t'],'Sugar cake (coconut candy)':[65,15,'t'],'Guava cheese':[70,5,'t'],'Fudge':[70,100,'t'],'Kurma':[25,200,'t'],'Mithai':[30,200,'t'],'Gulab jamun':[40,100,'t'],'Doughnut, glazed':[22,350,'t'],'Chocolate chip cookie':[35,350,'t'],'Brownie':[35,250,'t'],'Chocolate bar, milk':[52,80,'t'],'Apple pie':[16,250,'t'],'Jelly (jello)':[14,50,'t'],
 'Beer, regular 5%':[0,4,'t'],'Soft drink, regular':[10.6,10,'t'],'Orange juice':[8.4,1,'a'],'Tea or coffee with milk and sugar':[5,15,'a'],'Black coffee or plain tea':[0,2,'g'],'Water':[0,0,'g']};
 F.forEach(f=>{const x=NUT[f.n]||[0,0,'a'];f.s=x[0];f.na=x[1];f.r=x[2]});
@@ -645,7 +658,7 @@ function renderSel(){
  box.innerHTML=`<strong style="font-size:18px">${esc(f.n)}</strong>
  <div class="hint"><span>${esc(s.txt)}</span>${s.g?`<button type="button" id="usesug" data-g="${s.g}">Use</button>`:''}</div>
  <div class="row"><input id="amt" type="number" inputmode="decimal" step="any" min="0" value="1" aria-label="Amount"><select id="unit" aria-label="Unit">${f.u.map((u,i)=>`<option value="${i}">${esc(u[0])}</option>`).join('')}<option value="g">${g} (from scale)</option></select></div>
- <div class="row3"><span><span class="kc num" id="kc"></span> <span class="mut">cal · ${meal}</span></span><button class="go" id="addbtn" type="button">Add</button></div>
+ <div class="row3"><span><span class="kc num" id="kc"></span> <span class="mut">cal · ${meal}</span></span><span style="display:flex;gap:6px"><button id="toplate" type="button">+ Plate</button><button class="go" id="addbtn" type="button">Add</button></span></div>
  <p class="mut" id="ss" style="margin:4px 0 0"></p>${advice(f)}
  <button type="button" id="cancel" style="margin-top:8px;background:none;color:var(--mut);padding:0">Cancel</button>${f.mine?` <button type="button" id="delfood" style="margin-top:8px;background:none;color:var(--bad);padding:0 0 0 16px">Delete this saved food</button>`:''}`;
  selInfo();
@@ -659,6 +672,35 @@ function selInfo(){const kc=kcalOf();$('#kc').textContent=Math.round(kc);const f
  const g=kc/f.k*100,sg=(f.s||0)*g/100,sl=salt((f.na||0)*g/100);
  const warn=sl>=1.5?` · <b style="color:var(--bad)">High in salt: ${Math.round(sl/SALT_GOAL*100)}% of your day</b>`:sg>=15?` · <b style="color:var(--bad)">High in sugar: ${Math.round(sg/SUGAR_GOAL*100)}% of your day</b>`:'';
  $('#ss').innerHTML=`Added sugar ${sg<1?'under 1':Math.round(sg)} g${sg>=8?` (${Math.round(sg/4)} tsp)`:''} · salt ${sl.toFixed(1)} g${warn}`}
+// ---------- plan my plate ----------
+let plate=[];try{plate=JSON.parse(SS.get('bcl_plate')||'[]')}catch(e){plate=[]}
+const SHARE={starch:.40,protein:.35,meal:.85,fat:.10};
+function balance(){const b=budget(meal),main=plate.filter(x=>SHARE[x.f.c]!=null),cnt={};main.forEach(x=>cnt[x.f.c]=(cnt[x.f.c]||0)+1);
+ const veg=plate.some(x=>x.f.c==='veg');let room=b;
+ plate.forEach(x=>{if(x.edit)return;const c=x.f.c;
+  if(c==='veg')x.g=150;else if(c==='drink')x.g=x.f.k<5?(x.f.u[0][1]):Math.round(S.goal*.05/x.f.k*100/5)*5;else if(SHARE[c]==null)x.g=Math.max(5,Math.round(Math.min(S.goal*.1,b*.25)/x.f.k*100/5)*5)});
+ plate.filter(x=>SHARE[x.f.c]==null||x.edit).forEach(x=>room-=x.f.k*x.g/100);
+ if(!veg)room-=b*.1;
+ const free=main.filter(x=>!x.edit),tot=Object.keys(cnt).reduce((a,c)=>a+(free.some(x=>x.f.c===c)?SHARE[c]:0),0),scale=tot>0?Math.min(1,(room/b)/tot):1;
+ free.forEach(x=>{const kc=Math.max(0,b*SHARE[x.f.c]*scale/cnt[x.f.c]);x.g=Math.max(10,Math.round(kc/x.f.k*100/5)*5)});
+ SS.set('bcl_plate',JSON.stringify(plate.map(x=>({n:x.f.n,g:x.g,edit:x.edit}))))}
+function handy(f,g){const u=f.u[0],n=g/u[1],uu=u[0].replace(/\s*\(.*?\)/g,'');const e=n>=.25?`${n<1?'about '+Math.max(.25,Math.round(n*4)/4):Math.round(n*10)/10} ${uu}`:'';
+ const hn=f.c==='starch'?Math.max(.5,Math.round(g/150*2)/2):Math.max(.5,Math.round(g/100*2)/2),h=f.c==='starch'?`${hn} fist${hn>1?'s':''}`:f.c==='protein'?`${hn} palm${hn>1?'s':''}`:'';return[e,h].filter(Boolean).join(' · ')}
+function renderPlate(){const box=$('#plate');plate=plate.map(x=>x.f?x:{f:byName(x.n),g:x.g,edit:x.edit}).filter(x=>x.f);if(!plate.length){box.hidden=true;SS.set('bcl_plate','[]');return}
+ balance();box.hidden=false;const b=budget(meal),tot=plate.reduce((a,x)=>a+x.f.k*x.g/100,0),sg=plate.reduce((a,x)=>a+(x.f.s||0)*x.g/100,0),sl=salt(plate.reduce((a,x)=>a+(x.f.na||0)*x.g/100,0));
+ const cs=plate.map(x=>x.f.c),tips=[];
+ if(!cs.includes('veg'))tips.push('Add veg or salad to fill half the plate. It is room for about '+Math.round(b*.1)+' cal and keeps you full.');
+ if(cs.filter(c=>c==='starch').length>1)tips.push('Two starches: the app has split the starch portion between them. One is better.');
+ if(!cs.some(c=>c==='protein'||c==='meal'))tips.push('Add a protein (chicken, fish, dhal, channa) to stay full longer.');
+ if(plate.some(x=>x.f.r==='t'))tips.push('There is a treat on this plate: it counts toward your 3 for the week.');
+ if(sl>=2)tips.push(`This plate has about ${sl.toFixed(1)} g of salt, ${Math.round(sl/SALT_GOAL*100)}% of your day. Go light on gravy and add no salt at the table.`);
+ box.innerHTML=`<h3><span>Your ${meal.toLowerCase()} plate</span><span class="num" style="color:${tot>b*1.05?'var(--bad)':'inherit'}">${Math.round(tot)} / ${b} cal</span></h3>
+ <p class="mut" style="margin:0 0 4px">Portions sized to fit your ${meal.toLowerCase()} budget. Change any grams if you like.</p>
+ ${plate.map((x,i)=>`<div class="pi"><span>${esc(x.f.n)}<small>${Math.round(x.f.k*x.g/100)} cal${handy(x.f,x.g)?' · '+esc(handy(x.f,x.g)):''}</small></span><label><input type="number" inputmode="numeric" data-pg="${i}" value="${x.g}" aria-label="Grams of ${esc(x.f.n)}"><small style="text-align:center">${x.f.ml?'ml':'g'}${x.edit?' (yours)':''}</small></label><button class="x" data-prm="${i}" aria-label="Remove ${esc(x.f.n)}">×</button></div>`).join('')}
+ <p class="mut" style="margin:6px 0 0">Added sugar ${Math.round(sg)} g · salt ${sl.toFixed(1)} g</p>
+ ${tips.length?`<ul class="tips2">${tips.map(t=>`<li>${esc(t)}</li>`).join('')}</ul>`:''}
+ <div style="display:flex;gap:8px;margin-top:10px"><button class="go" id="plog" type="button" style="flex:1">Log this plate</button><button id="pclear" type="button">Clear</button></div>
+ <p class="mut" style="margin:6px 0 0">Search below and tap <b>+ Plate</b> to add more.</p>`}
 function addEntry(n,kcal,a,u){
  (S.log[day]??=[]).push({id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),n,kcal:Math.round(kcal),a,u,m:meal,t:day===TODAY?Date.now():null});
  S.recent=[n,...S.recent.filter(x=>x!==n)].slice(0,12);save();
@@ -690,7 +732,7 @@ function renderLog(){
  if(!L.length){$('#logbody').innerHTML=`<div class="empty">Nothing logged yet. Search above, or weigh your plate: press ZERO, add one food, read the grams.</div>`;return}
  $('#logbody').innerHTML=MEALS.filter(m=>L.some(e=>e.m===m)).map(m=>{const es=L.filter(e=>e.m===m),sum=es.reduce((a,e)=>a+e.kcal,0);
   return `<div class="meal"><h3><span>${m}</span><span class="num">${sum} / ${budget(m)} cal</span></h3><div class="pics" data-pics="${m}"></div>${es.map(e=>{const out=e.t&&e.kcal>5&&!windowAt(e.t).inside;
-   return `<div class="ent"><span>${esc(e.n)}${out?'<span class="tag">outside eating window</span>':''}<br><span class="mut">${esc(e.a)} × ${esc(e.u)}${e.t?' · '+tfmt(new Date(e.t)):''}</span></span><span class="num">${esc(e.kcal)}</span><button class="x" data-del="${esc(e.id)}" aria-label="Remove ${esc(e.n)}">×</button></div>`}).join('')}</div>`}).join('');
+   return `<div class="ent"><span>${esc(e.n)}${out?'<span class="tag">outside eating window</span>':''}<br><span class="mut">${['g','ml'].includes(e.u)?esc(e.a)+' '+e.u:esc(e.a)+' × '+esc(e.u)}${e.t?' · '+tfmt(new Date(e.t)):''}</span></span><span class="num">${esc(e.kcal)}</span><button class="x" data-del="${esc(e.id)}" aria-label="Remove ${esc(e.n)}">×</button></div>`}).join('')}</div>`}).join('');
 }
 
 // ---------- render: fasting ----------
@@ -765,7 +807,7 @@ function renderNotify(){const b=$('#nbtn'),m=$('#nmsg');
  if(Notification.permission==='denied'){b.hidden=true;m.textContent='Notifications are blocked for this app. Allow them in your phone settings to get reminders.';return}
  const on=S.notify&&Notification.permission==='granted';b.textContent=on?'Turn off reminders':'Turn on reminders';b.className=on?'':'gold';
  m.textContent=on?'Reminders are on: when your window opens, 15 minutes before it closes, and when it closes. Keep the app open in the background for them to arrive on time.':'Get a notification when your eating window opens, 15 minutes before it closes, and when it closes.'}
-function all(){renderWater();renderNotify();renderTabs();renderTop();renderChips();renderSearch();renderSel();renderLog();renderTrain();renderFast();renderPortions();renderWeek();renderWeight()}
+function all(){renderPlate();renderWater();renderNotify();renderTabs();renderTop();renderChips();renderSearch();renderSel();renderLog();renderTrain();renderFast();renderPortions();renderWeek();renderWeight()}
 
 // ---------- training ----------
 const U=()=>S.unit==='kg'?'kg':'lb',disp=kg=>U()==='lb'?kg*2.20462:kg,undisp=v=>U()==='lb'?v/2.20462:v;
@@ -870,13 +912,19 @@ $('#prev').onclick=()=>{day=shift(day,-1);SS.set('bcl_day',day);sel=null;all()};
 $('#next').onclick=()=>{if(day<TODAY){day=shift(day,1);SS.set('bcl_day',day);sel=null;all()}};
 $('#goalbtn').onclick=()=>{const f=$('#goalform');f.hidden=!f.hidden;$('#goalin').value=S.goal;if(!f.hidden)$('#goalin').focus()};
 $('#goalform').onsubmit=e=>{e.preventDefault();const g=parseInt($('#goalin').value);if(g>=1000&&g<=6000){S.goal=g;$('#goalform').hidden=true;save()}};
-$('#meals').onclick=e=>{const b=e.target.closest('[data-m]');if(b){meal=b.dataset.m;renderChips();renderSel();$('#photomeal').textContent=meal.toLowerCase()}};
+$('#meals').onclick=e=>{const b=e.target.closest('[data-m]');if(b){meal=b.dataset.m;renderChips();renderSel();renderPlate();$('#photomeal').textContent=meal.toLowerCase()}};
 $('#cuis').onclick=e=>{const b=e.target.closest('[data-z]');if(b){cuis=b.dataset.z;renderChips();renderSearch()}};
 $('#q').oninput=renderSearch;
 $('#res').onclick=e=>{const b=e.target.closest('[data-f]');if(!b)return;sel={f:byName(b.dataset.f)};renderSel();$('#sel').scrollIntoView({behavior:'smooth',block:'nearest'})};
 $('#sel').oninput=selInfo;
 $('#sel').onchange=e=>{if(e.target.id==='unit'){$('#amt').value=e.target.value==='g'?100:1;selInfo()}};
+$('#plate').oninput=e=>{const i=e.target.dataset.pg;if(i==null)return;const v=parseFloat(e.target.value);if(!(v>0))return;plate[+i].g=v;plate[+i].edit=true};
+$('#plate').onchange=e=>{if(e.target.dataset.pg!=null)renderPlate()};
+$('#plate').onclick=e=>{const r=e.target.closest('[data-prm]');if(r){plate.splice(+r.dataset.prm,1);renderPlate();return}
+ if(e.target.id==='pclear'){plate=[];renderPlate()}
+ if(e.target.id==='plog'){const n=plate.length;plate.forEach(x=>{(S.log[day]??=[]).push({id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),n:x.f.n,kcal:Math.round(x.f.k*x.g/100),a:x.g,u:x.f.ml?'ml':'g',m:meal,t:day===TODAY?Date.now():null});S.recent=[x.f.n,...S.recent.filter(y=>y!==x.f.n)].slice(0,12)});plate=[];renderPlate();save();toast(`Logged ${n} item${n===1?'':'s'} to ${meal}`);$('#logtitle').scrollIntoView({behavior:'smooth'})}};
 $('#sel').onclick=e=>{const id=e.target.id;
+ if(id==='toplate'){if(!plate.some(x=>x.f.n===sel.f.n))plate.push({f:sel.f,g:0});sel=null;$('#q').value='';renderSel();renderSearch();renderPlate();$('#plate').scrollIntoView({behavior:'smooth',block:'nearest'});return}
  if(id==='usesug'){$('#unit').value='g';$('#amt').value=e.target.dataset.g;selInfo()}
  if(id==='cancel'){sel=null;renderSel()}
  if(id==='delfood'){const f=S.foods.find(x=>x.n===sel.f.n);S.foods=S.foods.filter(x=>x!==f);sel=null;save(5000);toast(`Deleted ${f.n}`,()=>{S.foods.push(f);save()})}
