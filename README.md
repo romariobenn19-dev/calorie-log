@@ -13,3 +13,10 @@ Old version: Progress → **Copy backup**. New version: Progress → **Restore b
 
 ## After changing anything
 Bump `CACHE` in `sw.js` (`icl-v2` → `icl-v3`) so phones pick up the new version.
+
+## Third-party code in `lib/`
+Loaded only when you scan a food, and served from this site (no outside CDN):
+- Tesseract.js 5 and its English data: reads nutrition labels on the phone (Apache-2.0).
+- barcode-detector and zxing-wasm: reads barcodes where the phone has no built-in reader (MIT / Apache-2.0).
+
+Barcode lookups go to Open Food Facts (world.openfoodfacts.org); only the barcode number is sent.

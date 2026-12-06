@@ -1,6 +1,6 @@
 // Island Calorie Log service worker: network-first, falls back to cache when offline.
 // Bump CACHE after every change so phones pick up the new version.
-const CACHE = 'icl-v9';
+const CACHE = 'icl-v10';
 const FILES = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', e => {
