@@ -65,7 +65,7 @@ label{display:block;font-size:14px;font-weight:600;margin:0 0 10px}label>input,l
 .panel{background:var(--bg);width:100%;max-width:720px;border-radius:18px 18px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom));max-height:92vh;overflow-y:auto;animation:up .2s ease-out}
 @keyframes up{from{transform:translateY(40px);opacity:.4}}@media(prefers-reduced-motion:reduce){.panel{animation:none}}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 12px}.chips button{min-height:38px;padding:0 12px;font-weight:400;font-size:15px}.chips button[aria-pressed=true]{background:var(--teal);color:#fff;font-weight:600}
-nav.tabs{position:fixed;left:0;right:0;bottom:0;background:var(--bg);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(6,minmax(0,1fr));padding-bottom:env(safe-area-inset-bottom);z-index:10}
+nav.tabs{position:fixed;left:0;right:0;bottom:0;background:var(--bg);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,minmax(0,1fr));padding-bottom:env(safe-area-inset-bottom);z-index:10}
 nav.tabs a{display:grid;place-items:center;gap:2px;padding:8px 0 10px;color:var(--mut);text-decoration:none;font-size:12px;font-weight:600;min-height:56px}
 nav.tabs a svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 nav.tabs a[aria-current=page]{color:var(--teal)}
@@ -105,11 +105,10 @@ table{border-collapse:collapse;width:100%;font-size:15px}th,td{text-align:left;p
  </div></div>
  <div class="wrap">
   <div id="accedit"></div>
-  <div class="quick" id="quick"><button class="q-out" data-add="out">Spent</button><button class="q-in" data-add="in">Received</button><button data-add="loan">Lent</button><button data-add="move">Move</button></div>
+  <div class="quick" id="quick"><button class="q-out" data-add="out">Spent</button><button class="q-in" data-add="in">Got paid</button><button data-add="dep">Deposit</button><button data-add="xfer">Transfer</button></div>
   <section class="band" id="setup" hidden></section>
   <section class="band" id="hsafe"></section>
   <section class="band"><h2>What to do now</h2><ul class="todo" id="todo"></ul></section>
-  <section class="band"><h2>Money in and out, last six months</h2><div class="fig"><svg id="c6" role="img" aria-label="Money in and spent per month"></svg></div><p class="key"><span><i style="background:var(--teal)"></i>Money in</span><span><i style="background:var(--claret)"></i>Spent</span></p></section>
   <section class="band"><h2>Latest</h2><ul class="txl" id="recent"></ul><div class="row"><a href="#activity">See all activity</a></div></section>
   <p class="note" id="savemsg" style="padding:12px 0"></p>
  </div>
@@ -174,6 +173,7 @@ table{border-collapse:collapse;width:100%;font-size:15px}th,td{text-align:left;p
 </div></main>
 
 <main data-tab="owed" hidden data-k><div class="wrap">
+ <p style="margin:16px 0 0"><a href="#plan">‹ Back to Plan</a></p><h1 style="margin:6px 0 0">Money owed</h1>
  <div class="figs" style="grid-template-columns:repeat(2,minmax(0,1fr));margin-top:18px" id="osum"></div>
  <div class="row"><button class="go" id="lnew">+ Record money lent or borrowed</button></div>
  <form id="lf" class="card" hidden style="margin-top:12px">
@@ -200,6 +200,7 @@ table{border-collapse:collapse;width:100%;font-size:15px}th,td{text-align:left;p
   <p class="mut">Six steps, in order. The app ticks them off from what you log. Work on the red one.</p>
   <ol class="ladder" id="ladder"></ol>
  </section>
+ <section class="band"><h2>Money owed</h2><p id="powed" class="mut"></p><button data-go="owed">Open money owed</button></section>
  <section class="band"><h2>Savings goals</h2><div id="goals"></div>
   <form id="gf" class="card"><b>New goal</b>
    <label style="margin-top:8px">What for<input id="gname" placeholder="e.g. Car, laptop, trip" required></label>
@@ -249,7 +250,7 @@ table{border-collapse:collapse;width:100%;font-size:15px}th,td{text-align:left;p
 <button class="fab" id="fab" data-k>+ Add</button>
 
 <div class="sheet" id="sheet" hidden data-k><form class="panel" id="txf" autocomplete="off">
- <div class="seg" id="ttype"><button type="button" data-v="out">Spent</button><button type="button" data-v="in">Received</button><button type="button" data-v="move">Move</button></div>
+ <div class="seg" id="ttype"><button type="button" data-v="out">Spent</button><button type="button" data-v="in">Received</button><button type="button" data-v="move">Transfer</button></div>
  <h2 id="tfix" hidden></h2>
  <label>Amount<input id="tamt" inputmode="decimal" required placeholder="0.00"></label>
  <div id="tcatw"><span style="font-size:14px;font-weight:600">Category</span><div class="chips" id="tcats"></div></div>
@@ -262,10 +263,9 @@ table{border-collapse:collapse;width:100%;font-size:15px}th,td{text-align:left;p
 
 <nav class="tabs" data-k>
  <a href="#home"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Home</a>
+ <a href="#business"><svg viewBox="0 0 24 24"><path d="M3 8l9-5 9 5v8l-9 5-9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/></svg>Business</a>
  <a href="#activity"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg>Activity</a>
  <a href="#budget"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 3v9l6.5 6"/></svg>Budget</a>
- <a href="#business"><svg viewBox="0 0 24 24"><path d="M3 8l9-5 9 5v8l-9 5-9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/></svg>Business</a>
- <a href="#owed"><svg viewBox="0 0 24 24"><path d="M7 7h11l-3-3M17 17H6l3 3"/></svg>Owed</a>
  <a href="#plan"><svg viewBox="0 0 24 24"><path d="M4 20l5-6 4 3 7-9M15 8h5v5"/></svg>Plan</a>
 </nav>
 
@@ -314,6 +314,7 @@ const SAVET=['Savings','Emergency fund','Credit union','Investment'];
 // ---------- balances, loans, month totals ----------
 const acc=id=>S.acc.find(a=>a.id===id);
 const accName=id=>acc(id)?.name||'';
+const byType=t=>S.acc.find(a=>a.type===t);
 function delta(t,id){const a=+t.amt||0;if(t.type==='move')return t.acct===id?-a:t.to===id?a:0;if(t.acct!==id)return 0;return {in:a,out:-a,adj:a,lend:-a,back:a,borrow:a,repay:-a,buy:-a,sell:a}[t.type]||0}
 const bal=id=>S.tx.reduce((b,t)=>b+delta(t,id),+acc(id)?.open||0);
 const total=()=>S.acc.reduce((s,a)=>s+bal(a.id),0);
@@ -373,7 +374,8 @@ function tips(){const out=[],now=new Date(),st=stats(CUR),inc=income(),dl=daysIn
  if(!S.setup)return out;
  // payday: pay yourself first
  const paid=S.tx.filter(t=>t.type==='in'&&t.d===TODAY&&+t.amt>=200).reduce((s,t)=>s+ +t.amt,0),movedToday=S.tx.some(t=>t.d===TODAY&&(t.type==='move'&&SAVET.includes(acc(t.to)?.type)||t.type==='out'&&grp(t.cat)==='save'));
- if(paid&&!movedToday){const sv=S.acc.find(a=>a.type==='Emergency fund')||S.acc.find(a=>SAVET.includes(a.type));tadd(`Money came in today (${M0(paid)}). Pay yourself first: move ${M0(paid*.2)} (20%) to ${sv?esc(sv.name):'savings'} before you spend any of it.`,sv?'Move it now':'Add a savings account',sv?'paysave':'newacc')}
+ if(paid&&!movedToday){const sv=byType('Savings')||S.acc.find(a=>SAVET.includes(a.type)),keep=Math.min(paid,Math.round(glim('want')/PF.weekly/5)*5);
+  tadd(`Payday: ${M0(paid)} in cash. Deposit it to ${sv?esc(sv.name):'savings'} today${keep?`, keeping about ${M0(keep)} in cash for the week`:''}, and transfer to chequing only when you need it. Cash in your pocket gets spent.`,sv?'Deposit now':'Add a savings account',sv?'paysave':'newacc')}
  // over or near budget
  const cats=allCats().filter(c=>c[1]!=='save'&&lim(c[0])>0).map(c=>({c:c[0],l:lim(c[0]),s:st.by[c[0]]||0}));
  for(const x of cats.filter(x=>x.s>x.l).sort((a,b)=>(b.s-b.l)-(a.s-a.l)).slice(0,2))tadd(`${esc(x.c)} is over budget by ${M0(x.s-x.l)}. Hold off on it for the rest of ${mshort(CUR)}, or move money from another line in Budget.`,'Open budget','budget',1);
@@ -393,7 +395,7 @@ function tips(){const out=[],now=new Date(),st=stats(CUR),inc=income(),dl=daysIn
  return out}
 
 // ---------- rendering ----------
-function txTitle(t){const l=loanOf(t.loan);return t.type==='in'||t.type==='out'?t.cat:t.type==='move'?`Moved to ${accName(t.to)||'account'}`:t.type==='adj'?'Balance corrected':
+function txTitle(t){const l=loanOf(t.loan);return t.type==='in'||t.type==='out'?t.cat:t.type==='move'?`${acc(t.acct)?.type==='Cash'?'Deposited to':'Transferred to'} ${accName(t.to)||'account'}`:t.type==='adj'?'Balance corrected':
  t.type==='buy'||t.type==='sell'||t.type==='shrink'?bizTitle(t):({lend:`Lent to ${l?.who||'someone'}`,back:`${l?.who||'Someone'} paid you back`,borrow:`Borrowed from ${l?.who||'someone'}`,repay:`Paid back ${l?.who||'someone'}`})[t.type]}
 function bizTitle(t){const i=item(t.item),n=i?.name||'stock';if(t.type==='shrink')return `Stock count: ${n}`;const q=+t.qty||1,u=UN[t.unit]||UN.single;return `${t.type==='buy'?'Restocked':'Sold'} ${q} ${q>1?u[1]:u[0]} ${n}`}
 function txRow(t){const a=+t.amt||0,plus=['in','back','borrow','sell'].includes(t.type)||t.type==='adj'&&a>=0,minus=['out','lend','repay','buy'].includes(t.type)||t.type==='adj'&&a<0,
@@ -420,21 +422,20 @@ function renderHome(){const tot=total(),o=owed();
  draw6()}
 
 function renderSetup(){$('#setup').innerHTML=`<h2>Set up in a minute</h2>
- <p class="mut">Put in what is in each account today. You can add more accounts later.</p>
+ <p class="mut">Put in what is in each one today. Rename them if you like.</p>
  <div class="two"><label>Currency<select id="ucur">${CURS.map(c=>`<option value="${c[0]}"${c[0]===S.cur?' selected':''}>${c[0]} · ${esc(c[1])}</option>`).join('')}</select></label>
  <label>How you get paid<select id="upay"><option value="weekly"${S.pay==='weekly'||!S.setup?' selected':''}>Weekly</option><option value="fortnightly">Every two weeks</option><option value="monthly">Monthly</option><option value="irregular">It changes</option></select></label></div>
  <label>Take-home pay <span id="uincl">each week</span><input id="uinc" inputmode="decimal" value="600"></label>
- <div id="urows"></div><div class="row" style="margin:0 0 12px"><button id="uadd" type="button">+ Another account</button></div>
+ <div id="urows"></div>
  <button class="go" id="ustart" style="width:100%">Start</button>`;
  const row=(n,t,b)=>`<div class="card urow"><div class="two"><label>Name<input class="un" value="${esc(n)}"></label><label>Type<select class="ut">${ATYPES.map(x=>`<option${x===t?' selected':''}>${x}</option>`).join('')}</select></label></div><label style="margin:0">Balance now<input class="ub" inputmode="decimal" placeholder="0" value="${b}"></label></div>`;
- $('#urows').innerHTML=row('Bank account','Everyday bank','')+row('Savings','Savings','')+row('Cash in hand','Cash','');
- $('#uadd').onclick=()=>$('#urows').insertAdjacentHTML('beforeend',row('','Everyday bank',''));
+ $('#urows').innerHTML=row('Cash','Cash','')+row('CIBC Savings','Savings','')+row('CIBC Chequing','Everyday bank','');
  $('#upay').onchange=()=>$('#uincl').textContent='each '+PER[$('#upay').value];
  $('#ustart').onclick=()=>{S.cur=$('#ucur').value;mkFmt();S.pay=$('#upay').value;S.bud.inc=num($('#uinc').value)*PF[S.pay];
   S.acc=$$('.urow').map(r=>({id:uid(),name:$('.un',r).value.trim(),type:$('.ut',r).value,open:num($('.ub',r).value)})).filter(a=>a.name);
   if(!S.acc.length){$('.un').focus();return}S.setup=true;save();toast('Set up. Now log what you spend and receive.')}}
 
-function draw6(){const s=$('#c6');if(!s.clientWidth)return;const W=s.clientWidth,H=s.clientHeight,ms=[5,4,3,2,1,0].map(i=>addM(CUR,-i)),d=ms.map(m=>{const x=stats(m);return [x.inc,x.spent]}),mx=Math.max(1,...d.flat()),pl=W<420?6:48,pb=24,pt=12,cw=(W-pl)/6,bw=Math.min(22,cw/3.2),y=v=>H-pb-(v/mx)*(H-pb-pt);
+function draw6(){const s=$('#c6');if(!s||!s.clientWidth)return;const W=s.clientWidth,H=s.clientHeight,ms=[5,4,3,2,1,0].map(i=>addM(CUR,-i)),d=ms.map(m=>{const x=stats(m);return [x.inc,x.spent]}),mx=Math.max(1,...d.flat()),pl=W<420?6:48,pb=24,pt=12,cw=(W-pl)/6,bw=Math.min(22,cw/3.2),y=v=>H-pb-(v/mx)*(H-pb-pt);
  let g='';if(W>=420)for(const f of [0,.5,1]){const v=mx*f;g+=`<line x1="${pl}" x2="${W}" y1="${y(v)}" y2="${y(v)}" stroke="currentColor" stroke-opacity=".12"/><text x="${pl-6}" y="${y(v)+4}" text-anchor="end" font-size="12" fill="currentColor" fill-opacity=".6">${esc(M0(v))}</text>`}
  ms.forEach((m,i)=>{const cx=pl+cw*i+cw/2;g+=`<rect x="${cx-bw-1}" y="${y(d[i][0])}" width="${bw}" height="${H-pb-y(d[i][0])}" rx="2" fill="var(--teal)"/><rect x="${cx+1}" y="${y(d[i][1])}" width="${bw}" height="${H-pb-y(d[i][1])}" rx="2" fill="var(--claret)"/><text x="${cx}" y="${H-6}" text-anchor="middle" font-size="12" fill="currentColor" fill-opacity="${m===CUR?1:.6}" font-weight="${m===CUR?700:400}">${esc(mshort(m))}</text>`});
  s.innerHTML=g}
@@ -480,8 +481,10 @@ function renderOwe(){const o=owed();$('#osum').innerHTML=`<div><span>People owe 
 function renderPlan(){const L=ladder(),i=curStep(L);
  $('#ladder').innerHTML=L.map((s,k)=>`<li class="${s.done?'done':k===i?'now':''}"><b>${esc(s.t)}</b><p class="mut">${esc(s.info)}</p>${k===i?`<p>${esc(s.how)}</p>${s.go?`<button data-go="${s.go}" style="margin-top:8px">Go to ${s.go==='owed'?'Owed':'Budget'}</button>`:''}`:''}</li>`).join('');
  const inc=income(),ess=essentials();
- $('#invnow').innerHTML=i>=0&&i<5?`<p style="margin:0"><b>For you right now: build the base first.</b> You are on step ${i+1}. Investing comes after you have ${S.pay==='irregular'?6:3} months of needs saved (${esc(M0(ess*(S.pay==='irregular'?6:3)))}) and no expensive debt. Investing money you might need next month can force you to sell at a loss.</p>${inc?`<p style="margin:8px 0 0">When you get there, ${esc(M0(inc*.1))} to ${esc(M0(inc*.15))} a month is the target.</p>`:''}`
-  :`<p style="margin:0"><b>You are ready to invest.</b> Your base is built. Aim to put ${esc(M0(inc*.1))} to ${esc(M0(inc*.15))} a month into long-term investments (5+ years), spread across a few low-cost funds. Add an "Investment" account so it shows in your net worth.</p>`;
+ const bzA=bizStats('all'),bzM=bizStats('month'),bzNote=S.biz.items.length?`<p style="margin:8px 0 0"><b>Your cigarette business is your investment right now.</b> ${bzA.sales?`Profit so far ${esc(M0(bzA.profit))}, ${esc(M0(bzM.profit))} this month.`:'Record restocks and sales in Business to see what it earns.'} It is a good one while it turns money over quickly, but keep restock money apart from your savings, and do not put your emergency fund into stock.</p>`:'';
+ $('#invnow').innerHTML=(i>=0&&i<5?`<p style="margin:0"><b>For you right now: build the base first.</b> You are on step ${i+1}. Investing comes after you have ${S.pay==='irregular'?6:3} months of needs saved (${esc(M0(ess*(S.pay==='irregular'?6:3)))}) and no expensive debt. Investing money you might need next month can force you to sell at a loss.</p>${inc?`<p style="margin:8px 0 0">When you get there, ${esc(M0(inc*.1))} to ${esc(M0(inc*.15))} a month is the target.</p>`:''}`
+  :`<p style="margin:0"><b>You are ready to invest.</b> Your base is built. Aim to put ${esc(M0(inc*.1))} to ${esc(M0(inc*.15))} a month into long-term investments (5+ years), spread across a few low-cost funds. Add an "Investment" account so it shows in your net worth.</p>`)+bzNote;
+ {const o=owed();$('#powed').textContent=o.me||o.i?`People owe you ${M0(o.me)}. You owe ${M0(o.i)}.`:'Track money you lend to people or borrow, with reminders when it is late.'}
  $('#goals').innerHTML=S.goals.map(g=>{const p=g.target?Math.min(100,g.saved/g.target*100):0,ml=g.by?Math.max(1,(pd(g.by).getFullYear()-new Date().getFullYear())*12+pd(g.by).getMonth()-new Date().getMonth()):null,need=Math.max(0,g.target-g.saved);
   return `<div class="card"><div class="loan"><div class="top"><b>${esc(g.name)}</b><span class="amt">${esc(M0(g.saved))} <small class="mut">of ${esc(M0(g.target))}</small></span></div></div><div class="bar" style="margin-top:8px"><i class="reach" style="width:${p}%"></i></div>
   <p class="note" style="margin:6px 0 0">${need<=0?'Reached. Well done.':ml?`Put away ${esc(M0(need/ml))} a month to reach it by ${esc(pd(g.by).toLocaleDateString(undefined,{month:'short',year:'numeric'}))}.`:`${esc(M0(need))} to go.`}</p>
@@ -520,7 +523,7 @@ function ziPreview(){const bc=num($('#zbc').value),k=num($('#zppc').value)*num($
  $('#zipre').innerHTML=bc?`Cost: ${esc(MC(c*(num($('#zspp').value)||20)))} a pack, ${esc(MC(c))} a single.`+(o.length?' Profit: '+o.map(x=>`${x[0]} <b>${esc(MC(x[1]-c*x[2]))}</b>`).join(', ')+'.':''):'Enter what you pay for a carton to see your profit on each.'}
 function openZ(mode,id){zmode=mode;const i=item(id)||S.biz.items[0];if(!i)return;$('#zf').hidden=false;$('#zft').textContent=mode==='sell'?'Record a sale':'Restock';
  $('#zitem').innerHTML=S.biz.items.map(x=>`<option value="${esc(x.id)}">${esc(x.name)}</option>`).join('');$('#zitem').value=i.id;
- $('#zacct').innerHTML=acctOpts(true);$('#zacct').value=(S.acc.find(a=>a.type===(mode==='sell'?'Cash':'Everyday bank'))||S.acc[0])?.id||'';$('#zal').textContent=mode==='sell'?'Money went into':'Paid from';
+ $('#zacct').innerHTML=acctOpts(true);$('#zacct').value=(byType('Cash')||S.acc[0])?.id||'';$('#zal').textContent=mode==='sell'?'Money went into':'Paid from';
  $('#zd').value=TODAY;$('#zq').value=1;setZU(mode==='sell'?'single':'carton');$('#zf').scrollIntoView({behavior:'smooth',block:'start'})}
 function setZU(u){zunit=u;$$('#zunit button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===u));const i=item($('#zitem').value);if(!i)return;
  $('#zp').value=zmode==='sell'?(sellAt(i,u)||''):Math.round(istat(i).cps*usticks(i,u)*100)/100||(+i.bc?Math.round(+i.bc/SPC(i)*usticks(i,u)*100)/100:'');$('#zpl').textContent=zmode==='sell'?'Price each':'Paid each';zPrev()}
@@ -559,8 +562,8 @@ let ed=null,ttype='out',tcat=null;
 function openSheet(type,t,pre){ed=t||null;ttype=t?t.type:type;tcat=t?t.cat:pre?.cat||null;const fixed=!['in','out','move'].includes(ttype);
  $('#ttype').hidden=fixed;$('#tfix').hidden=!fixed;if(fixed)$('#tfix').textContent=txTitle(t);
  $('#tamt').value=t?Math.abs(+t.amt):pre?.amt||'';$('#tdate').value=t?t.d:TODAY;$('#tnote').value=t?.note||pre?.note||'';
- $('#tacct').innerHTML=acctOpts(fixed&&ttype!=='adj');$('#tacct').value=t?t.acct:pre?.acct||(S.acc.find(a=>a.type==='Everyday bank')||S.acc[0])?.id||'';
- $('#tto').innerHTML=acctOpts(false);$('#tto').value=t?.to||pre?.to||(S.acc.find(a=>SAVET.includes(a.type))||S.acc[1]||S.acc[0])?.id||'';
+ $('#tacct').innerHTML=acctOpts(fixed&&ttype!=='adj');$('#tacct').value=t?t.acct:pre?.acct||(type==='in'?byType('Cash'):type==='out'?acc(S.lastOut)||byType('Cash'):byType('Savings')||byType('Cash'))?.id||S.acc[0]?.id||'';
+ $('#tto').innerHTML=acctOpts(false);$('#tto').value=t?.to||pre?.to||(byType('Everyday bank')||S.acc[1]||S.acc[0])?.id||'';
  $('#tdel').hidden=!t;$('#sheet').hidden=false;setType(ttype);setTimeout(()=>$('#tamt').focus(),60)}
 function setType(v){ttype=v;$$('#ttype button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===v));
  $('#tcatw').hidden=!['in','out'].includes(v);$('#ttow').hidden=v!=='move';$('#tacl').textContent=v==='in'||v==='back'||v==='borrow'?'Into':v==='adj'?'Account':'From';
@@ -576,7 +579,7 @@ $('#txf').onsubmit=e=>{e.preventDefault();let a=num($('#tamt').value);if(!a){$('
  if(ed?.type==='adj'&&ed.amt<0)a=-a;
  const o={id:ed?.id||uid(),t:ed?.t||Date.now(),type:ttype,amt:a,d:$('#tdate').value||TODAY,acct:$('#tacct').value,note:$('#tnote').value.trim()};
  if(['in','out'].includes(ttype))o.cat=tcat;if(ttype==='move')o.to=$('#tto').value;if(ed?.loan)o.loan=ed.loan;
- if(ed)S.tx[S.tx.findIndex(t=>t.id===ed.id)]=o;else S.tx.push(o);
+ if(ed)S.tx[S.tx.findIndex(t=>t.id===ed.id)]=o;else S.tx.push(o);if(ttype==='out')S.lastOut=o.acct;
  const warn=ttype==='out'&&grp(tcat)!=='save'&&lim(tcat)>0?(()=>{const s=stats(mk(o.d)).by[tcat]||0;return s>lim(tcat)?` ${tcat} is now ${M0(s-lim(tcat))} over budget.`:''})():'';
  closeSheet();save();toast((ed?'Updated.':'Saved.')+warn)};
 $('#tdel').onclick=()=>{const t=ed;S.tx=S.tx.filter(x=>x.id!==t.id);closeSheet();save();toast('Deleted.',()=>{S.tx.push(t);save()})};
@@ -625,7 +628,10 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-gact]');if
 function twoTap(b,fn){if(b.dataset.armed){delete b.dataset.armed;fn();return}b.dataset.armed=1;const t=b.textContent;b.textContent='Tap again to confirm';setTimeout(()=>{if(b.isConnected&&b.dataset.armed){delete b.dataset.armed;b.textContent=t}},4000)}
 document.addEventListener('click',e=>{const t=e.target.closest('[data-tx]');if(t){const x=S.tx.find(y=>y.id===t.dataset.tx);if(x)openSheet(x.type,x);return}
  const a=e.target.closest('[data-acc]');if(a)return editAcc(a.dataset.acc);
- const q=e.target.closest('[data-add]');if(q){const v=q.dataset.add;if(v==='loan'){go('owed');setTimeout(()=>openLoan('lent'),50)}else openSheet(v);return}
+ const q=e.target.closest('[data-add]');if(q){const v=q.dataset.add;if(v==='loan'){go('owed');setTimeout(()=>openLoan('lent'),50)}
+  else if(v==='dep')openSheet('move',null,{acct:byType('Cash')?.id,to:byType('Savings')?.id,note:'Deposit'});
+  else if(v==='xfer')openSheet('move',null,{acct:byType('Savings')?.id,to:byType('Everyday bank')?.id,note:'Spending money'});
+  else openSheet(v);return}
  const g=e.target.closest('[data-go]');if(g)return go(g.dataset.go);
  const c=e.target.closest('[data-act]');if(!c)return;const k=c.dataset.act;
  if(k==='budget'||k==='plan'||k==='owed')go(k);
@@ -634,7 +640,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-tx]');if(t
  else if(k==='add:out')openSheet('out');
  else if(k.startsWith('zbuy:')){go('business');setTimeout(()=>openZ('buy',k.slice(5)),60)}
  else if(k.startsWith('rem:'))copyText(reminder(loanOf(k.slice(4))),'Reminder copied. Paste it into WhatsApp or a text.');
- else if(k==='paysave'){const paid=S.tx.filter(t=>t.type==='in'&&t.d===TODAY).reduce((s,t)=>s+ +t.amt,0),src=S.tx.find(t=>t.type==='in'&&t.d===TODAY)?.acct,sv=S.acc.find(a=>a.type==='Emergency fund')||S.acc.find(a=>SAVET.includes(a.type));openSheet('move',null,{amt:Math.round(paid*.2),acct:src,to:sv?.id,note:'Pay myself first'})}});
+ else if(k==='paysave'){const paid=S.tx.filter(t=>t.type==='in'&&t.d===TODAY).reduce((s,t)=>s+ +t.amt,0),src=S.tx.find(t=>t.type==='in'&&t.d===TODAY)?.acct,sv=byType('Savings')||S.acc.find(a=>SAVET.includes(a.type)),keep=Math.min(paid,Math.round(glim('want')/PF.weekly/5)*5);openSheet('move',null,{amt:Math.round(paid-keep),acct:src,to:sv?.id,note:'Deposit pay'})}});
 $('#fab').onclick=()=>openSheet('out');
 $('#aprev').onclick=()=>{AM=addM(AM,-1);renderAct()};$('#anext').onclick=()=>{if(AM<CUR){AM=addM(AM,1);renderAct()}};
 $('#afilt').onclick=e=>{const b=e.target.closest('button');if(b){AF=b.dataset.v;renderAct()}};$('#aq').oninput=renderAct;
@@ -663,7 +669,7 @@ async function flush(){if(!pending||!art)return;pending=false;try{await art.publ
 document.addEventListener('visibilitychange',()=>{if(document.hidden)flush();else all()});
 function toast(msg,fn){undo=fn||null;$('#tmsg').textContent=msg;$('#tundo').hidden=!fn;$('#toast').hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>{$('#toast').hidden=true;undo=null},5000)}
 $('#tundo').onclick=()=>{if(undo){undo();undo=null}$('#toast').hidden=true};
-const ro6=new ResizeObserver(()=>draw6());ro6.observe($('#c6'));const rog=new ResizeObserver(()=>growth());rog.observe($('#cg'));
+const rog=new ResizeObserver(()=>growth());rog.observe($('#cg'));
 
 all();route();status();
 if(!window.claude&&'serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
