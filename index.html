@@ -1318,8 +1318,8 @@ $('#bfile').onclick=()=>{const b=new Blob([JSON.stringify(S,null,1)],{type:'appl
 $('#bpick').onchange=async e=>{const f=e.target.files[0];if(!f)return;$('#bin').value=await f.text();e.target.value='';$('#bload').click()};
 $('#bcopy').onclick=async()=>{try{await navigator.clipboard.writeText(JSON.stringify(S));$('#bmsg').textContent='Backup copied. Paste it somewhere safe, like your notes.';S.bk=Date.now();save()}catch(e){$('#bin').value=JSON.stringify(S);$('#bin').select();$('#bmsg').textContent='Copy the text in the box above.'}};
 // fresh start: drop entries dated before today; a copy is kept so it can be undone
-$('#rsgo').onclick=()=>{const f=$('#rsfood').checked,fa=$('#rsfast').checked,w=$('#rswt').checked;if(!f&&!fa&&!w){$('#rsmsg').textContent='Tick at least one box.';return}
- if(!confirm('Clear the ticked history before today and start fresh? You can undo this straight after.'))return;
+$('#rsgo').onclick=()=>{const f=$('#rsfood').checked,fa=$('#rsfast').checked,w=$('#rswt').checked,bt=$('#rsgo');if(!f&&!fa&&!w){$('#rsmsg').textContent='Tick at least one box.';return}
+ if(!bt.dataset.armed){bt.dataset.armed=1;bt.textContent='Tap again to confirm';setTimeout(()=>{delete bt.dataset.armed;bt.textContent='Start fresh from today'},4000);return}delete bt.dataset.armed;bt.textContent='Start fresh from today';
  LS.set('bcl_prefresh',JSON.stringify(S));
  const old=o=>{for(const k of Object.keys(o||{}))if(k<TODAY)delete o[k]};
  if(f){old(S.log);old(S.water);old(S.ex)}
