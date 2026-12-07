@@ -408,6 +408,15 @@ dialog.ph{border:0;border-radius:14px;padding:0;max-width:min(92vw,560px);backgr
  <div style="margin-top:8px"><button id="bload">Restore backup</button></div>
  <p class="mut" id="bmsg" style="margin:8px 0 0"></p>
 </section>
+<section class="band">
+ <h2>Fresh start</h2>
+ <p class="mut" style="margin:0 0 8px">Clear what you logged before today and track from today on. Your profile, calorie and protein targets, saved meals and your own foods stay.</p>
+ <label class="mut" style="display:flex;gap:8px;align-items:center;margin:0 0 6px"><input type="checkbox" id="rsfood" checked style="width:auto"> Food, water and workouts before today</label>
+ <label class="mut" style="display:flex;gap:8px;align-items:center;margin:0 0 6px"><input type="checkbox" id="rsfast" checked style="width:auto"> Fast history (and stop any fast now running)</label>
+ <label class="mut" style="display:flex;gap:8px;align-items:center;margin:0 0 10px"><input type="checkbox" id="rswt" style="width:auto"> Old weigh-ins too (keep unchecked so your progress still shows)</label>
+ <div class="row" style="margin:0"><button id="rsgo">Start fresh from today</button><button id="rsundo" hidden>Undo fresh start</button></div>
+ <p class="mut" id="rsmsg" style="margin:8px 0 0"></p>
+</section>
 </div>
 
 <footer style="padding:20px 0 24px" class="mut">
@@ -1308,6 +1317,17 @@ $('#bfile').hidden=!!window.claude;
 $('#bfile').onclick=()=>{const b=new Blob([JSON.stringify(S,null,1)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=`calorie-log-backup-${TODAY}.json`;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),2000);$('#bmsg').textContent='Backup file saved to your Downloads.';S.bk=Date.now();save()};
 $('#bpick').onchange=async e=>{const f=e.target.files[0];if(!f)return;$('#bin').value=await f.text();e.target.value='';$('#bload').click()};
 $('#bcopy').onclick=async()=>{try{await navigator.clipboard.writeText(JSON.stringify(S));$('#bmsg').textContent='Backup copied. Paste it somewhere safe, like your notes.';S.bk=Date.now();save()}catch(e){$('#bin').value=JSON.stringify(S);$('#bin').select();$('#bmsg').textContent='Copy the text in the box above.'}};
+// fresh start: drop entries dated before today; a copy is kept so it can be undone
+$('#rsgo').onclick=()=>{const f=$('#rsfood').checked,fa=$('#rsfast').checked,w=$('#rswt').checked;if(!f&&!fa&&!w){$('#rsmsg').textContent='Tick at least one box.';return}
+ if(!confirm('Clear the ticked history before today and start fresh? You can undo this straight after.'))return;
+ LS.set('bcl_prefresh',JSON.stringify(S));
+ const old=o=>{for(const k of Object.keys(o||{}))if(k<TODAY)delete o[k]};
+ if(f){old(S.log);old(S.water);old(S.ex)}
+ if(fa){S.fast.hist=[];S.fast.on=null}
+ if(w){const last=S.weights.at(-1);S.weights=last?[last]:[]}
+ S.fresh=TODAY;LS.set('bcl_nseen','{}');save();
+ $('#rsmsg').textContent='Done. Today is day one: log what you eat from here.';$('#rsundo').hidden=false};
+$('#rsundo').onclick=()=>{try{const v=JSON.parse(LS.get('bcl_prefresh'));if(!v?.log)throw 0;const r=S.rev;S=v;fix();S.rev=r;LS.del?.('bcl_prefresh');save();$('#rsmsg').textContent='Undone: your earlier history is back.';$('#rsundo').hidden=true}catch(e){$('#rsmsg').textContent='Nothing to undo.'}};
 $('#bload').onclick=()=>{try{const v=JSON.parse($('#bin').value);if(!v||typeof v!=='object'||!v.log)throw 0;const r=S.rev;S=v;fix();S.rev=Math.max(r,S.rev||0);$('#bin').value='';$('#bmsg').textContent='Backup restored.';save()}catch(e){$('#bmsg').textContent='That does not look like a backup from this app.'}};
 
 // training
