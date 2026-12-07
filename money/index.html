@@ -79,8 +79,9 @@ textarea{width:100%;min-height:90px;border:1px solid var(--line);border-radius:1
 
 <main data-tab="home" data-k>
  <div class="hero"><div class="wrap">
-  <p class="lab">All your money right now<a id="callink" href="../index.html">Calorie Log</a></p>
+  <p class="lab">Your money plus stock<a id="callink" href="../index.html">Calorie Log</a></p>
   <p class="big" id="htot">$0.00</p>
+  <p id="hsub" style="margin:0;font-size:15px;opacity:.9"></p>
   <div class="accs" id="accs"></div>
  </div></div>
  <div class="wrap">
@@ -219,7 +220,9 @@ const UN={carton:['carton','cartons'],pack:['pack','packs'],single:['single','si
 const qtyText=t=>`${t.qty||bsticks(t)} ${UN[t.unit||'single'][(t.qty||2)===1?0:1]}`;
 function lastBuy(i){return buys().find(t=>t.item===i.id)}
 // totals for a list of purchases, worked out brand by brand
-function scen(list){const by={};for(const t of list){const i=item(t.item);(by[i.id]??={i,cost:0,k:0}).cost+=+t.amt||0;by[i.id].k+=bsticks(t)}
+const remK=t=>t.done?0:t.left!=null?Math.max(0,Math.min(bsticks(t),Math.round(+t.left*SPP(item(t.item))))):bsticks(t);
+const stockVal=()=>buys().reduce((v,t)=>v+cps(t)*remK(t),0);
+function scen(list,rem){const by={};for(const t of list){const i=item(t.item),k=rem?remK(t):bsticks(t);(by[i.id]??={i,cost:0,k:0}).cost+=rem?cps(t)*k:+t.amt||0;by[i.id].k+=k}
  let cost=0,k=0,packs=0,packRev=0,singRev=0;const miss=[];
  for(const {i,cost:c,k:s} of Object.values(by)){cost+=c;k+=s;packs+=s/SPP(i);const sp=+i.sp,ss=+i.ss;if(!sp||!ss)miss.push(i.name);packRev+=(sp||ss*SPP(i))*s/SPP(i);singRev+=(ss||sp/SPP(i))*s}
  return {cost,k,packs,packRev,singRev,miss,brands:Object.keys(by).length}}
@@ -236,8 +239,8 @@ function txLabel(t){const i=item(t.item),l=S.loans.find(x=>x.id===t.loan);
 function txAmt(t){if(t.type==='move')return {v:M(t.amt),c:''};const s=['in','back','borrow','sell'].includes(t.type)||t.type==='adj'&&t.amt>0?1:-1;return {v:(s>0?'+':'−')+M(Math.abs(+t.amt||0)),c:s>0?'pos':'neg'}}
 function renderHome(){
  const set=S.acc.length>0;$('#setup').hidden=set;$('#quick').hidden=!set;
- $('#htot').textContent=set?M(total()):'Welcome';
- $('#accs').innerHTML=S.acc.map(a=>`<button class="acc" data-acc="${esc(a.id)}"><span>${esc(a.name)}</span><b>${esc(M(bal(a.id)))}</b></button>`).join('');
+ const stv=stockVal();$('#htot').textContent=set?M(total()+stv):'Welcome';$('#hsub').textContent=set&&stv?`${M(total())} in cash and bank + ${M(stv)} of stock (at what you paid)`:'';
+ $('#accs').innerHTML=S.acc.map(a=>`<button class="acc" data-acc="${esc(a.id)}"><span>${esc(a.name)}</span><b>${esc(M(bal(a.id)))}</b></button>`).join('')+(stv?`<a class="acc" href="#stock" style="text-decoration:none;border-radius:10px"><span>Stock</span><b>${esc(M(stv))}</b></a>`:'');
  const a=acc(editAcc);$('#accedit').innerHTML=a?`<form class="card" id="aef" style="margin-top:16px"><h2>${esc(a.name)}</h2><p class="mut">If the balance here is not what you really have, put in the real amount and it will be fixed.</p>
   <div class="two"><label>Name<input id="aen" value="${esc(a.name)}"></label><label>Real balance now<input id="aeb" inputmode="decimal" value="${esc(r2(bal(a.id)))}"></label></div>
   <div class="row"><button class="go" type="submit">Save</button><button type="button" id="aex">Close</button></div></form>`:'';
@@ -290,7 +293,7 @@ function renderStock(){
  ['buysec','calcsec','histsec'].forEach(id=>$('#'+id).hidden=!has);
  if(!has)$('#nbd').open=true;
  const bv=$('#bb').value;$('#bb').innerHTML=I.map(i=>`<option value="${esc(i.id)}">${esc(i.name)}</option>`).join('');if(item(bv))$('#bb').value=bv;
- const av=$('#ba').value;$('#ba').innerHTML=acctOpts('Not from my accounts',av||CASH()?.id||'');
+ const av=$('#ba').value;$('#ba').innerHTML=acctOpts("Already paid before (don't take off)",av||CASH()?.id||'');
  if(!$('#bd').value)$('#bd').value=TODAY;
  bPrev();
  // brands
@@ -308,8 +311,10 @@ function renderStock(){
  else{let last='';$('#hist').innerHTML=B.map(t=>{const i=item(t.item),c=cps(t),s=scen([t]),h=t.d!==last?`<p class="dh">${esc(dlabel(t.d))}</p>`:'';last=t.d;
   const each=t.qty&&t.unit!=='single'?` · ${M(t.amt/t.qty)} a ${UN[t.unit][0]}`:'';
   return h+`<div class="card${t.done?' done':''}"><div class="top"><b>${esc(qtyText(t))} of ${esc(i.name)}</b><span class="amt">${esc(M(t.amt))}</span></div>
-  <p class="mut">${esc(each.slice(3))}${t.unit==='carton'?` · ${esc(M(c*SPP(i)))} a pack`:''} · ${esc(M(c))} a single${t.acct?' · from '+esc(accName(t.acct)):''}${t.done?' · sold out':''}</p>
+  <p class="mut">${esc(each.slice(3))}${t.unit==='carton'?` · ${esc(M(c*SPP(i)))} a pack`:''} · ${esc(M(c))} a single${t.done?' · sold out':''}</p>
   ${s.miss.length?'':`<p>Sold as packs: <b class="${s.packRev-s.cost<0?'neg':'pos'}">${esc(SM(s.packRev-s.cost))}</b> · as singles: <b class="${s.singRev-s.cost<0?'neg':'pos'}">${esc(SM(s.singRev-s.cost))}</b></p>`}
+  <div class="two" style="margin-top:10px"><label>Packs left<input data-left="${esc(t.id)}" inputmode="decimal" value="${esc(Math.round(remK(t)/SPP(i)*10)/10)}"></label><label>Paid from<select data-pacct="${esc(t.id)}">${acctOpts("Already paid before",t.acct||'')}</select></label></div>
+  ${t.done?'':`<p class="mut" style="font-size:14px">Worth ${esc(M(cps(t)*remK(t)))} in your total.</p>`}
   <div class="row"><button type="button" data-done="${esc(t.id)}">${t.done?'Still selling these':'Sold out'}</button><button type="button" class="bad" data-bx="${esc(t.id)}">Delete</button></div></div>`}).join('')}
  // calculator choices
  const cv=$('#cs').value,open=B.filter(t=>!t.done);
@@ -319,10 +324,11 @@ function renderStock(){
 function renderCalc(){const v=$('#cs').value||'open',B=buys();
  const list=v==='open'?B.filter(t=>!t.done):v.startsWith('b:')?B.filter(t=>!t.done&&t.item===v.slice(2)):B.filter(t=>t.id===v.slice(2));
  if(!list.length){$('#calc').innerHTML='<p class="empty">Nothing to work out. Log what you bought above, or tap "Still selling these" on a purchase.</p>';return}
- const s=scen(list),p=MIX/100,mix=s.packRev*p+s.singRev*(1-p),packs=Math.round(s.packs*10)/10;
+ const s=scen(list,!v.startsWith('t:')),p=MIX/100,mix=s.packRev*p+s.singRev*(1-p),packs=Math.round(s.packs*10)/10;
+ if(!s.k){$('#calc').innerHTML='<p class="empty">No packs left to sell here.</p>';return}
  const row=(name,rev,cls='')=>`<tr class="${cls}"><td>${name}</td><td>${esc(M(rev))}</td><td class="${rev-s.cost<0?'neg':'pos'}">${esc(SM(rev-s.cost))}</td></tr>`;
  const avgPack=s.packRev/s.packs,avgSing=s.singRev/s.k,bePacks=Math.ceil(s.cost/avgPack),beSing=Math.ceil(s.cost/avgSing);
- $('#calc').innerHTML=`<p>You paid <b>${esc(M(s.cost))}</b> for <b>${esc(packs)} packs</b> (${s.k} cigarettes).</p>
+ $('#calc').innerHTML=`<p>${v.startsWith('t:')?'You paid':'What you have left cost you'} <b>${esc(M(s.cost))}</b> for <b>${esc(packs)} packs</b> (${s.k} cigarettes).</p>
  ${s.miss.length?`<p class="neg">Put in your selling prices for ${esc(s.miss.join(', '))} below to get exact figures. For now a missing price is worked out from the other one.</p>`:''}
  <table><thead><tr><th>If you sell them</th><th>You take in</th><th>Profit</th></tr></thead><tbody>
  ${row('All as packs',s.packRev)}${row('All as singles',s.singRev)}${row('Half packs, half singles',(s.packRev+s.singRev)/2)}${row('Your mix (below)',mix,'mine')}</tbody></table>
@@ -349,8 +355,11 @@ $('#brands').addEventListener('change',e=>{const t=e.target,id=t.dataset.sp||t.d
 $('#brands').addEventListener('click',e=>{const s=e.target.closest('[data-bsave]'),d=e.target.closest('[data-bdel]');
  if(s){const i=item(s.dataset.bsave);i.name=$(`[data-en="${i.id}"]`).value.trim()||i.name;i.ppc=num($(`[data-ep="${i.id}"]`).value)||i.ppc;i.spp=num($(`[data-es="${i.id}"]`).value)||i.spp;save();toast('Saved.')}
  if(d)twoTap(d,()=>{const keep=JSON.parse(JSON.stringify(S)),id=d.dataset.bdel;S.biz.items=S.biz.items.filter(x=>x.id!==id);S.tx=S.tx.filter(t=>t.item!==id);save();toast('Brand deleted.',()=>{S=keep;save()})})});
+$('#hist').addEventListener('change',e=>{const l=e.target.closest('[data-left]'),a=e.target.closest('[data-pacct]');
+ if(l){const t=S.tx.find(y=>y.id===l.dataset.left);if(!t)return;const n=Math.max(0,num(l.value));t.left=n;t.done=n<=0;save();toast(t.done?'Marked sold out.':`${n} packs left.`)}
+ if(a){const t=S.tx.find(y=>y.id===a.dataset.pacct);if(!t)return;t.acct=a.value;save();toast(t.acct?`Now taken off ${accName(t.acct)}.`:'Not taken off any balance now.')}});
 $('#hist').addEventListener('click',e=>{const d=e.target.closest('[data-done]'),x=e.target.closest('[data-bx]');
- if(d){const t=S.tx.find(y=>y.id===d.dataset.done);if(t){t.done=!t.done;save()}}
+ if(d){const t=S.tx.find(y=>y.id===d.dataset.done);if(t){t.done=!t.done;if(!t.done&&!(+t.left>0))delete t.left;save()}}
  if(x){const t=S.tx.find(y=>y.id===x.dataset.bx);if(t){S.tx=S.tx.filter(y=>y!==t);save();toast('Deleted.',()=>{S.tx.push(t);save()})}}});
 
 // ---------- owed ----------
