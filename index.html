@@ -468,7 +468,7 @@ try{const L=JSON.parse(LS.get('bcl_state')||'null');if(L&&(L.rev||0)>(S.rev||0))
 function fix(){S.inj??={};S.swap??={};S.goal??=2000;S.foods??=[];S.log??={};S.weights??=[];S.recent??=[];S.rev??=0;S.prof??={};S.fast??={};S.fast.plan??='16:8';S.fast.open??='12:00';S.fast.hist??=[];S.fast.on??=null;S.unit??='lb';S.lv??={push:1,pull:1,squat:1,hinge:0,core:1,fin:0};S.ex??={};S.tdays??=[1,3,5];S.water??={};S.meals??=[];S.wgoal??=8;S.notify??=false}
 fix();
 
-// name, kcal per 100 g (or 100 ml), portions [label, grams], category, cuisine (B Bajan, G Guyanese, C both, E everyday), ml
+// name, kcal per 100 g (or 100 ml), portions [label, grams], category, cuisine (B Bajan, G Guyanese, W wider Caribbean, C shared Caribbean, E everyday), ml
 const F=[
  ['Macaroni pie',195,[['slice (170 g)',170],['cup',220]],'starch','B'],
  ['Cou-cou',115,[['serving',200]],'starch','B'],
@@ -622,10 +622,114 @@ const F=[
  ['Orange juice',45,[['glass (250 ml)',250]],'drink','E',1],
  ['Tea or coffee with milk and sugar',30,[['cup (240 ml)',240]],'drink','E',1],
  ['Black coffee or plain tea',1,[['cup (240 ml)',240]],'drink','E',1],
+ ['Yam, boiled',116,[['cup',136],['piece',100]],'starch','C'],
+ ['Breadfruit, roasted',120,[['slice',100]],'starch','C'],
+ ['Green banana (green fig), boiled',95,[['banana',100]],'starch','C'],
+ ['Ripe plantain, boiled',116,[['half plantain',90]],'starch','C'],
+ ['Potato, boiled',87,[['medium',150]],'starch','E'],
+ ['Mashed potato',113,[['cup',210]],'starch','E'],
+ ['Potato salad',140,[['cup',250],['scoop',120]],'starch','E'],
+ ['Corn on the cob, boiled',96,[['ear',100]],'starch','E'],
+ ['Brown rice, cooked',123,[['cup',195]],'starch','E'],
+ ['Boiled dumplings (flour)',200,[['dumpling',60]],'starch','C'],
+ ['Cornmeal dumplings, boiled',190,[['dumpling',60]],'starch','C'],
+ ['Sada roti',270,[['roti',100]],'starch','W'],
+ ['Coconut bake',330,[['quarter bake',90]],'starch','W'],
+ ['Bammy',220,[['bammy',90]],'starch','W'],
+ ['Festival (fried sweet dumpling)',380,[['festival',70]],'snack','W'],
+ ['Fried dumpling / johnny cake',345,[['dumpling',60]],'snack','W'],
+ ['Cornmeal porridge',90,[['bowl',300]],'starch','C'],
+ ['Oats porridge (with milk and sugar)',95,[['bowl',300]],'starch','C'],
+ ['Cou-cou and flying fish',126,[['plate',370]],'meal','B'],
+ ['Jug-jug',190,[['serving',200]],'meal','B'],
+ ['Pelau',160,[['cup',200],['plate',350]],'meal','W'],
+ ['Oil down',170,[['bowl',350]],'meal','W'],
+ ['Ackee and saltfish',175,[['serving',150]],'meal','W'],
+ ['Doubles',230,[['double',150]],'meal','W'],
+ ['Aloo pie',290,[['pie',140]],'snack','W'],
+ ['Bake and shark',190,[['sandwich',250]],'meal','W'],
+ ['Vegetable roti (channa and potato)',180,[['roti',350]],'meal','C'],
+ ['Saltfish buljol',150,[['serving',120]],'protein','W'],
+ ['Callaloo, steamed',35,[['cup',150]],'veg','W'],
+ ['Callaloo soup (with coconut milk)',80,[['bowl',250]],'veg','W'],
+ ['Split pea soup',75,[['bowl',300]],'meal','C'],
+ ['Cow heel soup',70,[['bowl',300]],'meal','C'],
+ ['Fish broth / fish tea',45,[['bowl',300]],'meal','C'],
+ ['Red pea soup (with dumplings)',90,[['bowl',300]],'meal','W'],
+ ['Chicken soup with provisions',70,[['bowl',350]],'meal','E'],
+ ['Jerk chicken',240,[['piece',120],['quarter chicken',200]],'protein','W'],
+ ['Jerk pork',260,[['serving',150]],'protein','W'],
+ ['Oxtail stew',240,[['serving',200]],'protein','W'],
+ ['Escovitch fish',210,[['piece',150]],'protein','W'],
+ ['Curry shrimp',130,[['serving',150]],'protein','C'],
+ ['Curry mutton or lamb',210,[['serving',150]],'protein','C'],
+ ['Shrimp, boiled or grilled',99,[['10 large',100]],'protein','E'],
+ ['Lobster, grilled',90,[['tail',150]],'protein','C'],
+ ['Conch, stewed',130,[['serving',120]],'protein','W'],
+ ['Octopus (sea cat), stewed',164,[['serving',120]],'protein','B'],
+ ['Mahi mahi (dolphin fish), grilled',109,[['fillet',150]],'protein','B'],
+ ['Kingfish, grilled',134,[['steak',150]],'protein','B'],
+ ['Snapper, grilled or steamed',128,[['fillet',150]],'protein','C'],
+ ['Tuna steak, grilled',130,[['steak',150]],'protein','E'],
+ ['Salmon, baked',206,[['fillet',150]],'protein','E'],
+ ['Smoked herring',217,[['fillet',40]],'protein','C'],
+ ['Pork chop, grilled',230,[['chop',120]],'protein','E'],
+ ['Steak (beef), grilled',250,[['steak',170]],'protein','E'],
+ ['Minced beef, cooked',250,[['cup',140]],'protein','E'],
+ ['Turkey wing, baked',221,[['wing',150]],'protein','E'],
+ ['Chicken liver, stewed',170,[['serving',100]],'protein','C'],
+ ['Kidney beans (red beans), boiled',127,[['cup',177]],'protein','E'],
+ ['Black-eyed peas, boiled',116,[['cup',170]],'protein','E'],
+ ['Pigeon peas, boiled',121,[['cup',168]],'protein','C'],
+ ['Chickpeas (channa), boiled',164,[['cup',164]],'protein','C'],
+ ['Christophene (chayote), boiled',22,[['cup',160]],'veg','C'],
+ ['Okra, boiled',22,[['cup',160]],'veg','C'],
+ ['Cabbage, steamed',23,[['cup',150]],'veg','E'],
+ ['Pak choi, steamed',12,[['cup',170]],'veg','C'],
+ ['Bodi / string beans, steamed',35,[['cup',125]],'veg','C'],
+ ['Spinach, cooked',23,[['cup',180]],'veg','E'],
+ ['Pumpkin, boiled',20,[['cup',245]],'veg','C'],
+ ['Carrot, raw',41,[['medium',60]],'veg','E'],
+ ['Cucumber',15,[['cup sliced',120]],'veg','E'],
+ ['Baigan (eggplant) choka',80,[['serving',150]],'veg','W'],
+ ['Tomato choka',60,[['serving',150]],'veg','W'],
+ ['Coleslaw',150,[['scoop',100]],'veg','E'],
+ ['Pawpaw (papaya)',43,[['cup',145]],'fruit','C'],
+ ['Pineapple',50,[['cup',165]],'fruit','C'],
+ ['Watermelon',30,[['slice',280]],'fruit','E'],
+ ['Guava',68,[['guava',55]],'fruit','C'],
+ ['Soursop',66,[['cup of pulp',225]],'fruit','C'],
+ ['Sugar apple (sweetsop)',94,[['fruit',155]],'fruit','C'],
+ ['Golden apple (June plum)',55,[['fruit',100]],'fruit','C'],
+ ['Passion fruit (granadilla)',97,[['fruit',18]],'fruit','C'],
+ ['West Indian cherries (acerola)',32,[['cup',98]],'fruit','B'],
+ ['Tamarind pulp',239,[['10 pods',20]],'fruit','C'],
+ ['Sapodilla (dilly)',83,[['fruit',170]],'fruit','C'],
+ ['Star fruit (carambola)',31,[['fruit',90]],'fruit','C'],
+ ['Grapefruit',42,[['half',123]],'fruit','E'],
+ ['Guinep (genip)',60,[['10 guineps',60]],'fruit','C'],
+ ['Jelly coconut (soft flesh)',90,[['cup',100]],'fruit','C'],
+ ['Dry coconut (mature flesh)',354,[['piece (5 cm square)',45]],'fat','C'],
+ ['Coconut drops',420,[['piece',30]],'sweet','W'],
+ ['Tamarind balls',300,[['ball',15]],'sweet','C'],
+ ['Snow cone with syrup',70,[['cup',200]],'sweet','E'],
+ ['Sweet potato pudding',250,[['slice',120]],'sweet','W'],
+ ['Plantain chips',520,[['handful',30]],'snack','C'],
+ ['Peanuts, roasted unsalted',585,[['handful',30]],'fat','E'],
+ ['Coconut water',19,[['glass (250 ml)',250]],'drink','C',1],
+ ['Sea moss drink (with milk)',80,[['glass (250 ml)',250]],'drink','C',1],
+ ['Peanut punch',140,[['glass (250 ml)',250]],'drink','C',1],
+ ['Ginger beer, homemade',45,[['glass (250 ml)',250]],'drink','C',1],
+ ['Lime juice / lemonade, sweetened',40,[['glass (250 ml)',250]],'drink','C',1],
+ ['Cherry juice, sweetened',55,[['glass (250 ml)',250]],'drink','B',1],
+ ['Rum punch',140,[['glass (200 ml)',200]],'drink','C',1],
+ ['Punch de crème / eggnog',200,[['glass (150 ml)',150]],'drink','W',1],
+ ['Cocoa tea (with milk and sugar)',75,[['cup (250 ml)',250]],'drink','C',1],
+ ['Wine, red or white',83,[['glass (150 ml)',150]],'drink','E',1],
  ['Water',0,[['bottle (500 ml)',500]],'drink','E',1]
 ].map(([n,k,u,c,z,ml])=>({n,k,u,c,z,ml:!!ml}));
 // [added sugar g, sodium mg] per 100 g or ml, and rating: g = go-to, a = fine in portions, t = treat. Estimates.
-const NUT={'Macaroni pie':[3,450,'a'],'Cou-cou':[1,300,'a'],'Breadfruit, boiled':[0,150,'g'],'Salt bread / cutter roll':[4,450,'a'],'Bread and 2 (salt bread + 2 fish cakes)':[2.8,533,'a'],'Bread and 2, whole wheat salt bread':[2.8,530,'a'],'Fish cutter (salt bread + fried flying fish)':[2.2,427,'a'],'Cheese cutter (salt bread + cheddar)':[3,510,'a'],'Egg cutter (salt bread + fried egg)':[2.3,346,'a'],'Ham cutter (salt bread + ham)':[2.9,723,'a'],'Whole wheat salt bread':[4,450,'g'],'Flying fish, fried':[0,400,'a'],'Flying fish, steamed':[1,350,'g'],'Fish cakes, fried':[1,650,'t'],'Pudding and souse':[2,700,'t'],'Bajan sweet bread':[25,300,'t'],'Conkies':[22,200,'t'],'Bajan bakes (sweet, fried)':[15,350,'t'],'Carib lager':[0,4,'t'],
+const NUT={'Macaroni pie':[3,450,'a'],'Cou-cou':[1,300,'a'],'Breadfruit, boiled':[0,150,'g'],'Salt bread / cutter roll':[4,450,'a'],'Yam, boiled':[0,8,'g'],'Breadfruit, roasted':[0,2,'g'],'Green banana (green fig), boiled':[0,5,'g'],'Ripe plantain, boiled':[0,4,'a'],'Potato, boiled':[0,4,'g'],'Mashed potato':[1,300,'a'],'Potato salad':[3,300,'a'],'Corn on the cob, boiled':[0,1,'g'],'Brown rice, cooked':[0,4,'g'],'Boiled dumplings (flour)':[0,250,'a'],'Cornmeal dumplings, boiled':[0,250,'a'],'Sada roti':[1,350,'a'],'Coconut bake':[3,450,'a'],'Bammy':[0,150,'a'],'Festival (fried sweet dumpling)':[8,300,'t'],'Fried dumpling / johnny cake':[2,400,'t'],'Cornmeal porridge':[6,40,'a'],'Oats porridge (with milk and sugar)':[5,40,'a'],'Cou-cou and flying fish':[1,350,'g'],'Jug-jug':[1,500,'a'],'Pelau':[3,350,'a'],'Oil down':[0,400,'a'],'Ackee and saltfish':[0,700,'a'],'Doubles':[1,665,'a'],'Aloo pie':[1,450,'t'],'Bake and shark':[3,450,'a'],'Vegetable roti (channa and potato)':[0,350,'a'],'Saltfish buljol':[0,900,'a'],'Callaloo, steamed':[0,150,'g'],'Callaloo soup (with coconut milk)':[0,300,'g'],'Split pea soup':[0,350,'g'],'Cow heel soup':[0,400,'a'],'Fish broth / fish tea':[0,350,'g'],'Red pea soup (with dumplings)':[0,400,'a'],'Chicken soup with provisions':[0,350,'g'],'Jerk chicken':[2,600,'a'],'Jerk pork':[2,600,'a'],'Oxtail stew':[1,450,'a'],'Escovitch fish':[3,450,'a'],'Curry shrimp':[0,500,'g'],'Curry mutton or lamb':[0,450,'a'],'Shrimp, boiled or grilled':[0,400,'g'],'Lobster, grilled':[0,500,'g'],'Conch, stewed':[0,300,'g'],'Octopus (sea cat), stewed':[0,450,'g'],'Mahi mahi (dolphin fish), grilled':[0,110,'g'],'Kingfish, grilled':[0,200,'g'],'Snapper, grilled or steamed':[0,60,'g'],'Tuna steak, grilled':[0,50,'g'],'Salmon, baked':[0,60,'g'],'Smoked herring':[0,900,'a'],'Pork chop, grilled':[0,60,'a'],'Steak (beef), grilled':[0,60,'a'],'Minced beef, cooked':[0,80,'a'],'Turkey wing, baked':[0,90,'a'],'Chicken liver, stewed':[0,300,'g'],'Kidney beans (red beans), boiled':[0,2,'g'],'Black-eyed peas, boiled':[0,4,'g'],'Pigeon peas, boiled':[0,5,'g'],'Chickpeas (channa), boiled':[0,7,'g'],'Christophene (chayote), boiled':[0,1,'g'],'Okra, boiled':[0,6,'g'],'Cabbage, steamed':[0,8,'g'],'Pak choi, steamed':[0,34,'g'],'Bodi / string beans, steamed':[0,1,'g'],'Spinach, cooked':[0,70,'g'],'Pumpkin, boiled':[0,1,'g'],'Carrot, raw':[0,69,'g'],'Cucumber':[0,2,'g'],'Baigan (eggplant) choka':[0,250,'g'],'Tomato choka':[0,250,'g'],'Coleslaw':[7,200,'a'],'Pawpaw (papaya)':[0,8,'g'],'Pineapple':[0,1,'g'],'Watermelon':[0,1,'g'],'Guava':[0,2,'g'],'Soursop':[0,14,'g'],'Sugar apple (sweetsop)':[0,9,'g'],'Golden apple (June plum)':[0,2,'g'],'Passion fruit (granadilla)':[0,28,'g'],'West Indian cherries (acerola)':[0,7,'g'],'Tamarind pulp':[0,28,'a'],'Sapodilla (dilly)':[0,12,'g'],'Star fruit (carambola)':[0,2,'g'],'Grapefruit':[0,0,'g'],'Guinep (genip)':[0,1,'g'],'Jelly coconut (soft flesh)':[0,20,'g'],'Dry coconut (mature flesh)':[0,20,'a'],'Coconut drops':[30,10,'t'],'Tamarind balls':[60,50,'t'],'Snow cone with syrup':[17,5,'t'],'Sweet potato pudding':[18,150,'t'],'Plantain chips':[0,200,'t'],'Peanuts, roasted unsalted':[0,6,'a'],'Coconut water':[0,105,'g'],'Sea moss drink (with milk)':[10,60,'a'],'Peanut punch':[12,80,'t'],'Ginger beer, homemade':[11,5,'t'],'Lime juice / lemonade, sweetened':[10,5,'a'],'Cherry juice, sweetened':[9,3,'a'],'Rum punch':[15,5,'t'],'Punch de crème / eggnog':[18,80,'t'],'Cocoa tea (with milk and sugar)':[7,50,'a'],'Wine, red or white':[1,5,'a'],'Bread and 2 (salt bread + 2 fish cakes)':[2.8,533,'a'],'Bread and 2, whole wheat salt bread':[2.8,530,'a'],'Fish cutter (salt bread + fried flying fish)':[2.2,427,'a'],'Cheese cutter (salt bread + cheddar)':[3,510,'a'],'Egg cutter (salt bread + fried egg)':[2.3,346,'a'],'Ham cutter (salt bread + ham)':[2.9,723,'a'],'Whole wheat salt bread':[4,450,'g'],'Flying fish, fried':[0,400,'a'],'Flying fish, steamed':[1,350,'g'],'Fish cakes, fried':[1,650,'t'],'Pudding and souse':[2,700,'t'],'Bajan sweet bread':[25,300,'t'],'Conkies':[22,200,'t'],'Bajan bakes (sweet, fried)':[15,350,'t'],'Carib lager':[0,4,'t'],
 'Cook-up rice':[1,350,'a'],'Pepperpot':[6,500,'a'],'Metemgee':[1,300,'a'],'Dhal (split peas)':[0,250,'g'],'Dhal and rice':[0,200,'g'],'Oil roti / paratha':[2,400,'a'],'Dhal puri':[2,400,'a'],'Curry chicken':[1,450,'g'],'Curry goat':[1,450,'a'],'Channa curry':[2,350,'g'],'Aloo (potato) curry':[1,350,'a'],'Chicken chow mein':[4,600,'a'],'Chinese-style fried rice':[1,550,'a'],'Fried bake':[3,450,'t'],'Saltfish, sautéed':[1,1100,'a'],'Garlic pork':[1,1200,'t'],'Cassava, boiled':[0,150,'g'],'Eddoe / dasheen, boiled':[0,150,'g'],'Green plantain, boiled':[0,150,'g'],'Bora and shrimp':[1,350,'g'],'Cheese roll':[3,650,'t'],'Egg ball':[1,450,'t'],'Phulourie':[1,450,'t'],'Pine tart':[25,250,'t'],'Black cake':[45,200,'t'],'Salara':[28,250,'t'],
 'Baked chicken thigh, with skin':[0,400,'a'],'Baked chicken drumstick, with skin':[0,400,'a'],'Baked chicken leg (thigh + drumstick)':[0,400,'a'],'Baked chicken breast, with skin':[0,380,'g'],'Baked chicken, skinless':[0,380,'g'],'Chicken wings, baked':[1,500,'a'],'Fried chicken piece':[0,650,'t'],'Rice and peas / rice and lentils':[0,250,'a'],'Chicken roti (wrapped)':[1,380,'a'],'Fried plantain':[0,5,'a'],'Sweet potato, boiled':[0,100,'g'],'Mango':[0,1,'g'],'Good Time peanuts':[4,400,'a'],'Teatime double chocolate':[35,250,'t'],'Banks beer':[0,4,'t'],'Rum (El Dorado, Mount Gay)':[0,1,'t'],'Mauby':[9,5,'t'],'Sorrel drink':[11,5,'t'],'Malt drink':[13,15,'t'],
 'White rice, cooked':[0,150,'a'],'Lentils, boiled':[0,200,'g'],'Pasta, cooked':[0,150,'a'],'White bread':[5,490,'a'],'Oatmeal, cooked':[0,50,'g'],'Cornflakes':[9,700,'a'],'Instant noodles':[2,1700,'t'],'Egg, boiled or fried':[0,140,'g'],'Fish, baked or steamed':[0,250,'g'],'Fish, fried':[0,350,'a'],'Tuna, canned in water':[0,300,'g'],'Sardines, canned':[0,400,'g'],'Cheddar cheese':[0,650,'a'],'Milk, whole':[0,43,'g'],'Evaporated milk':[0,106,'a'],'Yogurt, plain':[0,46,'g'],'Peanut butter':[9,450,'a'],'Banana':[0,1,'g'],'Apple':[0,1,'g'],'Orange':[0,0,'g'],'Avocado (pear)':[0,7,'g'],'Steamed vegetables (cabbage, pak choi, carrot)':[0,100,'g'],'Salad (lettuce, tomato, cucumber)':[0,10,'g'],'Pizza':[3,600,'t'],'Burger (fast food)':[5,500,'t'],'French fries':[0,300,'t'],'Gravy':[1,550,'a'],'Cooking oil':[0,0,'a'],'Butter or margarine':[0,600,'a'],'Coconut milk, canned':[0,15,'a'],'Sugar':[100,0,'a'],
@@ -633,7 +737,7 @@ const NUT={'Macaroni pie':[3,450,'a'],'Cou-cou':[1,300,'a'],'Breadfruit, boiled'
 'Ice cream, vanilla':[21,80,'t'],'Ice cream, chocolate':[22,75,'t'],'Ice cream, coconut (homemade)':[22,50,'t'],'Soft-serve ice cream cone':[21,100,'t'],'Ice cream sundae with syrup':[28,100,'t'],'Ice cream cake':[25,150,'t'],'Rum cake':[35,250,'t'],'Sponge cake, plain':[30,300,'t'],'Pound cake':[30,300,'t'],'Birthday cake with icing':[45,300,'t'],'Chocolate cake with frosting':[40,350,'t'],'Cheesecake':[22,350,'t'],'Fruit cake (light, not black cake)':[40,200,'t'],'Cassava pone':[25,150,'t'],'Bread pudding':[20,250,'t'],'Custard':[15,60,'t'],'Coconut turnover':[25,250,'t'],'Tennis roll':[15,350,'t'],'Sugar cake (coconut candy)':[65,15,'t'],'Guava cheese':[70,5,'t'],'Fudge':[70,100,'t'],'Kurma':[25,200,'t'],'Mithai':[30,200,'t'],'Gulab jamun':[40,100,'t'],'Doughnut, glazed':[22,350,'t'],'Chocolate chip cookie':[35,350,'t'],'Brownie':[35,250,'t'],'Chocolate bar, milk':[52,80,'t'],'Apple pie':[16,250,'t'],'Jelly (jello)':[14,50,'t'],
 'Beer, regular 5%':[0,4,'t'],'Soft drink, regular':[10.6,10,'t'],'Orange juice':[8.4,1,'a'],'Tea or coffee with milk and sugar':[5,15,'a'],'Black coffee or plain tea':[0,2,'g'],'Water':[0,0,'g']};
 // protein g per 100 g or ml (estimates)
-const PRO={'Macaroni pie':9,'Cou-cou':2.5,'Breadfruit, boiled':1.1,'Salt bread / cutter roll':9,'Whole wheat salt bread':9,'Bread and 2 (salt bread + 2 fish cakes)':8.6,'Bread and 2, whole wheat salt bread':8.6,'Fish cutter (salt bread + fried flying fish)':14,'Cheese cutter (salt bread + cheddar)':13.8,'Egg cutter (salt bread + fried egg)':10.9,'Ham cutter (salt bread + ham)':13.4,'Flying fish, fried':20,'Flying fish, steamed':22,'Fish cakes, fried':8,'Pudding and souse':12,'Bajan sweet bread':6,'Conkies':3,'Bajan bakes (sweet, fried)':6,'Carib lager':.3,
+const PRO={'Macaroni pie':9,'Cou-cou':2.5,'Breadfruit, boiled':1.1,'Salt bread / cutter roll':9,'Yam, boiled':1.5,'Breadfruit, roasted':1.1,'Green banana (green fig), boiled':1.2,'Ripe plantain, boiled':0.8,'Potato, boiled':1.9,'Mashed potato':2,'Potato salad':2,'Corn on the cob, boiled':3.4,'Brown rice, cooked':2.7,'Boiled dumplings (flour)':5,'Cornmeal dumplings, boiled':4,'Sada roti':8,'Coconut bake':7,'Bammy':1.5,'Festival (fried sweet dumpling)':6,'Fried dumpling / johnny cake':7,'Cornmeal porridge':2.5,'Oats porridge (with milk and sugar)':3.5,'Cou-cou and flying fish':7.8,'Jug-jug':8,'Pelau':8,'Oil down':6,'Ackee and saltfish':10,'Doubles':6.5,'Aloo pie':5,'Bake and shark':11,'Vegetable roti (channa and potato)':6,'Saltfish buljol':18,'Callaloo, steamed':2.5,'Callaloo soup (with coconut milk)':2.5,'Split pea soup':5,'Cow heel soup':6,'Fish broth / fish tea':5,'Red pea soup (with dumplings)':5,'Chicken soup with provisions':5,'Jerk chicken':24,'Jerk pork':24,'Oxtail stew':24,'Escovitch fish':19,'Curry shrimp':18,'Curry mutton or lamb':20,'Shrimp, boiled or grilled':24,'Lobster, grilled':19,'Conch, stewed':26,'Octopus (sea cat), stewed':30,'Mahi mahi (dolphin fish), grilled':24,'Kingfish, grilled':26,'Snapper, grilled or steamed':26,'Tuna steak, grilled':29,'Salmon, baked':22,'Smoked herring':25,'Pork chop, grilled':26,'Steak (beef), grilled':27,'Minced beef, cooked':26,'Turkey wing, baked':27,'Chicken liver, stewed':24,'Kidney beans (red beans), boiled':8.7,'Black-eyed peas, boiled':7.7,'Pigeon peas, boiled':6.8,'Chickpeas (channa), boiled':8.9,'Christophene (chayote), boiled':0.6,'Okra, boiled':1.9,'Cabbage, steamed':1.3,'Pak choi, steamed':1.6,'Bodi / string beans, steamed':1.9,'Spinach, cooked':3,'Pumpkin, boiled':0.7,'Carrot, raw':0.9,'Cucumber':0.7,'Baigan (eggplant) choka':1.2,'Tomato choka':1,'Coleslaw':1,'Pawpaw (papaya)':0.5,'Pineapple':0.5,'Watermelon':0.6,'Guava':2.6,'Soursop':1,'Sugar apple (sweetsop)':2.1,'Golden apple (June plum)':0.6,'Passion fruit (granadilla)':2.2,'West Indian cherries (acerola)':0.4,'Tamarind pulp':2.8,'Sapodilla (dilly)':0.4,'Star fruit (carambola)':1,'Grapefruit':0.8,'Guinep (genip)':1,'Jelly coconut (soft flesh)':1.5,'Dry coconut (mature flesh)':3.3,'Coconut drops':3,'Tamarind balls':0.5,'Snow cone with syrup':0,'Sweet potato pudding':2.5,'Plantain chips':2,'Peanuts, roasted unsalted':24,'Coconut water':0.7,'Sea moss drink (with milk)':2,'Peanut punch':5,'Ginger beer, homemade':0,'Lime juice / lemonade, sweetened':0,'Cherry juice, sweetened':0.2,'Rum punch':0,'Punch de crème / eggnog':4,'Cocoa tea (with milk and sugar)':3,'Wine, red or white':0,'Whole wheat salt bread':9,'Bread and 2 (salt bread + 2 fish cakes)':8.6,'Bread and 2, whole wheat salt bread':8.6,'Fish cutter (salt bread + fried flying fish)':14,'Cheese cutter (salt bread + cheddar)':13.8,'Egg cutter (salt bread + fried egg)':10.9,'Ham cutter (salt bread + ham)':13.4,'Flying fish, fried':20,'Flying fish, steamed':22,'Fish cakes, fried':8,'Pudding and souse':12,'Bajan sweet bread':6,'Conkies':3,'Bajan bakes (sweet, fried)':6,'Carib lager':.3,
 'Cook-up rice':6,'Pepperpot':18,'Metemgee':3,'Dhal (split peas)':5,'Dhal and rice':4,'Oil roti / paratha':7,'Dhal puri':8,'Curry chicken':16,'Curry goat':17,'Channa curry':7,'Aloo (potato) curry':2,'Chicken chow mein':9,'Chinese-style fried rice':5,'Fried bake':7,'Saltfish, sautéed':20,'Garlic pork':18,'Cassava, boiled':1.4,'Eddoe / dasheen, boiled':1.5,'Green plantain, boiled':1.3,'Bora and shrimp':6,'Cheese roll':10,'Egg ball':8,'Phulourie':7,'Pine tart':4,'Black cake':4,'Salara':6,
 'Baked chicken thigh, with skin':24,'Baked chicken drumstick, with skin':24,'Baked chicken leg (thigh + drumstick)':24,'Baked chicken breast, with skin':30,'Baked chicken, skinless':31,'Chicken wings, baked':27,'Fried chicken piece':22,'Rice and peas / rice and lentils':5,'Chicken roti (wrapped)':11,'Fried plantain':1.5,'Sweet potato, boiled':1.4,'Mango':.8,'Good Time peanuts':25,'Teatime double chocolate':6,'Banks beer':.3,'Rum (El Dorado, Mount Gay)':0,'Mauby':0,'Sorrel drink':.2,'Malt drink':.5,
 'White rice, cooked':2.7,'Lentils, boiled':9,'Pasta, cooked':5.8,'White bread':9,'Oatmeal, cooked':2.5,'Cornflakes':7,'Instant noodles':9,'Egg, boiled or fried':13,'Fish, baked or steamed':22,'Fish, fried':19,'Tuna, canned in water':26,'Sardines, canned':25,'Cheddar cheese':25,'Milk, whole':3.2,'Evaporated milk':6.8,'Yogurt, plain':3.5,'Peanut butter':25,'Banana':1.1,'Apple':.3,'Orange':.9,'Avocado (pear)':2,'Steamed vegetables (cabbage, pak choi, carrot)':1.5,'Salad (lettuce, tomato, cucumber)':1,'Pizza':11,'Burger (fast food)':13,'French fries':3.4,'Gravy':1.5,'Cooking oil':0,'Butter or margarine':.5,'Coconut milk, canned':2,'Sugar':0,
@@ -672,7 +776,7 @@ const MEALS=['Breakfast','Lunch','Dinner','Snacks','Drinks'];
 const SPLIT={Breakfast:.20,Lunch:.35,Dinner:.30,Snacks:.10,Drinks:.05},SPLIT_FAST={Breakfast:0,Lunch:.45,Dinner:.40,Snacks:.10,Drinks:.05};
 const noBkfst=()=>fastH()>=14&&parseInt(S.fast.open)>=10;
 const split=()=>noBkfst()?SPLIT_FAST:SPLIT;
-const CUIS=[['all','All'],['B','Bajan'],['G','Guyanese'],['E','Everyday'],['treat','Treats'],['go','Go-to'],['drink','Drinks'],['M','Mine']];
+const CUIS=[['all','All'],['B','Bajan'],['G','Guyanese'],['W','Caribbean'],['E','Everyday'],['treat','Treats'],['go','Go-to'],['drink','Drinks'],['M','Mine']];
 
 const key=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
 const parse=k=>{const[a,b,c]=k.split('-').map(Number);return new Date(a,b-1,c)};
@@ -715,12 +819,12 @@ function renderChips(){
  $('#meals').innerHTML=MEALS.map(m=>`<button type="button" data-m="${m}" aria-pressed="${m===meal}">${m}</button>`).join('');
  $('#cuis').innerHTML=CUIS.filter(([v])=>v!=='M'||S.foods.length).map(([v,l])=>`<button type="button" data-z="${v}" aria-pressed="${v===cuis}">${l}</button>`).join('');
 }
-function match(f){if(cuis==='all')return true;if(cuis==='drink')return f.c==='drink';if(cuis==='treat')return f.r==='t';if(cuis==='go')return f.r==='g';if(cuis==='M')return f.mine;return f.z===cuis||f.z==='C'&&(cuis==='B'||cuis==='G')}
+function match(f){if(cuis==='all')return true;if(cuis==='drink')return f.c==='drink';if(cuis==='treat')return f.r==='t';if(cuis==='go')return f.r==='g';if(cuis==='M')return f.mine;return f.z===cuis||f.z==='C'&&(cuis==='B'||cuis==='G'||cuis==='W')}
 function renderSearch(){
  const q=$('#q').value.trim().toLowerCase(),all=foods().filter(match);let list;
  if(q){const w=q.split(/\s+/);list=all.filter(f=>w.every(x=>f.n.toLowerCase().includes(x))).slice(0,12);$('#qhint').textContent=list.length?'':'No match. Save it as your own food below'+(smp?', or describe it to Claude.':'.')}
- else if(cuis==='all'){list=S.recent.map(byName).filter(Boolean).slice(0,8);$('#qhint').textContent=list.length?'Your recent foods':'Type to search, or pick Bajan or Guyanese to browse'}
- else{list=all;$('#qhint').textContent=`${all.length} foods`}
+ else if(cuis==='all'){list=S.recent.map(byName).filter(Boolean).slice(0,8);$('#qhint').textContent=list.length?'Your recent foods':'Type to search, or pick Bajan, Guyanese or Caribbean to browse'}
+ else{list=cuis==='W'?[...all.filter(f=>f.z==='W'),...all.filter(f=>f.z!=='W')]:all;$('#qhint').textContent=`${all.length} foods`}
  $('#res').innerHTML=list.map(f=>`<li><button type="button" data-f="${esc(f.n)}"><span>${esc(f.n)}${f.mine?' <small>(yours)</small>':''}</span><small><b class="num">${Math.round(f.k*f.u[0][1]/100)} cal</b> per ${esc(f.u[0][0])} · <span style="color:${RATE[f.r||'a'][1]};font-weight:600">${RATE[f.r||'a'][0]}</span></small></button></li>`).join('');
 }
 function suggest(f,m){
