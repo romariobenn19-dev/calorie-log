@@ -363,22 +363,24 @@ $('#hist').addEventListener('click',e=>{const d=e.target.closest('[data-done]'),
  if(x){const t=S.tx.find(y=>y.id===x.dataset.bx);if(t){S.tx=S.tx.filter(y=>y!==t);save();toast('Deleted.',()=>{S.tx.push(t);save()})}}});
 
 // ---------- owed ----------
-let ldir='lent';
+let ldir='lent';const BEFORE_OPT="From before (don't change my balance)";
 function loanSum(l){let amt=0,paid=0;for(const t of S.tx)if(t.loan===l.id){if(t.type==='lend'||t.type==='borrow')amt+=+t.amt;else paid+=+t.amt}return{amt,paid,left:Math.max(0,r2(amt-paid))}}
 function renderOwe(){
  const open=S.loans.filter(l=>!l.closed),sumDir=d=>open.filter(l=>l.dir===d).reduce((s,l)=>s+loanSum(l).left,0);
  $('#ofigs').innerHTML=`<div><span>People owe you</span><b class="pos">${esc(M(sumDir('lent')))}</b></div><div><span>You owe</span><b class="neg">${esc(M(sumDir('borrowed')))}</b></div>`;
  const card=l=>{const s=loanSum(l),lent=l.dir==='lent';return `<div class="card${l.closed?' done':''}"><div class="top"><b>${esc(l.who)}</b><span class="amt ${lent?'pos':'neg'}">${esc(M(s.left))}</span></div>
   <p class="mut">${lent?'You lent':'You borrowed'} ${esc(M(s.amt))} on ${esc(dlabel(l.d))}${s.paid?` · ${esc(M(s.paid))} paid back`:''}${l.note?' · '+esc(l.note):''}</p>
+  ${(()=>{const o=S.tx.find(t=>t.loan===l.id&&(t.type==='lend'||t.type==='borrow'));return o?`<label style="margin-top:10px">${lent?'The money came from':'The money went into'}<select data-lfrom="${esc(o.id)}">${acctOpts(BEFORE_OPT,o.acct||'')}</select></label>`:''})()}
   ${l.closed?`<div class="row"><button type="button" class="bad" data-ldel="${esc(l.id)}">Delete</button></div>`:`<div class="two" style="margin-top:10px"><input data-lpa="${esc(l.id)}" inputmode="decimal" placeholder="Amount" aria-label="Amount paid back" value="${esc(s.left)}"><select data-lpc="${esc(l.id)}" aria-label="${lent?'Into':'From'}">${acctOpts('Not from my accounts',CASH()?.id||'')}</select></div>
   <div class="row"><button type="button" class="go" data-lpay="${esc(l.id)}">${lent?'They paid me back':'I paid them back'}</button><button type="button" class="bad" data-ldel="${esc(l.id)}">Delete</button></div>`}</div>`};
  $('#loans').innerHTML=open.length?open.map(card).join(''):'<p class="empty">Nobody owes you and you owe nobody.</p>';
  const cl=S.loans.filter(l=>l.closed);$('#closedsec').hidden=!cl.length;$('#closedsum').textContent=`Paid off (${cl.length})`;$('#closed').innerHTML=cl.map(card).join('');
- const lv=$('#lacct').value;$('#lacct').innerHTML=acctOpts('Not from my accounts',lv||CASH()?.id||'');if(!$('#ldate').value)$('#ldate').value=TODAY}
+ const lv=$('#lacct').value;$('#lacct').innerHTML=acctOpts("From before (don't change my balance)",lv||CASH()?.id||'');if(!$('#ldate').value)$('#ldate').value=TODAY}
 $('#ldir').onclick=e=>{const b=e.target.closest('button');if(!b)return;ldir=b.dataset.v;$$('#ldir button').forEach(x=>x.setAttribute('aria-pressed',x===b));$('#lal').firstChild.textContent=ldir==='lent'?'Money came from':'Money went into'};
 $('#lf').onsubmit=e=>{e.preventDefault();const who=$('#lwho').value.trim(),a=r2(num($('#lamt').value));if(!who){$('#lwho').focus();return}if(a<=0){$('#lamt').focus();return}
  const l={id:uid(),who,dir:ldir,d:$('#ldate').value||TODAY,note:$('#lnote').value.trim(),closed:false};S.loans.push(l);
  S.tx.push({id:uid(),t:Date.now(),type:ldir==='lent'?'lend':'borrow',amt:a,d:l.d,acct:$('#lacct').value,loan:l.id,note:l.note});$('#lf').reset();$('#ldate').value=TODAY;save();toast(`Saved. ${ldir==='lent'?`${who} owes you`:`You owe ${who}`} ${M(a)}.`)};
+$('main[data-tab=owed]').addEventListener('change',e=>{const f=e.target.closest('[data-lfrom]');if(!f)return;const t=S.tx.find(x=>x.id===f.dataset.lfrom);if(!t)return;t.acct=f.value;save();toast(t.acct?`Now counted in ${accName(t.acct)}.`:'Your balances no longer change for this one.')});
 document.addEventListener('click',e=>{const p=e.target.closest('[data-lpay]'),d=e.target.closest('[data-ldel]');
  if(p){const l=S.loans.find(x=>x.id===p.dataset.lpay);if(!l)return;const a=r2(num($(`[data-lpa="${l.id}"]`).value));if(a<=0)return;
   const t={id:uid(),t:Date.now(),type:l.dir==='lent'?'back':'repay',amt:a,d:TODAY,acct:$(`[data-lpc="${l.id}"]`).value,loan:l.id};S.tx.push(t);if(loanSum(l).left<=0)l.closed=true;save();
