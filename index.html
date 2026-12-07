@@ -152,6 +152,7 @@ dialog.ph{border:0;border-radius:14px;padding:0;max-width:min(92vw,560px);backgr
 .now{padding:14px 16px;border-radius:14px;background:var(--blue);color:#fff;margin:0 0 16px}
 .now h3{margin:0;font-size:20px;line-height:1.2}.now .sub{margin:4px 0 0;opacity:.85;font-size:15px}
 .now ul{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:8px}.now li{display:grid;grid-template-columns:1.6em minmax(0,1fr);gap:6px;align-items:start;padding:8px 10px;border-radius:10px;background:rgba(255,255,255,.1);font-size:15px}
+.now li .calbtn{grid-column:2;justify-self:start;margin-top:6px;background:var(--gold);color:#121a33;font-size:14px;font-weight:600;padding:9px 12px;border-radius:10px;text-decoration:none}
 .now li button{grid-column:2;justify-self:start;min-height:36px;margin-top:6px;background:var(--gold);color:#121a33;font-size:14px;padding:0 12px}
 .sum{padding:14px 16px;border-radius:14px;background:var(--card);margin:0 0 16px;border-left:6px solid var(--gold)}
 .sum h3{margin:0 0 6px;display:flex;justify-content:space-between;gap:8px}.sum ul{list-style:none;margin:0;padding:0;display:grid;gap:4px}
@@ -277,6 +278,7 @@ dialog.ph{border:0;border-radius:14px;padding:0;max-width:min(92vw,560px);backgr
    <p class="fbig num" id="fbig"></p>
    <p class="mut" id="fsub" style="margin:0 0 12px"></p>
    <button class="go" id="fbtn"></button>
+   <a id="fcal" hidden target="_blank" rel="noopener" style="display:inline-block;margin-top:10px;font-weight:600;color:var(--blue)">⏰ Add fast end to my calendar</a>
   </div>
  </div>
  <h3>Your plan</h3>
@@ -807,6 +809,7 @@ function renderFast(){
  $('#rtxt').textContent=Math.round(p*100)+'%';
  $('#fstate').textContent=s.state;$('#fbig').textContent=s.big;$('#fsub').textContent=s.sub;
  $('#fbtn').textContent=S.fast.on?'End fast':'Start fast now';
+ {const c=$('#fcal'),g=S.fast.on?S.fast.on+fastH()*36e5:0;c.hidden=!(S.fast.on&&Date.now()<g);if(g)c.href=calLink('Fast complete: time to eat',g)}
  $('#plans').innerHTML=['12:12','14:10','16:8','18:6','20:4'].map(p=>`<button type="button" data-plan="${p}" aria-pressed="${p===S.fast.plan}">${p}</button>`).join('');
  $('#plandesc').textContent=`${fastH()} hours fasting, ${eatH()} hours to eat. ${{12:'Easiest start: basically no late-night eating.',14:'A good step up after a week of 12:12.',16:'The most common plan: often lunch to 8 pm.',18:'Harder. Make sure you still eat enough protein.',20:'Very short window. Not a beginner plan.'}[fastH()]}`;
  $('#fopen').value=S.fast.open;
@@ -873,6 +876,23 @@ function suggestPlan(){const H=[...S.fast.hist].sort((a,b)=>b.s-a.s).slice(0,3),
  if(H.length>=3&&H.every(h=>(h.e-h.s)/36e5>=h.g)&&i>=0&&i<2)return{plan:plans[i+1],why:`You hit your last 3 fasts. Ready to step up to ${plans[i+1]}?`};
  if(H.length>=3&&H.filter(h=>(h.e-h.s)/36e5<h.g).length>=2&&i>0)return{plan:plans[i-1],why:`You missed 2 of your last 3 fasts. ${plans[i-1]} is easier to stick to, and consistency beats length.`};
  if(!S.fast.hist.length&&i>=2)return{plan:'14:10',why:'New to fasting? Start with 14:10 for a week, then move to 16:8.'};return null}
+function calLink(title,at,mins){const f=d=>d.toISOString().replace(/[-:]|\.\d{3}/g,'');const a=new Date(at),b=new Date(at+(mins||15)*6e4);
+ return `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent(title)}&dates=${f(a)}/${f(b)}&details=${encodeURIComponent('From Island Calorie Log. Break your fast with protein and veg first.')}`}
+function lastEaten(){const all=[...(S.log[shift(TODAY,-1)]||[]),...(S.log[TODAY]||[])].filter(e=>e.t&&e.kcal>5).sort((a,b)=>a.t-b.t);return all.at(-1)||null}
+// when to train, given the fast and the eating window
+function trainAdvice(d){const now=Date.now(),h=new Date().getHours(),w=windowAt(now),openNext=S.fast.on?Math.max(+w.o+864e5*(w.inside?0:1),S.fast.on+fastH()*36e5):w.inside?null:+w.o+864e5,le=lastEaten(),since=le?(now-le.t)/6e4:1e9;
+ const tomorrowT=S.tdays.includes((new Date().getDay()+1)%7);
+ if(d.tday&&!d.wkt){
+  if(openNext&&openNext-now>0){const st=openNext-75*6e4,en=openNext;
+   if(new Date(st).getDate()!==new Date().getDate()&&h>=19)return['🏋️',`Training day, but it is late. Do your workout tomorrow at about ${tfmt(new Date(st))}, an hour before your eating window opens, then break the fast with a protein meal. A light walk tonight is fine.`];
+   if(now>=st-15*6e4)return['🏋️',`Good time for your workout now: finish by ${tfmt(new Date(en))}, then break your fast with protein. Feel dizzy or weak? Stop and eat.`,'Start guided workout','work'];
+   return['🏋️',`Best time for today's workout: about ${tfmt(new Date(st))}–${tfmt(new Date(en))}, at the end of your fast, then eat a protein meal right after. Or train 2–3 hours after your first meal if fasted training feels hard.`]}
+  if(w.inside){if(since<75)return['🏋️',`Training day: you ate ${Math.round(since)} min ago. Best to wait until about ${tfmt(new Date(le.t+90*6e4))} so you are not training on a full stomach.`];
+   if((+w.c-now)/6e4<60)return['🏋️','Training day: your window closes soon. Have a protein snack after the workout before it closes, or do it at the end of your fast tomorrow.','Start guided workout','work'];
+   return['🏋️',`Good time for your workout now${le?` (you ate ${dur(now-le.t)} ago)`:''}. Have your next meal with protein within an hour after.`,'Start guided workout','work']}}
+ if(!d.tday&&d.mins<30&&h>=6&&h<21)return['🚶',`Walk day: a brisk 30–45 minute walk works any time, even while fasting. A 10–15 minute walk after your biggest meal also helps your blood sugar.`,'Log a walk','train'];
+ if(S.fast.on&&tomorrowT&&h>=17){const g=S.fast.on+fastH()*36e5;return['🏋️',`Tomorrow is a training day: plan your workout for about ${tfmt(new Date(g-75*6e4))}, the last hour of this fast, then eat at ${tfmt(new Date(g))} with protein first.`]}
+ return null}
 function renderNow(){const box=$('#now');
  if(day!==TODAY){box.innerHTML=summaryHTML(day,'Day summary')||'';return}
  const now=Date.now(),h=new Date().getHours(),d=dayFacts(TODAY),w=windowAt(now),nextOpen=new Date(+w.o+864e5),closeIn=(+w.c-now)/6e4,tips=[];let head,sub='';
@@ -895,16 +915,20 @@ function renderNow(){const box=$('#now');
   tip('🍽️',`${lastMeal?'Last meal':'Next'}: ${nm.toLowerCase()}, about ${room.toLocaleString()} cal.${spare>=100&&!lastMeal?` That leaves about ${spare} for a snack.`:''}${pleft>25?` Make it protein-first: you still need about ${Math.round(pleft)} g of protein.`:''}`,`Plan my ${nm.toLowerCase()}`,'plan:'+nm)}
  if(!S.fast.on&&w.inside||d.left>0){
   if(d.pg&&pleft>40&&w.inside&&d.left>=200&&d.L.length)tip('💪',`Protein is behind (${Math.round(d.dn.p)} of ${d.pg} g). Best picks: baked chicken without skin (31 g per 100 g), tuna (26 g), steamed fish (22 g), eggs.`)}
+ {const le=lastEaten(),since=le?(now-le.t)/6e4:null,times=(S.log[TODAY]||[]).filter(e=>e.t&&e.kcal>5).sort((a,b)=>a.t-b.t),grp=[];times.forEach(e=>{const g=grp.at(-1);if(g&&e.t-g.t<30*6e4&&g.m===e.m)g.k+=e.kcal;else grp.push({t:e.t,m:e.m,k:e.kcal})});
+  if(le){let msg=`Last ate at ${tfmt(new Date(le.t))} (${dur(now-le.t)} ago)${grp.length?`. Today: ${grp.map(g=>`${tfmt(new Date(g.t))} ${g.m.toLowerCase()} (${g.k})`).join(', ')}`:''}.`;
+   if(!S.fast.on&&w.inside&&d.left>0){if(since<120)msg+=` Give it until about ${tfmt(new Date(le.t+3*36e5))} before eating again. If hungry, have water first.`;else if(since>=240&&d.left>=300)msg+=' It has been 4+ hours: time to eat your next meal so you are not starving later.'}
+   tip('🕒',msg)}}
+ if(S.fast.on&&now<S.fast.on+fastH()*36e5){const g=S.fast.on+fastH()*36e5;tips.push(`<li><span>⏰</span><span>Want a sure alert at ${tfmt(new Date(g))}? Add it to your calendar: it will notify you even if the app is closed.</span><a class="calbtn" href="${calLink('Fast complete: time to eat',g)}" target="_blank" rel="noopener">Add fast end to my calendar</a></li>`)}
  if(d.dn.s>sugarGoal())tip('🍬',`Sugar is over today (${Math.round(d.dn.s)} of ${sugarGoal()} g). No more sweet drinks or sweets today.`);else if(d.dn.s>sugarGoal()*.75)tip('🍬',`Sugar is at ${Math.round(d.dn.s)} of ${sugarGoal()} g. Stick to water and unsweetened drinks.`);
  if(d.sl>SALT_GOAL)tip('🧂',`Salt is high (${d.sl.toFixed(1)} g). Drink extra water and skip salty snacks for the rest of today.`);
  const due=Math.round(S.wgoal*Math.min(1,Math.max(0,(h-7)/14)));if(d.water<due)tip('💧',`Water: ${d.water} of ${S.wgoal} glasses. You should be at about ${due} by now.`,'+1 glass','water');
  if(!S.weights.some(x=>x.d===TODAY)&&h<12)tip('⚖️','Weigh in now, before you eat or drink, for the most accurate reading.','Log weight','weigh');
- if(d.tday&&!d.wkt&&h<20)tip('🏋️','Training day: your full-body workout takes about 35 minutes.','Go to workout','train');
- else if(!d.tday&&d.mins<30&&h>=6&&h<20)tip('🚶',`Walk day: ${d.mins?`${30-d.mins} more minutes`:'a brisk 30–45 minute walk'} gets you toward 250 active minutes this week.`,'Log a walk','train');
+ const ta=trainAdvice(d);if(ta)tip(ta[0],ta[1],ta[2],ta[3]);
  const sp=suggestPlan();if(sp)tip('🔁',sp.why,`Switch to ${sp.plan}`,'plan2:'+sp.plan);
  const tr=treatsIn(weekKeys(TODAY));if(tr>=TREATS)tip('🚫',`All ${TREATS} treats used this week. Go-to foods only until Monday.`);
  const late=!w.inside&&!S.fast.on||h>=21;
- box.innerHTML=`<div class="now"><h3>${esc(head)}</h3>${sub?`<p class="sub">${esc(sub)}</p>`:''}<ul>${tips.slice(0,5).join('')}</ul></div>${late?summaryHTML(TODAY,"Today's summary"):''}`}
+ box.innerHTML=`<div class="now"><h3>${esc(head)}</h3>${sub?`<p class="sub">${esc(sub)}</p>`:''}<ul>${tips.slice(0,6).join('')}</ul></div>${late?summaryHTML(TODAY,"Today's summary"):''}`}
 $('#now').onclick=e=>{const b=e.target.closest('[data-now]');if(!b)return;const a=b.dataset.now;
  if(a==='fast'){if(!S.fast.on){S.fast.on=Date.now();save();toast(`Fast started. Goal: ${fastH()} hours`)}}
  if(a==='endplan'){const s0=S.fast.on;S.fast.hist.push({s:s0,e:Date.now(),g:fastH()});S.fast.hist=S.fast.hist.slice(-60);S.fast.on=null;meal=MEALNOW(new Date().getHours())==='Breakfast'&&budget('Breakfast')===0?'Lunch':MEALNOW(new Date().getHours());save();toast(`Fast saved: ${dur(Date.now()-s0)}`);$('#q').focus()}
@@ -912,7 +936,8 @@ $('#now').onclick=e=>{const b=e.target.closest('[data-now]');if(!b)return;const 
  if(a.startsWith('plan2:')){const old=S.fast.plan;S.fast.plan=a.slice(6);save();toast(`Fasting plan is now ${S.fast.plan}`,()=>{S.fast.plan=old;save()})}
  if(a==='water'){S.water[TODAY]=(S.water[TODAY]||0)+1;save()}
  if(a==='weigh'){go('progress');$('#win').focus()}
- if(a==='train')go('train')};
+ if(a==='train')go('train');
+ if(a==='work'){go('train');startPlayer(true)}};
 function renderCoach(){const C=coach(),html=C.map((c,i)=>`<div class="coach ${c.k}"><p style="margin:0">${esc(c.msg)}</p>${c.btn?`<button type="button" class="go" data-coach="${i}" style="margin-top:8px">${esc(c.btn)}</button>`:''}</div>`).join('');
  $('#coach1').innerHTML=C.filter(c=>c.k!=='ok').map(c=>html.split('<div class="coach ').find(h=>h.startsWith(c.k+'"'))).filter(Boolean).map(h=>'<div class="coach '+h).join('');$('#coach2').innerHTML=html}
 function applyCoach(i){const c=coach()[+i];if(!c)return;const old=S.goal,oldP={...S.prof};
@@ -960,7 +985,7 @@ function renderNotify(){const b=$('#nbtn'),m=$('#nmsg');
  b.hidden=false;
  if(Notification.permission==='denied'){b.hidden=true;m.textContent='Notifications are blocked for this app. Allow them in your phone settings to get reminders.';return}
  const on=S.notify&&Notification.permission==='granted';b.textContent=on?'Turn off reminders':'Turn on reminders';b.className=on?'':'gold';
- m.textContent=on?'Reminders are on: when your window opens, 15 minutes before it closes, and when it closes. Keep the app open in the background for them to arrive on time.':'Get a notification when your eating window opens, 15 minutes before it closes, and when it closes.'}
+ m.textContent=on?'On: a status on your lock screen (fasting or eating window), plus alerts when your fast goal is reached, when the window opens, 15 minutes before it closes, and when it closes. Alerts need the app open in the background; for a sure alarm, use "Add fast end to my calendar".':'Show your fast or eating window on the lock screen, and get alerts when your fast is done and when your window opens and closes.'}
 function all(){renderNow();renderQuick();renderPlate();renderCoach();renderWater();renderNotify();renderTabs();renderTop();renderChips();renderSearch();renderSel();renderLog();renderTrain();renderFast();renderPortions();renderWeek();renderWeight()}
 
 // ---------- training ----------
@@ -1238,18 +1263,31 @@ $('#wplus').onclick=()=>{S.water[day]=(S.water[day]||0)+1;save();if(S.water[day]
 $('#wminus').onclick=()=>{if(S.water[day]>0){S.water[day]--;save()}};
 $('#wgoal').onchange=e=>{S.wgoal=+e.target.value;save()};
 // reminders
+// lock-screen status: one quiet notification that stays and is replaced as things change
+let lastStatus='';
+function statusText(){const now=Date.now(),w=windowAt(now),le=lastEaten();
+ if(S.fast.on){const goal=S.fast.on+fastH()*36e5;return now>=goal?{title:`✅ Fast goal reached · ${fastH()} h`,body:`Started ${tfmt(new Date(S.fast.on))}. Break it with protein when you are ready.`,ts:S.fast.on}:{title:`⏳ Fasting · goal ${tfmt(new Date(goal))}`,body:`Started ${tfmt(new Date(S.fast.on))} · ${fastH()} h plan · water, black coffee and plain tea are fine`,ts:S.fast.on}}
+ const left=S.goal-total(TODAY);
+ if(w.inside)return{title:`🍽️ Eating window · until ${tfmt(w.c)}`,body:`${left>0?left.toLocaleString()+' cal left':'At your goal for today'}${le?` · last ate ${tfmt(new Date(le.t))}`:''}`,ts:+w.o};
+ return{title:`⏳ Fasting time · eat at ${tfmt(new Date(+w.o+864e5))}`,body:'Tap to start your fast timer.',ts:+w.c}}
+async function statusNote(off){try{const r=await navigator.serviceWorker?.getRegistration();if(!r)return;
+ if(off||!S.notify||Notification.permission!=='granted'){(await r.getNotifications({tag:'icl-status'})).forEach(n=>n.close());lastStatus='';return}
+ const t=statusText(),k=t.title+t.body;if(k===lastStatus)return;lastStatus=k;
+ await r.showNotification(t.title,{body:t.body,tag:'icl-status',silent:true,renotify:false,requireInteraction:true,timestamp:t.ts,icon:'icon-192.png',badge:'icon-192.png',data:{url:'./index.html#today'}})}catch(e){}}
 async function notify(title,body){try{const r=await navigator.serviceWorker?.getRegistration();const o={body,icon:'icon-192.png',badge:'icon-192.png',tag:'icl-fast',renotify:true};if(r)await r.showNotification(title,o);else new Notification(title,o)}catch(e){}}
-function checkReminders(){if(!S.notify||!canNotify()||Notification.permission!=='granted'||S.fast.on)return;
- const now=Date.now(),w=windowAt(now),seen=JSON.parse(LS.get('bcl_nseen')||'{}'),slack=10*6e4,ev=[
+function checkReminders(){if(!S.notify||!canNotify()||Notification.permission!=='granted')return;statusNote();
+ const now=Date.now(),w=windowAt(now),seen=JSON.parse(LS.get('bcl_nseen')||'{}'),slack=10*6e4,ev=S.fast.on?[[S.fast.on+fastH()*36e5,'fastdone','Fast complete 🎉',`${fastH()} hours done. Break your fast with protein and veg first, then the starch.`]]:[
   [+w.o,'open','Eating window is open',`You can eat until ${tfmt(w.c)}. Start with protein and veg.`],
   [+w.c-15*6e4,'soon','15 minutes left to eat',`Your eating window closes at ${tfmt(w.c)}.`],
   [+w.c,'close','Eating window closed',`Fasting until ${tfmt(new Date(+w.o+864e5))}. Water, black coffee and plain tea are fine.`]];
  for(const [t,k,ti,b] of ev){const id=k+t;if(now>=t&&now-t<slack&&!seen[id]){seen[id]=1;notify(ti,b)}}
  for(const k in seen)if(now-+k.replace(/\D/g,'')>2*864e5)delete seen[k];LS.set('bcl_nseen',JSON.stringify(seen))}
-$('#nbtn').onclick=async()=>{if(S.notify&&Notification.permission==='granted'){S.notify=false;save();return}
+$('#nbtn').onclick=async()=>{if(S.notify&&Notification.permission==='granted'){S.notify=false;save();statusNote(true);return}
  let p=Notification.permission;if(p==='default'){try{p=await Notification.requestPermission()}catch(e){}}
- if(p==='granted'){S.notify=true;save();notify('Reminders are on','You will hear from me when your eating window opens and closes.')}else renderNotify()};
+ if(p==='granted'){S.notify=true;save();lastStatus='';statusNote()}else renderNotify()};
 setInterval(checkReminders,30000);document.addEventListener('visibilitychange',checkReminders);
+// any change (start or end a fast, log food) refreshes the lock-screen status straight away
+const _save=save;save=function(d){_save(d);if(S.notify)setTimeout(checkReminders,50)};
 // fasting
 $('#fbtn').onclick=()=>{if(S.fast.on){const s=S.fast.on;S.fast.hist.push({s,e:Date.now(),g:fastH()});S.fast.hist=S.fast.hist.slice(-60);S.fast.on=null;save();toast(`Fast saved: ${dur(Date.now()-s)}`,()=>{S.fast.hist.pop();S.fast.on=s;save()})}else{S.fast.on=Date.now();save()}};
 $('#plans').onclick=e=>{const b=e.target.closest('[data-plan]');if(b){S.fast.plan=b.dataset.plan;save()}};
