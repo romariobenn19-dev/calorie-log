@@ -153,6 +153,7 @@ dialog.ph{border:0;border-radius:14px;padding:0;max-width:min(92vw,560px);backgr
 .now h3{margin:0;font-size:20px;line-height:1.2}.now .sub{margin:4px 0 0;opacity:.85;font-size:15px}
 .now ul{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:8px}.now li{display:grid;grid-template-columns:1.6em minmax(0,1fr);gap:6px;align-items:start;padding:8px 10px;border-radius:10px;background:rgba(255,255,255,.1);font-size:15px}
 .now li .calbtn{grid-column:2;justify-self:start;margin-top:6px;background:var(--gold);color:#121a33;font-size:14px;font-weight:600;padding:9px 12px;border-radius:10px;text-decoration:none}
+.comb summary{cursor:pointer;color:var(--blue);font-weight:600;font-size:14px;padding:8px 0}
 .now li button{grid-column:2;justify-self:start;min-height:36px;margin-top:6px;background:var(--gold);color:#121a33;font-size:14px;padding:0 12px}
 .sum{padding:14px 16px;border-radius:14px;background:var(--card);margin:0 0 16px;border-left:6px solid var(--gold)}
 .sum h3{margin:0 0 6px;display:flex;justify-content:space-between;gap:8px}.sum ul{list-style:none;margin:0;padding:0;display:grid;gap:4px}
@@ -472,11 +473,17 @@ const F=[
  ['Macaroni pie',195,[['slice (170 g)',170],['cup',220]],'starch','B'],
  ['Cou-cou',115,[['serving',200]],'starch','B'],
  ['Breadfruit, boiled',105,[['slice',100]],'starch','B'],
- ['Salt bread / cutter roll',280,[['roll',70]],'starch','B'],
- ['Whole wheat salt bread',260,[['roll',75],['half roll',38]],'starch','B'],
+ ['Salt bread / cutter roll',265,[['roll',70]],'starch','B'],
+ ['Whole wheat salt bread',266,[['roll',75],['half roll',38]],'starch','B'],
+ ['Bread and 2 (salt bread + 2 fish cakes)',263,[['sandwich',120]],'meal','B'],
+ ['Bread and 2, whole wheat salt bread',264,[['sandwich',125]],'meal','B'],
+ ['Fish cutter (salt bread + fried flying fish)',249,[['sandwich',130]],'meal','B'],
+ ['Cheese cutter (salt bread + cheddar)',306,[['sandwich',100]],'meal','B'],
+ ['Egg cutter (salt bread + fried egg)',236,[['sandwich',120]],'meal','B'],
+ ['Ham cutter (salt bread + ham)',221,[['sandwich',110]],'meal','B'],
  ['Flying fish, fried',230,[['fillet',60]],'protein','B'],
  ['Flying fish, steamed',150,[['fillet',60]],'protein','B'],
- ['Fish cakes, fried',260,[['fish cake',25]],'snack','B'],
+ ['Fish cakes, fried',260,[['fish cake',25],['large fish cake',40]],'snack','B'],
  ['Pudding and souse',140,[['plate',300]],'meal','B'],
  ['Bajan sweet bread',340,[['slice',60]],'sweet','B'],
  ['Conkies',230,[['conkie',120]],'sweet','B'],
@@ -618,7 +625,7 @@ const F=[
  ['Water',0,[['bottle (500 ml)',500]],'drink','E',1]
 ].map(([n,k,u,c,z,ml])=>({n,k,u,c,z,ml:!!ml}));
 // [added sugar g, sodium mg] per 100 g or ml, and rating: g = go-to, a = fine in portions, t = treat. Estimates.
-const NUT={'Macaroni pie':[3,450,'a'],'Cou-cou':[1,300,'a'],'Breadfruit, boiled':[0,150,'g'],'Salt bread / cutter roll':[4,450,'a'],'Whole wheat salt bread':[4,450,'g'],'Flying fish, fried':[0,400,'a'],'Flying fish, steamed':[1,350,'g'],'Fish cakes, fried':[1,650,'t'],'Pudding and souse':[2,700,'t'],'Bajan sweet bread':[25,300,'t'],'Conkies':[22,200,'t'],'Bajan bakes (sweet, fried)':[15,350,'t'],'Carib lager':[0,4,'t'],
+const NUT={'Macaroni pie':[3,450,'a'],'Cou-cou':[1,300,'a'],'Breadfruit, boiled':[0,150,'g'],'Salt bread / cutter roll':[4,450,'a'],'Bread and 2 (salt bread + 2 fish cakes)':[2.8,533,'a'],'Bread and 2, whole wheat salt bread':[2.8,530,'a'],'Fish cutter (salt bread + fried flying fish)':[2.2,427,'a'],'Cheese cutter (salt bread + cheddar)':[3,510,'a'],'Egg cutter (salt bread + fried egg)':[2.3,346,'a'],'Ham cutter (salt bread + ham)':[2.9,723,'a'],'Whole wheat salt bread':[4,450,'g'],'Flying fish, fried':[0,400,'a'],'Flying fish, steamed':[1,350,'g'],'Fish cakes, fried':[1,650,'t'],'Pudding and souse':[2,700,'t'],'Bajan sweet bread':[25,300,'t'],'Conkies':[22,200,'t'],'Bajan bakes (sweet, fried)':[15,350,'t'],'Carib lager':[0,4,'t'],
 'Cook-up rice':[1,350,'a'],'Pepperpot':[6,500,'a'],'Metemgee':[1,300,'a'],'Dhal (split peas)':[0,250,'g'],'Dhal and rice':[0,200,'g'],'Oil roti / paratha':[2,400,'a'],'Dhal puri':[2,400,'a'],'Curry chicken':[1,450,'g'],'Curry goat':[1,450,'a'],'Channa curry':[2,350,'g'],'Aloo (potato) curry':[1,350,'a'],'Chicken chow mein':[4,600,'a'],'Chinese-style fried rice':[1,550,'a'],'Fried bake':[3,450,'t'],'Saltfish, sautéed':[1,1100,'a'],'Garlic pork':[1,1200,'t'],'Cassava, boiled':[0,150,'g'],'Eddoe / dasheen, boiled':[0,150,'g'],'Green plantain, boiled':[0,150,'g'],'Bora and shrimp':[1,350,'g'],'Cheese roll':[3,650,'t'],'Egg ball':[1,450,'t'],'Phulourie':[1,450,'t'],'Pine tart':[25,250,'t'],'Black cake':[45,200,'t'],'Salara':[28,250,'t'],
 'Baked chicken thigh, with skin':[0,400,'a'],'Baked chicken drumstick, with skin':[0,400,'a'],'Baked chicken leg (thigh + drumstick)':[0,400,'a'],'Baked chicken breast, with skin':[0,380,'g'],'Baked chicken, skinless':[0,380,'g'],'Chicken wings, baked':[1,500,'a'],'Fried chicken piece':[0,650,'t'],'Rice and peas / rice and lentils':[0,250,'a'],'Chicken roti (wrapped)':[1,380,'a'],'Fried plantain':[0,5,'a'],'Sweet potato, boiled':[0,100,'g'],'Mango':[0,1,'g'],'Good Time peanuts':[4,400,'a'],'Teatime double chocolate':[35,250,'t'],'Banks beer':[0,4,'t'],'Rum (El Dorado, Mount Gay)':[0,1,'t'],'Mauby':[9,5,'t'],'Sorrel drink':[11,5,'t'],'Malt drink':[13,15,'t'],
 'White rice, cooked':[0,150,'a'],'Lentils, boiled':[0,200,'g'],'Pasta, cooked':[0,150,'a'],'White bread':[5,490,'a'],'Oatmeal, cooked':[0,50,'g'],'Cornflakes':[9,700,'a'],'Instant noodles':[2,1700,'t'],'Egg, boiled or fried':[0,140,'g'],'Fish, baked or steamed':[0,250,'g'],'Fish, fried':[0,350,'a'],'Tuna, canned in water':[0,300,'g'],'Sardines, canned':[0,400,'g'],'Cheddar cheese':[0,650,'a'],'Milk, whole':[0,43,'g'],'Evaporated milk':[0,106,'a'],'Yogurt, plain':[0,46,'g'],'Peanut butter':[9,450,'a'],'Banana':[0,1,'g'],'Apple':[0,1,'g'],'Orange':[0,0,'g'],'Avocado (pear)':[0,7,'g'],'Steamed vegetables (cabbage, pak choi, carrot)':[0,100,'g'],'Salad (lettuce, tomato, cucumber)':[0,10,'g'],'Pizza':[3,600,'t'],'Burger (fast food)':[5,500,'t'],'French fries':[0,300,'t'],'Gravy':[1,550,'a'],'Cooking oil':[0,0,'a'],'Butter or margarine':[0,600,'a'],'Coconut milk, canned':[0,15,'a'],'Sugar':[100,0,'a'],
@@ -626,7 +633,7 @@ const NUT={'Macaroni pie':[3,450,'a'],'Cou-cou':[1,300,'a'],'Breadfruit, boiled'
 'Ice cream, vanilla':[21,80,'t'],'Ice cream, chocolate':[22,75,'t'],'Ice cream, coconut (homemade)':[22,50,'t'],'Soft-serve ice cream cone':[21,100,'t'],'Ice cream sundae with syrup':[28,100,'t'],'Ice cream cake':[25,150,'t'],'Rum cake':[35,250,'t'],'Sponge cake, plain':[30,300,'t'],'Pound cake':[30,300,'t'],'Birthday cake with icing':[45,300,'t'],'Chocolate cake with frosting':[40,350,'t'],'Cheesecake':[22,350,'t'],'Fruit cake (light, not black cake)':[40,200,'t'],'Cassava pone':[25,150,'t'],'Bread pudding':[20,250,'t'],'Custard':[15,60,'t'],'Coconut turnover':[25,250,'t'],'Tennis roll':[15,350,'t'],'Sugar cake (coconut candy)':[65,15,'t'],'Guava cheese':[70,5,'t'],'Fudge':[70,100,'t'],'Kurma':[25,200,'t'],'Mithai':[30,200,'t'],'Gulab jamun':[40,100,'t'],'Doughnut, glazed':[22,350,'t'],'Chocolate chip cookie':[35,350,'t'],'Brownie':[35,250,'t'],'Chocolate bar, milk':[52,80,'t'],'Apple pie':[16,250,'t'],'Jelly (jello)':[14,50,'t'],
 'Beer, regular 5%':[0,4,'t'],'Soft drink, regular':[10.6,10,'t'],'Orange juice':[8.4,1,'a'],'Tea or coffee with milk and sugar':[5,15,'a'],'Black coffee or plain tea':[0,2,'g'],'Water':[0,0,'g']};
 // protein g per 100 g or ml (estimates)
-const PRO={'Macaroni pie':9,'Cou-cou':2.5,'Breadfruit, boiled':1.1,'Salt bread / cutter roll':9,'Whole wheat salt bread':10,'Flying fish, fried':20,'Flying fish, steamed':22,'Fish cakes, fried':8,'Pudding and souse':12,'Bajan sweet bread':6,'Conkies':3,'Bajan bakes (sweet, fried)':6,'Carib lager':.3,
+const PRO={'Macaroni pie':9,'Cou-cou':2.5,'Breadfruit, boiled':1.1,'Salt bread / cutter roll':9,'Whole wheat salt bread':9,'Bread and 2 (salt bread + 2 fish cakes)':8.6,'Bread and 2, whole wheat salt bread':8.6,'Fish cutter (salt bread + fried flying fish)':14,'Cheese cutter (salt bread + cheddar)':13.8,'Egg cutter (salt bread + fried egg)':10.9,'Ham cutter (salt bread + ham)':13.4,'Flying fish, fried':20,'Flying fish, steamed':22,'Fish cakes, fried':8,'Pudding and souse':12,'Bajan sweet bread':6,'Conkies':3,'Bajan bakes (sweet, fried)':6,'Carib lager':.3,
 'Cook-up rice':6,'Pepperpot':18,'Metemgee':3,'Dhal (split peas)':5,'Dhal and rice':4,'Oil roti / paratha':7,'Dhal puri':8,'Curry chicken':16,'Curry goat':17,'Channa curry':7,'Aloo (potato) curry':2,'Chicken chow mein':9,'Chinese-style fried rice':5,'Fried bake':7,'Saltfish, sautéed':20,'Garlic pork':18,'Cassava, boiled':1.4,'Eddoe / dasheen, boiled':1.5,'Green plantain, boiled':1.3,'Bora and shrimp':6,'Cheese roll':10,'Egg ball':8,'Phulourie':7,'Pine tart':4,'Black cake':4,'Salara':6,
 'Baked chicken thigh, with skin':24,'Baked chicken drumstick, with skin':24,'Baked chicken leg (thigh + drumstick)':24,'Baked chicken breast, with skin':30,'Baked chicken, skinless':31,'Chicken wings, baked':27,'Fried chicken piece':22,'Rice and peas / rice and lentils':5,'Chicken roti (wrapped)':11,'Fried plantain':1.5,'Sweet potato, boiled':1.4,'Mango':.8,'Good Time peanuts':25,'Teatime double chocolate':6,'Banks beer':.3,'Rum (El Dorado, Mount Gay)':0,'Mauby':0,'Sorrel drink':.2,'Malt drink':.5,
 'White rice, cooked':2.7,'Lentils, boiled':9,'Pasta, cooked':5.8,'White bread':9,'Oatmeal, cooked':2.5,'Cornflakes':7,'Instant noodles':9,'Egg, boiled or fried':13,'Fish, baked or steamed':22,'Fish, fried':19,'Tuna, canned in water':26,'Sardines, canned':25,'Cheddar cheese':25,'Milk, whole':3.2,'Evaporated milk':6.8,'Yogurt, plain':3.5,'Peanut butter':25,'Banana':1.1,'Apple':.3,'Orange':.9,'Avocado (pear)':2,'Steamed vegetables (cabbage, pak choi, carrot)':1.5,'Salad (lettuce, tomato, cucumber)':1,'Pizza':11,'Burger (fast food)':13,'French fries':3.4,'Gravy':1.5,'Cooking oil':0,'Butter or margarine':.5,'Coconut milk, canned':2,'Sugar':0,
@@ -730,7 +737,7 @@ function renderSel(){
  box.innerHTML=`<strong style="font-size:18px">${esc(f.n)}</strong>
  <div class="hint"><span>${esc(s.txt)}</span>${s.g?`<button type="button" id="usesug" data-g="${s.g}">Use</button>`:''}</div>
  <div class="row"><input id="amt" type="number" inputmode="decimal" step="any" min="0" value="1" aria-label="Amount"><select id="unit" aria-label="Unit">${f.u.map((u,i)=>`<option value="${i}">${esc(u[0])}</option>`).join('')}<option value="g">${g} (from scale)</option></select></div>
- <div class="row3"><span><span class="kc num" id="kc"></span> <span class="mut">cal · ${meal}</span></span><span style="display:flex;gap:6px"><button id="toplate" type="button">+ Plate</button><button class="go" id="addbtn" type="button">Add</button></span></div>
+ <div class="row3"><span><span class="kc num" id="kc"></span> <span class="mut">cal · ${meal}</span></span><span style="display:flex;gap:6px"><button id="toplate" type="button">+ Meal</button><button class="go" id="addbtn" type="button">Log it</button></span></div>
  <p class="mut" id="ss" style="margin:4px 0 0"></p>${advice(f)}
  <button type="button" id="cancel" style="margin-top:8px;background:none;color:var(--mut);padding:0">Cancel</button>${f.mine?` <button type="button" id="delfood" style="margin-top:8px;background:none;color:var(--bad);padding:0 0 0 16px">Delete this saved food</button>`:''}`;
  selInfo();
@@ -772,15 +779,16 @@ function renderPlate(){const box=$('#plate');plate=plate.map(x=>x.f?x:{f:byName(
  if(!cs.some(c=>c==='protein'||c==='meal'))tips.push('Add a protein (chicken, fish, dhal, channa) to stay full longer.');
  if(plate.some(x=>x.f.r==='t'))tips.push('There is a treat on this plate: it counts toward your 3 for the week.');
  if(sl>=2)tips.push(`This plate has about ${sl.toFixed(1)} g of salt, ${Math.round(sl/SALT_GOAL*100)}% of your day. Go light on gravy and add no salt at the table.`);
- box.innerHTML=`<h3><span>Your ${meal.toLowerCase()} plate</span><span class="num" style="color:${tot>b*1.05?'var(--bad)':'inherit'}">${Math.round(tot)} / ${b} cal</span></h3>
- <p class="mut" style="margin:0 0 4px">Portions sized to fit your ${meal.toLowerCase()} budget. Change any grams if you like.</p>
+ box.innerHTML=`<h3><span>${plateName?esc(plateName):`Building your ${meal.toLowerCase()}`}</span><span class="num" style="color:${tot>b*1.05?'var(--bad)':'inherit'}">${Math.round(tot)} / ${b} cal</span></h3>
+ <p class="mut" style="margin:0 0 4px">Everything in this meal. Change the grams to what is on your plate, or tap <b>Size it for me</b> to fit your ${meal.toLowerCase()} budget.</p>
  ${plate.map((x,i)=>`<div class="pi"><span>${esc(x.f.n)}<small>${Math.round(x.f.k*x.g/100)} cal${handy(x.f,x.g)?' · '+esc(handy(x.f,x.g)):''}</small></span><label><input type="number" inputmode="numeric" data-pg="${i}" value="${x.g}" aria-label="Grams of ${esc(x.f.n)}"><small style="text-align:center">${x.f.ml?'ml':'g'}${x.edit?' (yours)':''}</small></label><button class="x" data-prm="${i}" aria-label="Remove ${esc(x.f.n)}">×</button></div>`).join('')}
  <p class="mut" style="margin:6px 0 0">Protein ${Math.round(pr)} g · added sugar ${Math.round(sg)} g · salt ${sl.toFixed(1)} g</p>
  ${tips.length?`<ul class="tips2">${tips.map(t=>`<li>${esc(t)}</li>`).join('')}</ul>`:''}
- <div style="display:flex;gap:8px;margin-top:10px"><button class="go" id="plog" type="button" style="flex:1">Log this plate</button><button id="pclear" type="button">Clear</button></div>
- <form id="psave" class="row3" style="margin-top:8px"><input id="psname" placeholder="Save as a meal, e.g. My usual lunch" aria-label="Meal name" value="${esc(plateName||'')}"><button type="submit">★ Save</button></form>
+ <label class="mut" style="display:block;margin-top:10px">Name it (optional)<input id="psname" placeholder="e.g. Bread and 2, My usual lunch" aria-label="Meal name" value="${esc(plateName||'')}" style="margin-top:4px"></label>
+ <p class="mut" style="margin:4px 0 0;font-size:13px">A named meal logs as one line and is saved with ★ for one tap next time.</p>
+ <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap"><button class="go" id="plog" type="button" style="flex:1">Log this meal</button><button id="pfit" type="button">Size it for me</button><button id="pclear" type="button">Clear</button></div>
  ${plateName&&S.meals.some(m=>m.n===plateName)?`<button type="button" id="pdelmeal" style="margin-top:6px;background:none;color:var(--bad);padding:0">Delete saved meal "${esc(plateName)}"</button>`:''}
- <p class="mut" style="margin:6px 0 0">Search below and tap <b>+ Plate</b> to add more.</p>`}
+ <p class="mut" style="margin:6px 0 0">Search below and tap <b>+ Meal</b> to add more.</p>`}
 function addEntry(n,kcal,a,u){
  (S.log[day]??=[]).push({id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),n,kcal:Math.round(kcal),a,u,m:meal,t:day===TODAY?Date.now():null});
  S.recent=[n,...S.recent.filter(x=>x!==n)].slice(0,12);save();
@@ -811,8 +819,11 @@ function renderLog(){
  const L=S.log[day]||[];
  if(!L.length){$('#logbody').innerHTML=`<div class="empty">Nothing logged yet. Search above, or weigh your plate: press ZERO, add one food, read the grams.</div>`;return}
  $('#logbody').innerHTML=MEALS.filter(m=>L.some(e=>e.m===m)).map(m=>{const es=L.filter(e=>e.m===m),sum=es.reduce((a,e)=>a+e.kcal,0);
-  return `<div class="meal"><h3><span>${m}</span><span class="num">${budget(m)?`${sum} / ${budget(m)} cal`:`${sum} cal · no budget while fasting`}</span></h3><div class="pics" data-pics="${m}"></div>${es.map(e=>{const out=e.t&&e.kcal>5&&!windowAt(e.t).inside;
-   return `<div class="ent"><span>${esc(e.n)}${out?'<span class="tag">outside eating window</span>':''}<br><span class="mut">${['g','ml'].includes(e.u)?esc(e.a)+' '+e.u:esc(e.a)+' × '+esc(e.u)}${e.t?' · '+tfmt(new Date(e.t)):''}</span></span><span class="num">${esc(e.kcal)}</span><button class="x" data-del="${esc(e.id)}" aria-label="Remove ${esc(e.n)}">×</button></div>`}).join('')}</div>`}).join('');
+  const loose=es.filter(e=>!e.g),seen=new Set(),rows=[];es.forEach(e=>{if(!e.g)rows.push(e);else if(!seen.has(e.g)){seen.add(e.g);rows.push({grp:e.g,gn:e.gn,items:es.filter(x=>x.g===e.g)})}});
+  return `<div class="meal"><h3><span>${m}</span><span class="num">${budget(m)?`${sum} / ${budget(m)} cal`:`${sum} cal · no budget while fasting`}</span></h3><div class="pics" data-pics="${m}"></div>${rows.map(e=>{if(e.grp){const k=e.items.reduce((a,x)=>a+x.kcal,0),t=e.items[0].t;
+   return `<div class="ent"><span><b>${esc(e.gn)}</b><br><span class="mut">${e.items.map(x=>esc(x.n.replace(/\s*\(.*?\)/,''))+' '+(['g','ml'].includes(x.u)?esc(x.a)+' '+x.u:esc(x.a)+' × '+esc(x.u))).join(' · ')}${t?' · '+tfmt(new Date(t)):''}</span></span><span class="num">${k}</span><button class="x" data-delg="${esc(e.grp)}" aria-label="Remove ${esc(e.gn)}">×</button></div>`}
+   const out=e.t&&e.kcal>5&&!windowAt(e.t).inside;
+   return `<div class="ent"><span>${esc(e.n)}${out?'<span class="tag">outside eating window</span>':''}<br><span class="mut">${['g','ml'].includes(e.u)?esc(e.a)+' '+e.u:esc(e.a)+' × '+esc(e.u)}${e.t?' · '+tfmt(new Date(e.t)):''}</span></span><span class="num">${esc(e.kcal)}</span><button class="x" data-del="${esc(e.id)}" aria-label="Remove ${esc(e.n)}">×</button></div>`}).join('')}${loose.length>1?`<details class="comb"><summary>Combine these ${loose.length} into one meal</summary><div class="row3" style="margin-top:6px"><input data-cname="${m}" placeholder="e.g. Bread and 2" aria-label="Meal name"><button type="button" data-comb="${m}">Combine</button></div></details>`:''}</div>`}).join('');
 }
 
 // ---------- render: fasting ----------
@@ -1182,7 +1193,7 @@ $('#sel').oninput=selInfo;
 $('#sel').onchange=e=>{if(e.target.id==='unit'){$('#amt').value=e.target.value==='g'?100:1;selInfo()}};
 $('#plate').oninput=e=>{const i=e.target.dataset.pg;if(i==null)return;const v=parseFloat(e.target.value);if(!(v>0))return;plate[+i].g=v;plate[+i].edit=true};
 $('#plate').onchange=e=>{if(e.target.dataset.pg!=null)renderPlate()};
-$('#plate').onsubmit=e=>{e.preventDefault();const n=$('#psname').value.trim();if(!n||!plate.length)return;S.meals=S.meals.filter(m=>m.n!==n);S.meals.push({n,items:plate.map(x=>({n:x.f.n,g:x.g}))});plateName=n;save();toast(`Saved "${n}". Tap ★ ${n} next time to log it in one go.`)};
+$('#plate').onsubmit=e=>e.preventDefault();
 $('#quick').onclick=e=>{const y=e.target.closest('[data-qy]'),m=e.target.closest('[data-qm]');
  if(y){plate=(S.log[shift(day,-1)]||[]).filter(x=>x.m===meal&&entGrams(x)).map(x=>({f:byName(x.n),g:entGrams(x),edit:true}));plateName=''}
  if(m){const ml=S.meals[+m.dataset.qm];plate=ml.items.map(x=>({f:byName(x.n),g:x.g,edit:true})).filter(x=>x.f);plateName=ml.n}
@@ -1190,15 +1201,24 @@ $('#quick').onclick=e=>{const y=e.target.closest('[data-qy]'),m=e.target.closest
 $('#plate').onclick=e=>{if(e.target.id==='pdelmeal'){const old=S.meals.find(m=>m.n===plateName);S.meals=S.meals.filter(m=>m!==old);save();toast(`Deleted "${old.n}"`,()=>{S.meals.push(old);save()});return}
  const r=e.target.closest('[data-prm]');if(r){plate.splice(+r.dataset.prm,1);renderPlate();return}
  if(e.target.id==='pclear'){plate=[];plateName='';renderPlate()}
- if(e.target.id==='plog'){const n=plate.length;plate.forEach(x=>{(S.log[day]??=[]).push({id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),n:x.f.n,kcal:Math.round(x.f.k*x.g/100),a:x.g,u:x.f.ml?'ml':'g',m:meal,t:day===TODAY?Date.now():null});S.recent=[x.f.n,...S.recent.filter(y=>y!==x.f.n)].slice(0,12)});plate=[];plateName='';renderPlate();save();toast(`Logged ${n} item${n===1?'':'s'} to ${meal}`);$('#logtitle').scrollIntoView({behavior:'smooth'})}};
+ if(e.target.id==='pfit'){plate.forEach(x=>x.edit=false);renderPlate();return}
+ if(e.target.id==='plog'){const n=plate.length,nm=($('#psname')?.value||'').trim(),gid=nm&&n>1?'g'+Date.now().toString(36):null,tot=Math.round(plate.reduce((a,x)=>a+x.f.k*x.g/100,0));
+  plate.forEach(x=>{const e={id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),n:x.f.n,kcal:Math.round(x.f.k*x.g/100),a:x.g,u:x.f.ml?'ml':'g',m:meal,t:day===TODAY?Date.now():null};if(gid){e.g=gid;e.gn=nm}(S.log[day]??=[]).push(e);S.recent=[x.f.n,...S.recent.filter(y=>y!==x.f.n)].slice(0,12)});
+  if(nm){S.meals=S.meals.filter(m=>m.n!==nm);S.meals.push({n:nm,items:plate.map(x=>({n:x.f.n,g:x.g}))})}
+  plate=[];plateName='';renderPlate();save();toast(nm?`Logged ${nm} (${tot} cal) to ${meal}. Saved as ★ ${nm}.`:`Logged ${n} item${n===1?'':'s'} to ${meal}`);$('#logtitle').scrollIntoView({behavior:'smooth'})}};
 $('#sel').onclick=e=>{const id=e.target.id;
- if(id==='toplate'){if(!plate.some(x=>x.f.n===sel.f.n))plate.push({f:sel.f,g:0});sel=null;$('#q').value='';renderSel();renderSearch();renderPlate();$('#plate').scrollIntoView({behavior:'smooth',block:'nearest'});return}
+ if(id==='toplate'){const a=parseFloat($('#amt').value)||1,u=$('#unit').value,g=u==='g'?a:a*sel.f.u[+u][1];const ex=plate.find(x=>x.f.n===sel.f.n);if(ex){ex.g+=g;ex.edit=true}else plate.push({f:sel.f,g,edit:true});sel=null;$('#q').value='';renderSel();renderSearch();renderPlate();$('#plate').scrollIntoView({behavior:'smooth',block:'nearest'});return}
  if(id==='usesug'){$('#unit').value='g';$('#amt').value=e.target.dataset.g;selInfo()}
  if(id==='cancel'){sel=null;renderSel()}
  if(id==='delfood'){const f=S.foods.find(x=>x.n===sel.f.n);S.foods=S.foods.filter(x=>x!==f);sel=null;save(5000);toast(`Deleted ${f.n}`,()=>{S.foods.push(f);save()})}
  if(id==='addbtn'){const a=parseFloat($('#amt').value);if(!(a>0))return;const u=$('#unit').value;
   addEntry(sel.f.n,kcalOf(),a,u==='g'?(sel.f.ml?'ml':'g'):sel.f.u[+u][0]);sel=null;$('#q').value='';all();$('#logtitle').scrollIntoView({behavior:'smooth'})}
 };
+$('#logbody').addEventListener('click',e=>{const g=e.target.closest('[data-delg]'),c=e.target.closest('[data-comb]');
+ if(g){const L=S.log[day],old=L.slice(),gone=L.filter(x=>x.g===g.dataset.delg);S.log[day]=L.filter(x=>x.g!==g.dataset.delg);save(5000);toast(`Removed ${gone[0]?.gn||'meal'}`,()=>{S.log[day]=old;save()})}
+ if(c){const m=c.dataset.comb,nm=($(`[data-cname="${m}"]`).value||'').trim();if(!nm){$(`[data-cname="${m}"]`).focus();return}const gid='g'+Date.now().toString(36),its=(S.log[day]||[]).filter(x=>x.m===m&&!x.g);
+  its.forEach(x=>{x.g=gid;x.gn=nm});const items=its.map(x=>({n:x.n,g:entGrams(x)})).filter(x=>x.g&&byName(x.n));if(items.length){S.meals=S.meals.filter(x=>x.n!==nm);S.meals.push({n:nm,items})}
+  save();toast(`Combined into ${nm}.${items.length?` Saved as ★ ${nm} for next time.`:''}`)}});
 $('#logbody').onclick=e=>{const b=e.target.closest('[data-del]');if(!b)return;const L=S.log[day],i=L.findIndex(x=>x.id===b.dataset.del),[it]=L.splice(i,1);
  save(5000);toast(`Removed ${it.n}`,()=>{L.splice(i,0,it);save()})};
 document.addEventListener('click',e=>{const b=e.target.closest('[data-coach]');if(b)applyCoach(b.dataset.coach)});
