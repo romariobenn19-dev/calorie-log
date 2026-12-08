@@ -181,7 +181,7 @@ dialog.ph{border:0;border-radius:14px;padding:0;max-width:min(92vw,560px);backgr
  <div id="photorow" hidden style="margin-top:12px"><label class="pbtn"><input id="photoin" type="file" accept="image/*" capture="environment" hidden>📷 Add a photo of your <span id="photomeal">meal</span></label></div>
  <details id="dishd" style="margin-top:18px"><summary style="cursor:pointer;font-weight:600;min-height:32px">🍲 Build a home-cooked dish from what went in it</summary>
   <div style="margin-top:10px;display:grid;gap:8px">
-   <p class="mut" style="margin:0">For a pot someone cooked (like lentil and pigeon pea brown rice) or anything mixed (like a beef and chicken taco). Add what went in, <b>dry or raw, the way it went in the pot</b>. The app works out how much it swells when cooked, then the calories in every cup.</p>
+   <p class="mut" style="margin:0">For a pot someone cooked (like lentil and pigeon pea brown rice) or anything mixed (like a beef and chicken taco). <b>Just add the main things</b>, dry or raw the way they went in the pot. The app adds typical salt, seasoning and oil, works out how much it swells when cooked, and gives you the calories in every cup.</p>
    <input id="dn" placeholder="Name, e.g. Mummy's lentil and pigeon pea brown rice" aria-label="Dish name">
    <input id="dq" type="search" placeholder="Add an ingredient: brown rice, lentils, oil, onion…" autocomplete="off" aria-label="Find an ingredient">
    <ul class="res" id="dres"></ul>
@@ -1544,10 +1544,10 @@ const ING_LIKE=[['Brown rice, dry (uncooked)',[['cup',185],['lb (454 g)',454]],'
 const ING_RAW=[['Split peas, dry',[['cup',196]],341,24.5,15,'protein','g',2.9],
  ['Cornmeal, dry',[['cup',157]],370,8,35,'starch','a',4],
  ['Flour, for dumplings',[['cup',125]],364,10,2,'starch','a',1.6],
- ['Chicken pieces, raw, skin on (weigh without bone)',[['lb (454 g)',454],['piece',110]],215,18.6,80,'protein','a',.72],
- ['Chicken breast, raw, skinless',[['breast',200],['lb (454 g)',454]],120,22.5,45,'protein','g',.75],
- ['Beef, stewing, raw',[['lb (454 g)',454]],190,19,65,'protein','a',.7],
- ['Minced beef, raw (80% lean)',[['lb (454 g)',454],['cup',225]],254,17,66,'protein','a',.75],
+ ['Chicken pieces, raw, skin on (weigh without bone)',[['lb (454 g)',454],['piece',110]],215,18.6,80,'protein','a',1],
+ ['Chicken breast, raw, skinless',[['breast',200],['lb (454 g)',454]],120,22.5,45,'protein','g',.85],
+ ['Beef, stewing, raw',[['lb (454 g)',454]],190,19,65,'protein','a',.8],
+ ['Minced beef, raw (80% lean)',[['lb (454 g)',454],['cup',225]],254,17,66,'protein','a',.8],
  ['Pumpkin, raw',[['cup, cubed',116],['slice',200]],26,1,1,'veg','g',1],
  ['Onion',[['medium',110],['half',55]],40,1.1,4,'veg','g',.9],
  ['Garlic',[['clove',3],['head',40]],149,6.4,17,'veg','g',1],
@@ -1569,18 +1569,31 @@ let dish;try{dish=JSON.parse(SS.get('bcl_dish')||'null')}catch(e){dish=null}
 dish??={n:'',items:[],mode:'est',w:'',pot:'',sv:'',su:'serving'};
 const dishKeep=()=>SS.set('bcl_dish',JSON.stringify(dish));
 const itG=x=>{const f=ingOf(x.n);if(!f)return 0;const a=+x.a||0;return x.u==='g'?a:a*(f.u[+x.u]||f.u[0])[1]};
+// the little things nobody measures: typical salt and seasoning, oil, and coconut milk if used
+const SALTY=f=>f&&f.c==='sauce'&&(f.na||0)>=1000,OILY=f=>f&&(f.n==='Cooking oil'||f.n==='Butter or margarine'),COCO=f=>f&&/coconut milk/i.test(f.n);
+function dishAuto(){const A={na:0,oil:0,coco:0,cooked:0,meat:0,ask:false};if(dish.auto===false)return A;
+ let pot=0;for(const x of dish.items){const f=ingOf(x.n);if(!f||!f.ing||!f.y)continue;const c=itG(x)*f.y;A.cooked+=c;
+  if(f.c==='protein'&&/beef|chicken|pork|fish|mutton|goat/i.test(f.n)){A.meat+=itG(x);if(!dish.items.some(z=>SALTY(ingOf(z.n))))A.na+=c*4.5}
+  else if(f.c!=='sauce'&&f.c!=='fat'){if(!dish.items.some(z=>SALTY(ingOf(z.n))))A.na+=c*(f.c==='veg'?1:2.5);if(f.c==='starch'||f.c==='protein')pot+=c}}
+ if(!dish.items.some(z=>OILY(ingOf(z.n))))A.oil=Math.round(A.cooked/1000*14+A.meat/454*14);
+ A.ask=pot>0&&!dish.items.some(z=>COCO(ingOf(z.n)));if(A.ask){const cc=dish.coco||'unsure';A.coco=cc==='yes'?pot/2000*240:cc==='unsure'?pot/2000*120:0}
+ return A}
 function dishCalc(){let k=0,p=0,sg=0,ns=0,na=0,est=0;const byC={},byR={};
  for(const x of dish.items){const f=ingOf(x.n);if(!f)continue;const g=itG(x),kc=f.k*g/100;k+=kc;p+=(f.p||0)*g/100;sg+=(f.s||0)*g/100;ns+=(f.ns||0)*g/100;na+=(f.na||0)*g/100;est+=g*(f.y??1);byC[f.c]=(byC[f.c]||0)+kc;byR[f.r||'a']=(byR[f.r||'a']||0)+kc}
+ const A=dishAuto(),oil=byName('Cooking oil'),cm=byName('Coconut milk, canned');
+ if(A.oil){k+=oil.k*A.oil/100;est+=A.oil;byC.fat=(byC.fat||0)+oil.k*A.oil/100}
+ if(A.coco){k+=cm.k*A.coco/100;p+=(cm.p||0)*A.coco/100;na+=(cm.na||0)*A.coco/100;est+=A.coco;byC.fat=(byC.fat||0)+cm.k*A.coco/100}
+ na+=A.na;
  const W=dish.mode==='weigh'&&+dish.w>0?Math.max(1,+dish.w-(+dish.pot||0)):est;
  const sh=c=>k?(byC[c]||0)/k:0;let c;
- if(sh('starch')>=.3&&sh('protein')+sh('meal')>=.15||sh('meal')>=.5)c='meal';
+ if(sh('starch')>=.25&&sh('protein')+sh('meal')>=.15||sh('meal')>=.5)c='meal';
  else c=Object.entries(byC).filter(([c])=>!['fat','sauce','drink'].includes(c)).sort((a,b)=>b[1]-a[1])[0]?.[0]||'meal';
- return{k,p,sg,ns,na,est,W,c,g:k?(byR.g||0)/k:0,t:k?(byR.t||0)/k:0}}
+ return{k,p,sg,ns,na,est,W,c,A,g:k?(byR.g||0)/k:0,t:k?(byR.t||0)/k:0}}
 function dishFood(){const r=dishCalc();if(!(r.W>0)||!dish.items.length)return null;const per=v=>v/r.W*100;
  const cup=r.c==='starch'||r.c==='meal'&&r.k&&dish.items.some(x=>/rice|pasta|macaroni/i.test(x.n))?190:240,u=[];
  const N=Math.round(+dish.sv||0);if(dish.mode==='serv'&&N>0)u.push([`${(dish.su||'serving').trim()||'serving'} (1 of ${N})`,Math.round(r.W/N)]);
  const own=dish.mode==='serv'&&N>0&&!/serv|plate|bowl|cup|portion|scoop/i.test(dish.su||'serving');
- if(!own){u.push([`cup (${cup} g)`,cup]);if(r.c==='meal'||r.c==='starch')u.push(['plate portion (300 g)',300])}
+ if(!own){if(r.c==='protein'&&r.A.meat)u.push(['serving (200 g, with gravy)',200],['piece (100 g)',100]);else{u.push([`cup (${cup} g)`,cup]);if(r.c==='meal'||r.c==='starch')u.push(['plate portion (300 g)',300])}}
  const f={n:dish.n.trim(),k:Math.round(per(r.k)),u,c:r.c,s:per(r.sg),ns:per(r.ns),na:per(r.na),p:per(r.p),r:r.g>=.6?'g':'a',rec:JSON.parse(JSON.stringify(dish))};
  // the same treat rules as every other food
  f.tw=treatWhy(f)||(r.t>=.5?'dish made mostly of treat foods':null);if(f.tw)f.r='t';return f}
@@ -1588,14 +1601,20 @@ let dRend=0;function renderDish(){if(dRend)return;dRend=1;try{renderDish0()}fina
 function renderDish0(){const r=dishCalc(),f=dishFood(),cu=f?f.u.find(u=>/^cup/.test(u[0]))||f.u[0]:null,cg=cu?cu[1]:0,cn=cu?cu[0].replace(/\s*\(.*$/,''):'';
  $('#ditems').innerHTML=dish.items.length?dish.items.map((x,i)=>{const d=ingOf(x.n);if(!d)return'';const g=itG(x);
   return `<div class="dit"><span>${esc(x.n)}<small>${Math.round(d.k*g/100)} cal${d.y!=null&&d.y!==1?d.y?` · cooks to about ${Math.round(g*d.y)} g`:' · not counted, it soaks in or boils off':''}</small></span><input type="number" inputmode="decimal" step="any" min="0" data-da="${i}" value="${esc(x.a)}" aria-label="Amount of ${esc(x.n)}"><select data-du="${i}" aria-label="Unit">${d.u.map((u,j)=>`<option value="${j}"${String(x.u)===String(j)?' selected':''}>${esc(u[0])}</option>`).join('')}<option value="g"${x.u==='g'?' selected':''}>${d.ml?'ml':'g'}</option></select><button class="x" data-drm="${i}" aria-label="Remove ${esc(x.n)}">×</button></div>`}).join('')
-  :'<p class="mut" style="margin:0">No ingredients yet. Search above. Not sure of an amount? Keep the suggested one: it is a typical family pot.</p>';
+  :'<p class="mut" style="margin:0">No ingredients yet. Just add the main things (rice, peas, lentils, meat). The salt, seasoning and oil are added for you.</p>';
+ if(dish.items.length&&(r.A.cooked>0||dish.auto===false)){const A=r.A,parts=[];if(A.na)parts.push(`salt and seasoning (about ${Math.round(salt(A.na))} g salt spread through the whole pot)`);if(A.oil)parts.push(`oil (about ${Math.round(A.oil/14*2)/2} tbsp, ${Math.round(A.oil*8.84)} cal)`);if(A.coco)parts.push(`coconut milk (about ${Math.round(A.coco)} ml, ${Math.round(A.coco*2)} cal)`);
+  $('#ditems').insertAdjacentHTML('beforeend',dish.auto===false?`<p class="mut" style="margin:8px 0 0">Only what you listed is counted. <button type="button" data-dauto="1" style="background:none;padding:0;text-decoration:underline;color:inherit">Add typical salt, seasoning and oil for me</button></p>`
+   :`<div class="hint" style="display:block;margin:8px 0 0">✓ <b>Added for you:</b> ${parts.length?parts.join(', '):'nothing, because you listed the salt and oil yourself'}. ${parts.length?'Based on typical Bajan and Guyanese home cooking.':''}
+   ${A.ask?`<p style="margin:8px 0 4px"><b>Was it cooked with coconut milk?</b> <span class="mut">It is the one extra that changes the calories a lot.</span></p><div class="injs" style="margin:0">${[['yes','Yes'],['no','No'],['unsure','Not sure']].map(([v,l])=>`<button type="button" data-dcoco="${v}" aria-pressed="${(dish.coco||'unsure')===v}">${l}</button>`).join('')}</div>`:''}
+   <button type="button" data-dauto="0" style="background:none;padding:0;margin-top:8px;text-decoration:underline;color:var(--mut);font-size:14px">I'll list everything myself</button></div>`);
+  $('#ditems').insertAdjacentHTML('beforeend','<p class="mut" style="margin:8px 0 0;font-size:14px">Don\'t know the amounts? Guess the mix, like 2 cups rice to 1 cup lentils. The calories in each cup depend on the mix, not on the size of the pot.</p>')}
  const m=dish.mode;
  $('#dmode').innerHTML=dish.items.length?`<p style="margin:6px 0 4px;font-weight:600">How much did it make?</p>
   <div class="injs" style="margin:0"><button type="button" data-dm="est" aria-pressed="${m==='est'}">Not sure: estimate it</button><button type="button" data-dm="weigh" aria-pressed="${m==='weigh'}">I weighed the pot</button><button type="button" data-dm="serv" aria-pressed="${m==='serv'}">It made servings</button></div>
   ${m==='est'?`<p class="mut" style="margin:6px 0 0">About <b>${Math.round(r.est).toLocaleString()} g</b> cooked, from how much the rice, peas and meat take on or lose in water. Weighing the pot is closer.</p>`
   :m==='weigh'?`<div class="row" style="margin:6px 0 0"><label class="mut">Pot with food (g)<input type="number" inputmode="numeric" id="dw" value="${esc(dish.w)}"></label><label class="mut">Empty pot (g)<input type="number" inputmode="numeric" id="dpot" value="${esc(dish.pot)}"></label></div><p class="mut" style="margin:4px 0 0">Weigh it in the pot, then weigh the empty pot after (or put the pot on the scale first and press ZERO, and leave empty pot blank). Estimate was ${Math.round(r.est).toLocaleString()} g.</p>`
   :`<div class="row" style="margin:6px 0 0"><label class="mut">How many<input type="number" inputmode="numeric" id="dsv" value="${esc(dish.sv)}" placeholder="e.g. 6"></label><label class="mut">Called<input id="dsu" value="${esc(dish.su)}" placeholder="serving, taco, plate"></label></div><p class="mut" style="margin:4px 0 0">Shared equally. For tacos: everything in the batch, and how many tacos it made.</p>`}`:'';
- $('#dsum').innerHTML=f?`<div class="hint" style="display:block;margin:4px 0 0"><b>${Math.round(r.k).toLocaleString()} cal in the whole ${m==='serv'?'batch':'pot'}</b> · ${f.k} cal per 100 g<br>${f.u.map(u=>`${esc(u[0])}: <b class="num">${Math.round(f.k*u[1]/100)} cal</b>`).join(' · ')}<br><span class="mut">Per ${esc(cn)}: protein ${Math.round(f.p*cg/100)} g · added sugar ${Math.round(f.s*cg/100)} g${f.ns*cg/100>=1?` · natural sugar ${Math.round(f.ns*cg/100)} g`:''} · salt ${salt(f.na*cg/100).toFixed(1)} g. ${f.r==='t'?`Counts as a treat (${esc(f.tw)}).`:f.r==='g'?'A go-to food.':''}</span>${!dish.items.some(x=>{const d=ingOf(x.n);return d&&d.c==='sauce'})?'<br><span class="mut">Add the salt, cubes or seasoning that went in so the salt is right.</span>':''}</div>
+ $('#dsum').innerHTML=f?`<div class="hint" style="display:block;margin:4px 0 0"><b>${Math.round(r.k).toLocaleString()} cal in the whole ${m==='serv'?'batch':'pot'}</b> · ${f.k} cal per 100 g<br>${f.u.map(u=>`${esc(u[0])}: <b class="num">${Math.round(f.k*u[1]/100)} cal</b>`).join(' · ')}<br><span class="mut">Per ${esc(cn)}: protein ${Math.round(f.p*cg/100)} g · added sugar ${Math.round(f.s*cg/100)} g${f.ns*cg/100>=1?` · natural sugar ${Math.round(f.ns*cg/100)} g`:''} · salt ${salt(f.na*cg/100).toFixed(1)} g. ${f.r==='t'?`Counts as a treat (${esc(f.tw)}).`:f.r==='g'?'A go-to food.':''}</span></div>
   <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap"><button class="go" id="dsave" type="button" style="flex:1">Save dish</button><button id="dclear" type="button">Clear</button></div>`:'';
  const q=$('#dq').value.trim().toLowerCase();
  if(q){const w=q.split(/\s+/),hit=f=>w.every(x=>f.n.toLowerCase().includes(x));const L=[...ingList().filter(hit),...foods().filter(hit)].slice(0,10);
@@ -1607,7 +1626,8 @@ $('#dishd').addEventListener('toggle',()=>{if($('#dishd').open){$('#dn').value=d
 $('#dres').onclick=e=>{const b=e.target.closest('[data-dadd]');if(!b)return;const f=ingOf(b.dataset.dadd);
  dish.items.push({n:f.n,a:1,u:'0'});$('#dq').value='';renderDish()};
 $('#ditems').addEventListener('change',e=>{const a=e.target.dataset.da,u=e.target.dataset.du;if(a!=null)dish.items[+a].a=e.target.value;if(u!=null)dish.items[+u].u=e.target.value;renderDish()});
-$('#ditems').onclick=e=>{const b=e.target.closest('[data-drm]');if(b){dish.items.splice(+b.dataset.drm,1);renderDish()}};
+$('#ditems').onclick=e=>{const b=e.target.closest('[data-drm]'),au=e.target.closest('[data-dauto]'),cc=e.target.closest('[data-dcoco]');if(b){dish.items.splice(+b.dataset.drm,1);renderDish()}
+ if(au){dish.auto=au.dataset.dauto==='1';renderDish()}if(cc){dish.coco=cc.dataset.dcoco;renderDish()}};
 $('#dmode').onclick=e=>{const b=e.target.closest('[data-dm]');if(b){dish.mode=b.dataset.dm;renderDish()}};
 $('#dmode').addEventListener('change',e=>{const id=e.target.id;if(id==='dw')dish.w=e.target.value;if(id==='dpot')dish.pot=e.target.value;if(id==='dsv')dish.sv=e.target.value;if(id==='dsu')dish.su=e.target.value;renderDish()});
 $('#dsum').onclick=e=>{if(e.target.id==='dclear'){dish={n:'',items:[],mode:'est',w:'',pot:'',sv:'',su:'serving'};$('#dn').value='';renderDish();return}
