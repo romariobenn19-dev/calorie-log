@@ -121,8 +121,9 @@ h1,h2,h3,h4,.fstate,.exn b{text-wrap:balance}p,li{text-wrap:pretty}
 .ai .acts{display:flex;gap:6px}
 </style>
 <section class="band ask" id="ask" hidden>
- <h2>Can't find it? Describe it</h2>
- <p class="mut" style="margin:0 0 8px">Claude estimates from typical Bajan and Guyanese home cooking. Add grams from your scale for a closer number.</p>
+ <h2>Can't find it? Ask Claude</h2>
+ <label class="pbtn" id="aiphoto" hidden style="margin:0 0 10px"><input id="aiphotoin" type="file" accept="image/*" capture="environment" hidden>📸 Take a photo of your food: Claude works out what it is</label>
+ <p class="mut" style="margin:0 0 8px">Or describe it. Claude estimates from typical Bajan, Guyanese and Caribbean home cooking and matches the foods in this app. Add grams from your scale, or anything the photo can't show (like "fried in a lot of oil"), for a closer number.</p>
  <textarea id="askq" placeholder="e.g. bake and saltfish, or 300 g curry duck with rice"></textarea>
  <div style="margin-top:8px"><button class="go" id="askgo">Estimate</button></div>
  <p class="mut" id="askmsg" style="margin:10px 0 0"></p>
@@ -186,7 +187,7 @@ dialog.ph{border:0;border-radius:14px;padding:0;max-width:min(92vw,560px);backgr
    <label style="display:flex;gap:8px;align-items:center"><input id="cml" type="checkbox" style="width:22px;min-height:22px"> It's a drink (the amount above is ml, not grams)</label>
    <div class="row" style="margin:0"><input id="csg" type="number" inputmode="decimal" placeholder="Added sugar g (optional)"><input id="cna" type="number" inputmode="decimal" placeholder="Sodium mg (optional)"></div>
    <input id="cpr" type="number" inputmode="decimal" placeholder="Protein g (optional)">
-   <label style="display:flex;gap:8px;align-items:center"><input id="ctr" type="checkbox" style="width:22px;min-height:22px"> This is a treat (sweet, fried, fast food or alcohol)</label>
+   <label style="display:flex;gap:8px;align-items:center"><input id="ctr" type="checkbox" style="width:22px;min-height:22px"> This is a treat (dessert or sweets, sugary drink, alcohol, fast food, chips)</label>
    <button class="go">Save food</button>
    <p class="mut" style="margin:0">From a label: enter the calories and grams for one pack or serving.</p>
   </form>
@@ -790,12 +791,31 @@ const PRO={'Ketchup':1,'Mayonnaise':1,'Mayonnaise, light':0.5,'Mustard, yellow':
 'Beer, regular 5%':.5,'Soft drink, regular':0,'Orange juice':.7,'Green mango juice (blended with water, strained, no sugar)':0.3,'Mango juice, ripe, 100% (no water added)':0.3,'Pineapple juice, unsweetened':0.4,'Passion fruit juice, unsweetened':0.4,'Guava juice, homemade unsweetened':0.6,'Watermelon juice, no sugar':0.6,'Carrot juice':0.9,'Sorrel, homemade unsweetened':0.1,'Tea or coffee with milk and sugar':.6,'Black coffee or plain tea':.1,'Water':0};
 const NAT={'Condensed milk, sweetened':11,'Mango':13.7,'Banana':12.2,'Apple':10.4,'Orange':9.4,'Pawpaw (papaya)':7.8,'Pineapple':9.9,'Watermelon':6.2,'Guava':8.9,'Soursop':13.5,'Sugar apple (sweetsop)':14,'Golden apple (June plum)':9,'Passion fruit (granadilla)':11.2,'West Indian cherries (acerola)':4,'Tamarind pulp':57.4,'Sapodilla (dilly)':12,'Star fruit (carambola)':4,'Grapefruit':6.9,'Guinep (genip)':15,'Jelly coconut (soft flesh)':3,'Dry coconut (mature flesh)':6.2,'Coconut water':2.6,'Orange juice':8.4,'Green mango juice (blended with water, strained, no sugar)':2.5,'Mango juice, ripe, 100% (no water added)':12,'Pineapple juice, unsweetened':10,'Passion fruit juice, unsweetened':10,'Guava juice, homemade unsweetened':8,'Watermelon juice, no sugar':6,'Carrot juice':4,'Sorrel, homemade unsweetened':1,'Milk, whole':5.1,'Evaporated milk':10,'Yogurt, plain':4.7,'Ripe plantain, boiled':10,'Fried plantain':12,'Sweet potato, boiled':5.7,'Carrot, raw':4.7,'Pumpkin, boiled':2.1};
 F.forEach(f=>{const x=NUT[f.n]||[0,0,'a'];f.s=x[0];f.ns=NAT[f.n]||0;f.na=x[1];f.r=x[2];f.p=PRO[f.n]||0});
+// ---------- what counts as a treat ----------
+// A treat is food eaten for pleasure more than for nourishment. One of:
+//  sweet: 15 g or more of added sugar per 100 g (cakes, sweet breads, desserts, sweets)
+//  sugary drink: 8 g or more of added sugar per 100 ml (soft drinks, mauby, sorrel, punches)
+//  alcohol; fast food (pizza, burgers, fries, instant noodles)
+//  rich snack: 400+ cal per 100 g with little protein (chips, cheese straws, croissants)
+// Savoury fried staples with real protein or eaten as a meal (fish cakes, bakes, patties, fried chicken,
+// pudding and souse) are NOT treats: they are "In portions". A very big portion of one (500+ cal at once) counts as a treat.
+const ALC=/lager|stout|(?<!ginger )beer|\brum\b|wine|vodka|whisk|punch de|eggnog|brandy|gin\b/i,FAST=/pizza|burger|french fries|instant noodles|hot dog/i;
+function treatWhy(f){if(f.c==='sauce'||f.n==='Sugar')return null;
+ if(f.c==='drink')return ALC.test(f.n)?'alcohol':(f.s||0)>=8?`sugary drink: about ${Math.round(f.s*2.5)} g of added sugar a glass`:null;
+ if((f.s||0)>=15)return`sweet: ${Math.round(f.s)} g of added sugar per 100 g`;
+ if(FAST.test(f.n))return'fast food';
+ if(f.k>=400&&(f.p||0)<15&&['snack','sweet','starch'].includes(f.c))return`rich snack: ${f.k} cal per 100 g with little protein`;
+ return null}
+const FRIED=/fried|fish cake|bake|patty|roll\b|pie\b|puff|phulourie|egg ball|dumpling|festival|pastry|garlic pork/i;
+F.forEach(f=>{const w=treatWhy(f);f.tw=w;if(w)f.r='t';else if(f.r==='t')f.r='a'});
+// a very big portion of an energy-dense food counts as a treat too
+const bigTreat=(f,kcal)=>f.r==='a'&&f.k>=250&&kcal>=500&&['snack','sweet','fat','starch'].includes(f.c);
 const RATE={g:['Go-to','var(--grn)'],a:['In portions','#b07800'],t:['Treat','var(--bad)']};
 const SALT_GOAL=5,TREATS=3;
 // added-sugar limit: the lower of 10% of your daily goal (WHO) and the American Heart Association's 36 g for men / 25 g for women
 const sugarGoal=()=>Math.min(Math.round(S.goal*.1/4),S.prof.sex==='f'?25:36);
 // sugar (g) and sodium (mg) for a log entry, worked out from its calories
-function nut(e){const f=byName(e.n);if(!f||!(f.k>0))return{s:0,ns:0,na:0,p:0,r:'a'};const g=e.kcal/f.k*100;return{s:(f.s||0)*g/100,ns:(f.ns||0)*g/100,na:(f.na||0)*g/100,p:(f.p||0)*g/100,r:f.r||'a',g}}
+function nut(e){const f=byName(e.n);if(!f||!(f.k>0))return{s:0,ns:0,na:0,p:0,r:'a'};const g=e.kcal/f.k*100;return{s:(f.s||0)*g/100,ns:(f.ns||0)*g/100,na:(f.na||0)*g/100,p:(f.p||0)*g/100,r:bigTreat(f,e.kcal)?'t':f.r||'a',g}}
 // protein target: 1.8 g per kg of a healthy-BMI weight for your height (keeps muscle while losing fat)
 function proGoal(){const m=me();if(m)return Math.round(1.8*Math.min(m.kg,25*(m.cm/100)**2)/5)*5;const kg=latestKg(true);return kg?Math.round(1.4*kg/5)*5:null}
 const salt=na=>na*2.5/1000;
@@ -809,7 +829,7 @@ function swapFor(f){const n=f.n.toLowerCase();
  if(/beer|carib|banks|rum/.test(n))return'Have water between drinks, or rum with diet soda and lime.';
  if(/soft drink|malt|mauby|sorrel/.test(n))return'Water with lime, sparkling water, or make mauby or sorrel with half the sugar.';
  if(/patty|pastry|puff|sausage roll|cheese roll|cheese straws|chicken foot|phulourie|egg ball|bake/.test(n))return'A boiled egg, a cupped hand of peanuts or a piece of fruit fills the gap for less.';
- if(/pudding and souse|garlic pork|noodles/.test(n))return'Fresh fish or baked chicken. With noodles, use half the seasoning packet and add an egg and veg.';
+ if(/pudding and souse/.test(n))return'It is high in salt: have it with water and no other salty food that day. The souse (pickled meat) is the leaner part.';if(/garlic pork/.test(n))return'Fresh fish or baked chicken.';if(/noodles/.test(n))return'Use half the seasoning packet and add an egg and veg.';
  if(/saltfish/.test(n))return'Soak saltfish overnight and boil it twice in fresh water: that removes over half the salt.';
  if(/macaroni pie|cook-up|fried rice|chow mein/.test(n))return'Keep it to one fist-sized portion and fill the rest of the plate with veg.';
  if(f.c==='sweet')return'Fruit (mango, banana, orange) or plain yogurt with fruit. If you have it, take a thin slice after a meal, not on an empty stomach.';
@@ -894,12 +914,12 @@ function renderSel(){
  selInfo();
  if(f.mine&&typeof pdb!=='undefined'&&pdb){const q=ptx('readonly').get('food:'+f.n);q.onsuccess=()=>{if(q.result&&sel&&sel.f.n===f.n&&!$('#sel .sthumb')){const u=URL.createObjectURL(q.result.img);$('#sel').insertAdjacentHTML('afterbegin',`<img class="sthumb" src="${u}" alt="">`)}}}
 }
-function advice(f){const r=f.r||'a',[lab,col]=RATE[r],had=treatsIn(weekKeys(day)),sw=swapFor(f);let msg='';
+function advice(f,kc){const big=kc!=null&&bigTreat(f,kc),r=big?'t':f.r||'a',[lab,col]=RATE[r],had=treatsIn(weekKeys(day)),sw=swapFor(f);let msg='';
  if(r==='g')msg='A go-to food. Build your plates around foods like this.';
- else if(r==='a')msg='Fine in the suggested portion.'+(sw?' '+esc(sw):'');
- else{const left=TREATS-had;msg=left>1?`Treat ${had+1} of ${TREATS} this week. Go ahead and enjoy it, and keep to one portion.`:left===1?`This would be your last treat this week (${TREATS} of ${TREATS}). If it is worth it, enjoy it without guilt.`:`You have already had ${had} treats this week. Better to skip this one until Monday.`;if(sw)msg+=` <b>Better choice:</b> ${esc(sw)}`}
+ else if(r==='a')msg=(FRIED.test(f.n)?'Not a treat, but it is fried or rich, so keep to the usual portion. Over about 500 cal of it at once counts as a treat.':'Fine in the suggested portion.')+(sw?' '+esc(sw):'');
+ else{const left=TREATS-had;msg=(big?'This is a big portion (500+ cal), so it counts as a treat. ':f.tw?`Treat because it is a ${esc(f.tw)}. `:'')+(left>1?`Treat ${had+1} of ${TREATS} this week. Go ahead and enjoy it, and keep to one portion.`:left===1?`This would be your last treat this week (${TREATS} of ${TREATS}). If it is worth it, enjoy it without guilt.`:`You have already had ${had} treats this week. Better to skip this one until Monday.`);if(sw)msg+=` <b>Better choice:</b> ${esc(sw)}`}
  return `<p class="adv" style="border-left-color:${col}"><b style="color:${col}">${lab}.</b> ${msg}</p>`}
-function selInfo(){const kc=kcalOf();$('#kc').textContent=Math.round(kc);const f=sel.f;if(!(f.k>0)){$('#ss').textContent='';return}
+function selInfo(){const kc=kcalOf();$('#kc').textContent=Math.round(kc);const f=sel.f;{const a=$('#sel .adv');if(a)a.outerHTML=advice(f,kc)}if(!(f.k>0)){$('#ss').textContent='';return}
  const g=kc/f.k*100,sg=(f.s||0)*g/100,ns=(f.ns||0)*g/100,sl=salt((f.na||0)*g/100);
  const warn=sl>=1.5?` · <b style="color:var(--bad)">High in salt: ${Math.round(sl/SALT_GOAL*100)}% of your day</b>`:sg>=15?` · <b style="color:var(--bad)">High in sugar: ${Math.round(sg/sugarGoal()*100)}% of your day</b>`:'';
  const pr=(f.p||0)*g/100;$('#ss').innerHTML=`Protein ${Math.round(pr)} g · added sugar ${sg<1?(sg>0?'under 1':'0'):Math.round(sg)} g${sg>=8?` (${Math.round(sg/4)} tsp)`:''}${ns>=.5?` · natural sugar ${Math.round(ns)} g`:''} · salt ${sl.toFixed(1)} g${warn}${f.c==='drink'&&ns>=12?`<br>The sugar here is natural, so it does not count toward your added-sugar limit. But juice has none of the fruit's fibre, so it hits your blood sugar faster than eating the fruit. One cup a day is plenty; whole fruit is better.`:''}`}
@@ -1743,24 +1763,38 @@ $('#cadd').onclick=()=>{const i=+$('#ctype').value,min=+$('#cmin').value;if(!(mi
 $('#exlog').onclick=e=>{const b=e.target.closest('[data-xdel]');if(!b)return;const L=S.ex[day],i=L.findIndex(x=>x.id===b.dataset.xdel),[it]=L.splice(i,1);save(5000);toast(`Removed ${it.name}`,()=>{L.splice(i,0,it);save()})};
 $('#units').onclick=e=>{const b=e.target.closest('[data-u]');if(b){S.unit=b.dataset.u;save()}};
 
-// ask Claude
+// ask Claude: by description or by photo. Items are matched to this app's foods so numbers stay consistent.
 let aiItems=[];
-$('#askgo').onclick=async()=>{const t=$('#askq').value.trim();if(!t||!smp)return;const b=$('#askgo');b.disabled=true;$('#askmsg').textContent='Estimating…';$('#airesults').innerHTML='';
- const p=`You estimate calories for a personal food log kept by someone in Barbados who also eats Guyanese food. They ate: """${t}""". Assume typical Barbadian or Guyanese home recipes and portions unless they give weights. Split into separate items if there are several foods. Reply with ONLY JSON, no prose: {"items":[{"name":"short food name","grams":number,"kcal":number}],"note":"one short sentence on your main assumption"}`;
- try{let r;if(typeof smp.json==='function')r=await smp.json(p,{modelTier:'quick'});else{const o=await smp(p,{modelTier:'quick'});r=JSON.parse(o.text.match(/\{[\s\S]*\}/)[0])}
-  aiItems=(r.items||[]).filter(x=>x&&x.name&&x.kcal>=0).slice(0,8);
-  $('#askmsg').textContent=aiItems.length?String(r.note||''):'No estimate came back. Try describing it differently.';
-  $('#airesults').innerHTML=aiItems.map((x,i)=>`<li><span>${esc(x.name)}<br><span class="mut num">about ${esc(Math.round(x.grams||0))} g · ${esc(Math.round(x.kcal))} cal</span></span><span class="acts"><button class="go" data-ai="${i}">Add</button><button data-aisave="${i}">Save</button></span></li>`).join('');
- }catch(e){$('#askmsg').textContent=e&&e.code==='rate_limited'?'Too many requests just now. Try again in a minute.':e&&e.code==='not_granted'?'Claude estimates are not available here.':'Could not get an estimate. Try again.'}
- b.disabled=false};
-$('#airesults').onclick=e=>{const a=e.target.closest('[data-ai]'),s=e.target.closest('[data-aisave]');
- if(a){const x=aiItems[+a.dataset.ai];addEntry(String(x.name),x.kcal,1,x.grams?`about ${Math.round(x.grams)} g`:'portion');a.textContent='Added';a.disabled=true}
+function aiPrompt(desc,photo){const names=foods().map(f=>f.n).join(' | ');
+ return `You estimate food for a calorie log kept by a man in Barbados who eats Bajan, Guyanese and wider Caribbean food. ${photo?`Look at the photo and identify every food and drink in it. Judge portion size from the plate, cup, cutlery or hand in the picture.${desc?` Extra notes from him: """${desc}""".`:''}`:`He ate: """${desc}""".`} Assume typical Caribbean home recipes and portions unless told otherwise. Split into separate items (for example rice, stew chicken, salad, gravy). For each item, if it matches one of these foods in his app, put its exact name in "match"; otherwise use null. App foods: ${names}
+Reply with ONLY JSON, no prose: {"items":[{"name":"short food name","match":"exact app food name or null","grams":number,"kcal":number}],"note":"one short sentence on your main assumption, e.g. how you judged the portion"}`}
+async function aiRun(desc,img){const b=$('#askgo');b.disabled=true;$('#askmsg').textContent=img?'Looking at your photo…':'Estimating…';$('#airesults').innerHTML='';
+ try{const opt={modelTier:img?'default':'quick'};if(img)opt.images=[img];const p=aiPrompt(desc,!!img);let r;
+  if(typeof smp.json==='function')r=await smp.json(p,opt);else{const o=await smp(p,opt);r=JSON.parse(o.text.match(/\{[\s\S]*\}/)[0])}
+  aiItems=(r.items||[]).filter(x=>x&&x.name&&(x.kcal>=0||x.grams>0)).slice(0,10).map(x=>{const f=x.match&&byName(String(x.match)),g=Math.max(1,Math.round(+x.grams||0));
+   return f&&g>1?{name:f.n,f,grams:g,kcal:Math.round(f.k*g/100)}:{name:String(x.name),grams:g,kcal:Math.round(+x.kcal||0)}});
+  $('#askmsg').textContent=aiItems.length?String(r.note||'')+' Check the grams and change any that look wrong before adding.':'Nothing came back. Try again, or describe it in words.';
+  renderAi()}
+ catch(e){$('#askmsg').textContent=e&&e.code==='rate_limited'?'Too many requests just now. Try again in a minute.':e&&e.code==='not_granted'?'Claude is not available here.':'Could not get an estimate. Try again.'}
+ b.disabled=false}
+function renderAi(){const tot=aiItems.reduce((a,x)=>a+x.kcal,0);
+ $('#airesults').innerHTML=aiItems.map((x,i)=>`<li><span>${esc(x.name)}${x.f?' <small class="mut">(from the app)</small>':''}<br><span class="mut num"><input type="number" inputmode="numeric" data-aig="${i}" value="${esc(x.grams)}" aria-label="Grams of ${esc(x.name)}" style="width:76px;min-height:34px;padding:2px 6px;display:inline-block"> ${x.f?.ml?'ml':'g'} · ${esc(x.kcal)} cal</span></span><span class="acts"><button class="go" data-ai="${i}">Add</button>${x.f?'':`<button data-aisave="${i}">Save</button>`}</span></li>`).join('')+(aiItems.length>1?`<li><span><b>All of it: ${tot.toLocaleString()} cal</b></span><span class="acts"><button class="go" data-aiall="1">Add all to ${esc(meal)}</button></span></li>`:'')}
+$('#airesults').addEventListener('change',e=>{const i=e.target.dataset.aig;if(i==null)return;const x=aiItems[+i],g=Math.max(1,Math.round(+e.target.value||0));x.kcal=Math.round(x.f?x.f.k*g/100:x.kcal/(x.grams||g)*g);x.grams=g;renderAi()});
+const aiAdd=x=>{if(x.f)addEntry(x.f.n,x.kcal,x.grams,x.f.ml?'ml':'g');else addEntry(String(x.name),x.kcal,1,x.grams?`about ${Math.round(x.grams)} g`:'portion')};
+$('#askgo').onclick=()=>{const t=$('#askq').value.trim();if(!t||!smp)return;aiRun(t,null)};
+// shrink the photo before sending so it is quick on mobile data
+function shrink(file){return new Promise((res,rej)=>{const u=URL.createObjectURL(file),im=new Image();im.onload=()=>{const m=1280,sc=Math.min(1,m/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*sc);c.height=Math.round(im.height*sc);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);c.toBlob(b=>b?res(b):rej(),'image/jpeg',.85)};im.onerror=rej;im.src=u})}
+$('#aiphotoin').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f||!smp)return;let b;try{b=await shrink(f)}catch(x){b=f}aiRun($('#askq').value.trim(),b)};
+$('#airesults').onclick=e=>{const a=e.target.closest('[data-ai]'),s=e.target.closest('[data-aisave]'),al=e.target.closest('[data-aiall]');
+ if(al){aiItems.forEach(aiAdd);const n=aiItems.length;aiItems=[];$('#airesults').innerHTML='';$('#askmsg').textContent='';toast(`Added ${n} items to ${meal}.`);$('#logtitle').scrollIntoView({behavior:'smooth'});return}
+ if(a){const x=aiItems[+a.dataset.ai];aiAdd(x);a.textContent='Added';a.disabled=true}
  if(s){const x=aiItems[+s.dataset.aisave],g=x.grams>0?x.grams:100;S.foods=S.foods.filter(f=>f.n!==String(x.name));S.foods.push({n:String(x.name),k:x.kcal/g*100,u:[[`portion (${Math.round(g)} g)`,g]],c:'meal'});s.textContent='Saved';s.disabled=true;save()}};
 
 all();status();
 if(!window.claude&&'serviceWorker' in navigator&&location.protocol==='https:'){navigator.serviceWorker.register('sw.js').catch(()=>{})}
 (async()=>{try{art=await window.claude?.use?.('artifact')||null}catch(e){art=null}status();if(pending)flush()})();
-(async()=>{try{smp=await window.claude?.use?.('sample')||null}catch(e){smp=null}$('#ask').hidden=!smp;renderSearch()})();
+(async()=>{try{smp=await window.claude?.use?.('sample')||null}catch(e){smp=null}$('#ask').hidden=!smp;renderSearch();
+ if(smp){try{const l=typeof smp.limits==='function'?await smp.limits():null;$('#aiphoto').hidden=!(l&&l.images)}catch(e){}}})();
 }
 </script>
 </body>
