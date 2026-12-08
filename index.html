@@ -95,6 +95,7 @@ h1,h2,h3,h4,.fstate,.exn b{text-wrap:balance}p,li{text-wrap:pretty}
 </style>
 <section class="band">
  <div id="now"></div>
+ <div id="mplans"></div>
  <div id="coach1"></div>
  <h2>Add food</h2>
  <div class="chips" id="meals"></div>
@@ -200,6 +201,13 @@ dialog.ph{border:0;border-radius:14px;padding:0;max-width:min(92vw,560px);backgr
 .wkstrip{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
 .wkstrip div{padding:8px 2px;border-radius:10px;background:var(--card);text-align:center;font-size:12px;line-height:1.3}
 .wkstrip div.plan{box-shadow:inset 0 0 0 2px var(--blue)}
+.wkstrip div.miss{box-shadow:inset 0 0 0 2px var(--bad);color:var(--bad)}
+.plans{margin:0 0 16px;padding:14px 16px;border-radius:14px;background:var(--card);border-left:6px solid var(--gold)}
+.plans h3{margin:0 0 6px;display:flex;justify-content:space-between;gap:8px}
+.pln{padding:10px 0;border-top:1px solid var(--line)}.pln .pht{display:flex;justify-content:space-between;gap:8px}.pln small{display:block;color:var(--mut);font-size:13px}
+.pln .row{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.pln .row button{min-height:38px;font-size:14px;padding:0 12px}
+.tcard{margin:0 0 14px;padding:14px 16px;border-radius:14px;background:var(--card);border-left:6px solid var(--blue)}.tcard h3{margin:0 0 6px}.tcard p{margin:4px 0}
+.tcard .slots{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}.tcard .slots span{background:var(--bg);border-radius:10px;padding:6px 10px;font-size:14px;font-weight:600}
 .wkstrip div.done{background:var(--blue);color:#fff;box-shadow:none}
 .wkstrip div.now{outline:3px solid var(--gold);outline-offset:1px}
 .wkstrip b{display:block;font-size:15px}
@@ -219,6 +227,7 @@ dialog.ph{border:0;border-radius:14px;padding:0;max-width:min(92vw,560px);backgr
 .how ol{margin:4px 0 6px;padding-left:20px;font-size:15px}.how li{margin:3px 0}.how .avoid{margin:0 0 6px;font-size:14px;color:var(--bad)}.how a{font-size:14px;font-weight:600;color:var(--blue)}
 </style>
 <section class="band">
+ <div id="tcard"></div>
  <h2>This week</h2>
  <div class="wkstrip" id="wstrip"></div>
  <div class="tgt" id="wtgt"></div>
@@ -466,7 +475,7 @@ const SS={get(k){try{return sessionStorage.getItem(k)}catch(e){return null}},set
 
 let S;try{S=JSON.parse($('#state').textContent)}catch(e){S={}}
 try{const L=JSON.parse(LS.get('bcl_state')||'null');if(L&&(L.rev||0)>(S.rev||0))S=L}catch(e){}
-function fix(){S.tare??=0;S.inj??={};S.swap??={};S.goal??=2000;S.foods??=[];S.log??={};S.weights??=[];S.recent??=[];S.rev??=0;S.prof??={};S.fast??={};S.fast.plan??='16:8';S.fast.open??='12:00';S.fast.hist??=[];S.fast.on??=null;S.unit??='lb';S.lv??={push:1,pull:1,squat:1,hinge:0,core:1,fin:0};S.ex??={};S.tdays??=[1,3,5];S.water??={};S.meals??=[];S.wgoal??=8;S.notify??=false}
+function fix(){S.tare??=0;S.plans??=[];S.inj??={};S.swap??={};S.goal??=2000;S.foods??=[];S.log??={};S.weights??=[];S.recent??=[];S.rev??=0;S.prof??={};S.fast??={};S.fast.plan??='16:8';S.fast.open??='12:00';S.fast.hist??=[];S.fast.on??=null;S.unit??='lb';S.lv??={push:1,pull:1,squat:1,hinge:0,core:1,fin:0};S.ex??={};S.tdays??=[1,3,5];S.water??={};S.meals??=[];S.wgoal??=8;S.notify??=false}
 fix();
 
 // name, kcal per 100 g (or 100 ml), portions [label, grams], category, cuisine (B Bajan, G Guyanese, W wider Caribbean, C shared Caribbean, E everyday), ml
@@ -929,6 +938,7 @@ function renderPlate(){const box=$('#plate');plate=plate.map(x=>x.f?x:{f:byName(
  <label class="mut" style="display:block;margin-top:10px">Name it (optional)<input id="psname" placeholder="e.g. Bread and 2, My usual lunch" aria-label="Meal name" value="${esc(plateName||'')}" style="margin-top:4px"></label>
  <p class="mut" style="margin:4px 0 0;font-size:13px">A named meal logs as one line and is saved with ★ for one tap next time.</p>
  <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap"><button class="go" id="plog" type="button" style="flex:1">Log this meal</button><button id="pfit" type="button">Size it for me</button><button id="pclear" type="button">Clear</button></div>
+ <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap;align-items:center"><span class="mut" style="font-size:14px">Not eating it yet?</span><select id="pday" aria-label="Plan for" style="width:auto;min-height:40px"><option value="0">Today</option><option value="1">Tomorrow</option></select><button id="pplan" type="button">🗓 Save as a plan</button></div>
  ${plateName&&S.meals.some(m=>m.n===plateName)?`<button type="button" id="pdelmeal" style="margin-top:6px;background:none;color:var(--bad);padding:0">Delete saved meal "${esc(plateName)}"</button>`:''}
  <p class="mut" style="margin:6px 0 0">Search below and tap <b>+ Meal</b> to add more.</p>`}
 function addEntry(n,kcal,a,u){
@@ -1022,9 +1032,41 @@ function coach(){const P=S.prof,out=[],days=Object.keys(S.log).filter(k=>S.log[k
  return out.filter(c=>!(c.k==='retarget'&&(has('fast')||has('ok')))&&!(c.k==='slow'&&has('retarget')))}
 // ---------- right now + day summary ----------
 const MEALNOW=h=>h<11?'Breakfast':h<16?'Lunch':h<21?'Dinner':'Snacks';
+const didWork=k=>(S.ex[k]||[]).some(e=>e.kind==='cal');
+const isTday=k=>S.tdays.includes(parse(k).getDay());
+// first day the app was used, so days before it are never counted as missed
+function firstDay(){const ks=[...Object.keys(S.log).filter(k=>(S.log[k]||[]).length),...Object.keys(S.ex).filter(k=>(S.ex[k]||[]).length)].sort();return ks[0]||TODAY}
+const missedWork=k=>k<TODAY&&k>=firstDay()&&isTday(k)&&!didWork(k);
+// yesterday's planned workout was missed and today is a rest day: today becomes a make-up day
+const makeup=k=>!isTday(k)&&missedWork(shift(k,-1));
+const missedWalk=k=>k<TODAY&&k>=firstDay()&&!isTday(k)&&!makeup(k)&&(S.ex[k]||[]).reduce((a,e)=>a+e.min,0)<20;
+// good times to train today, worked out from the meals already logged (1½–3 h after eating) and the eating window
+function trainSlots(){const now=Date.now(),t0=new Date();t0.setHours(21,0,0,0);const late=+t0,out=[];
+ const ms=(S.log[TODAY]||[]).filter(e=>e.t&&e.kcal>50).sort((a,b)=>a.t-b.t),grp=[];ms.forEach(e=>{const g=grp.at(-1);if(g&&e.t-g.t<45*6e4)g.t2=e.t;else grp.push({t:e.t,t2:e.t,m:e.m})});
+ grp.forEach((g,i)=>{const st=Math.max(now,g.t2+90*6e4),en=Math.min(late,g.t2+180*6e4,grp[i+1]?grp[i+1].t-15*6e4:Infinity);if(en-st>=25*6e4)out.push({st,en,why:`after ${g.m.toLowerCase()}`})});
+ if(!grp.length){const w=windowAt(now);if(w.inside||+w.o>now){const st=Math.max(now,+w.o-75*6e4),en=Math.min(late,+w.o+15*6e4);if(en-st>=25*6e4&&st<late)out.push({st,en,why:'before your first meal, then eat protein'})}}
+ return out.slice(-2)}
+const CHEER=['Every workout counts, even a short one. Twenty minutes beats zero.','You do not need to feel like it. Start the first set and the rest follows.','Strong legs, strong heart: each session makes the next one easier.','Consistency wins. Three workouts a week, every week, changes everything.','You are building the habit, not just the body. Show up today.','Your future self is thanking you for this one.','Tired? Do the warm-up. If you still feel bad after it, you can stop. Usually you will keep going.','Missed one? It happens. The next workout is the one that matters.'];
+function trainCard(){const k=TODAY,d=dayFacts(k),wk=weekKeys(k),plan=wk.filter(isTday).length,done=wk.filter(didWork).length,miss=wk.filter(missedWork);
+ let streak=0;for(let i=1;i<=12;i++){const ks=weekKeys(shift(k,-7*i));if(ks[6]<firstDay())break;if(ks.filter(didWork).length>=Math.max(1,ks.filter(isTday).length))streak++;else break}
+ const sl=trainSlots(),mk=makeup(k),yMiss=missedWork(shift(k,-1)),yWalk=missedWalk(shift(k,-1)),out=[];
+ let head;
+ if(d.wkt)head=`✅ Workout done today. ${done} of ${plan} this week.`;
+ else if(mk)head='🔁 Make-up day: yesterday’s workout was missed, so do it today.';
+ else if(d.tday)head='🏋️ Training day today';
+ else head='🚶 Walk day today';
+ if(!d.wkt&&d.tday){out.push(sl.length?`<p>Best times today, based on what you have eaten:</p><div class="slots">${sl.map(x=>`<span>${tfmt(new Date(x.st))}–${tfmt(new Date(x.en))} <small class="mut">${esc(x.why)}</small></span>`).join('')}</div><p class="mut" style="font-size:14px">Give a meal 1½–3 hours before training so you are not heavy, and have protein within an hour after. Finish by 9 PM so you sleep well.</p>`:
+   `<p>${(S.log[k]||[]).length?'Your last meal was recent or it is getting late. Any time you have 25 minutes before 9 PM works; if you have just eaten a big meal, wait about 90 minutes.':'Log your meals and the app will suggest the best time. Good default: late afternoon, 1½–3 hours after lunch.'}</p>`);
+  if(d.tday&&!mk&&yMiss)out.push('<p>Yesterday’s workout was missed too. Do not try to do two today: do today’s, then add a 20-minute walk this evening.</p>')}
+ if(!d.tday&&!d.wkt)out.push(`<p>${yWalk?'No walk logged yesterday, so aim for <b>40 minutes</b> today (two 20-minute walks are fine).':'A brisk 30–45 minute walk. A 10–15 minute walk straight after your biggest meal helps your blood sugar.'}</p>`);
+ if(miss.length)out.push(`<p class="mut" style="font-size:14px">Missed this week: ${miss.map(x=>parse(x).toLocaleDateString(undefined,{weekday:'short'})).join(', ')}. ${done>=plan?'You made it up. Nice.':'Make-up rule: do a missed workout on the next rest day, never two in one day.'}</p>`);
+ if(done>=plan&&plan)out.push(`<p><b>🔥 All ${plan} workouts done this week.</b>${streak?` That is ${streak+1} weeks in a row.`:''}</p>`);
+ else if(streak>=1)out.push(`<p>🔥 ${streak} week${streak>1?'s':''} in a row hitting every workout. Keep it going.</p>`);
+ out.push(`<p class="mut" style="font-style:italic;font-size:14px">${esc(CHEER[(parse(k).getDate()+(mk?3:0))%CHEER.length])}</p>`);
+ return `<div class="tcard"><h3>${head}</h3>${out.join('')}</div>`}
 function dayFacts(k){const L=S.log[k]||[],eaten=total(k),dn=dayNut(k),pg=proGoal(),E=S.ex[k]||[],wkt=E.some(e=>e.kind==='cal'),mins=E.reduce((a,e)=>a+e.min,0),
- out=L.filter(e=>e.t&&e.kcal>5&&!windowAt(e.t).inside).length,fasts=S.fast.hist.filter(h=>key(new Date(h.e))===k),water=S.water[k]||0,tday=S.tdays.includes(parse(k).getDay());
- return{L,eaten,left:S.goal-eaten,dn,pg,sl:salt(dn.na),wkt,mins,burn:burned(k),out,fasts,water,tday,treats:L.filter(e=>e.kcal>5&&nut(e).r==='t').length}}
+ out=L.filter(e=>e.t&&e.kcal>5&&!windowAt(e.t).inside).length,fasts=S.fast.hist.filter(h=>key(new Date(h.e))===k),water=S.water[k]||0,mk=makeup(k),tday=S.tdays.includes(parse(k).getDay())||mk;
+ return{L,eaten,left:S.goal-eaten,dn,pg,sl:salt(dn.na),wkt,mins,mk,burn:burned(k),out,fasts,water,tday,treats:L.filter(e=>e.kcal>5&&nut(e).r==='t').length}}
 function summaryHTML(k,title){const d=dayFacts(k);if(!d.L.length)return'';
  const W=[];const add=(ok,txt,fix)=>W.push({ok,txt,fix});
  add(d.eaten<=S.goal&&d.eaten>=S.goal*.7,d.eaten>S.goal?`Calories: ${d.eaten.toLocaleString()}, ${(d.eaten-S.goal).toLocaleString()} over`:d.eaten<S.goal*.7?`Calories: ${d.eaten.toLocaleString()}, well under (too little slows things down)`:`Calories: ${d.eaten.toLocaleString()} of ${S.goal.toLocaleString()}`,d.eaten>S.goal?'Plan your plates before eating so the portions are set before you are hungry.':'Eat at least 70% of your goal: too little leads to bingeing and muscle loss.');
@@ -1046,7 +1088,12 @@ function calLink(title,at,mins){const f=d=>d.toISOString().replace(/[-:]|\.\d{3}
  return `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent(title)}&dates=${f(a)}/${f(b)}&details=${encodeURIComponent('From Island Calorie Log. Break your fast with protein and veg first.')}`}
 function lastEaten(){const all=[...(S.log[shift(TODAY,-1)]||[]),...(S.log[TODAY]||[])].filter(e=>e.t&&e.kcal>5).sort((a,b)=>a.t-b.t);return all.at(-1)||null}
 // when to train, given the fast and the eating window
-function trainAdvice(d){const now=Date.now(),h=new Date().getHours(),w=windowAt(now),openNext=S.fast.on?Math.max(+w.o+864e5*(w.inside?0:1),S.fast.on+fastH()*36e5):w.inside?null:+w.o+864e5,le=lastEaten(),since=le?(now-le.t)/6e4:1e9;
+function trainAdvice(d){const r=trainAdvice0(d);if(!r)return r;const y=shift(TODAY,-1);
+ if(r[0]==='🏋️'&&!d.wkt){if(d.mk)r[1]='Make-up day for yesterday’s missed workout. '+r[1];else if(missedWork(y))r[1]='Yesterday’s workout was missed: do today’s and add a 20-minute walk later (not two workouts). '+r[1];
+  const sl=trainSlots();if(sl.length&&!/Good time for your workout now/.test(r[1]))r[1]+=` Best times from your meals: ${sl.map(x=>tfmt(new Date(x.st))+'–'+tfmt(new Date(x.en))).join(' or ')}.`}
+ if(r[0]==='🚶'&&missedWalk(y))r[1]='No walk yesterday, so aim for 40 minutes today. '+r[1];
+ return r}
+function trainAdvice0(d){const now=Date.now(),h=new Date().getHours(),w=windowAt(now),openNext=S.fast.on?Math.max(+w.o+864e5*(w.inside?0:1),S.fast.on+fastH()*36e5):w.inside?null:+w.o+864e5,le=lastEaten(),since=le?(now-le.t)/6e4:1e9;
  const tomorrowT=S.tdays.includes((new Date().getDay()+1)%7);
  if(d.tday&&!d.wkt){
   if(openNext&&openNext-now>0){const st=openNext-75*6e4,en=openNext;
@@ -1061,6 +1108,27 @@ function trainAdvice(d){const now=Date.now(),h=new Date().getHours(),w=windowAt(
  if(!d.tday&&d.mins<30&&h>=6&&h<21)return['🚶',`Walk day: a brisk 30–45 minute walk works any time, even while fasting. A 10–15 minute walk after your biggest meal also helps your blood sugar.`,'Log a walk','train'];
  if(S.fast.on&&tomorrowT&&h>=17){const g=S.fast.on+fastH()*36e5;return['🏋️',`Tomorrow is a training day: plan your workout for about ${tfmt(new Date(g-75*6e4))}, the last hour of this fast, then eat at ${tfmt(new Date(g))} with protein first.`]}
  return null}
+// ---------- planned meals: listed until you eat them ----------
+const planKcal=pl=>Math.round(pl.items.reduce((a,x)=>{const f=byName(x.n);return a+(f?f.k*x.g/100:0)},0));
+const planName=pl=>pl.n||pl.items.map(x=>x.n.replace(/\s*\(.*?\)/,'')).join(' + ');
+function renderPlans(){const box=$('#mplans');if(day!==TODAY){box.innerHTML='';return}
+ const tom=shift(TODAY,1),ord=m=>['Breakfast','Lunch','Dinner','Snacks'].indexOf(m),srt=(a,b)=>ord(a.m)-ord(b.m);
+ const td=S.plans.filter(x=>x.d<=TODAY).sort(srt),tm=S.plans.filter(x=>x.d===tom).sort(srt);
+ if(!td.length&&!tm.length){box.innerHTML='';return}
+ const card=(pl,now)=>`<div class="pln"><div class="pht"><b>${esc(pl.m)} · ${esc(planName(pl))}</b><span class="num">${planKcal(pl)} cal</span></div>
+  <small>${pl.items.map(x=>{const f=byName(x.n);return esc(x.n.replace(/\s*\(.*?\)/,''))+' '+x.g+' '+(f?.ml?'ml':'g')}).join(' · ')}${pl.d<TODAY?' · planned for '+esc(parse(pl.d).toLocaleDateString(undefined,{weekday:'long'})):''}</small>
+  <div class="row">${now?`<button class="go" type="button" data-pate="${esc(pl.id)}">I ate it: log it</button>`:''}<button type="button" data-pedit="${esc(pl.id)}">Change amounts</button><button type="button" data-pdel="${esc(pl.id)}" style="background:none;color:var(--bad);padding:0 6px">Remove</button></div></div>`;
+ const eaten=total(TODAY),pk=td.reduce((a,x)=>a+planKcal(x),0),free=S.goal-eaten-pk;
+ box.innerHTML=`<div class="plans"><h3><span>🗓 Planned meals</span></h3>
+ ${td.length?`<p class="mut" style="margin:0 0 4px;font-size:14px">Today: ${eaten.toLocaleString()} logged + ${pk.toLocaleString()} planned = ${(eaten+pk).toLocaleString()} of ${S.goal.toLocaleString()} cal. ${free>=0?`${free.toLocaleString()} cal still free.`:`<b style="color:var(--bad)">${(-free).toLocaleString()} over if you eat it all: trim a portion.</b>`}</p>${td.map(x=>card(x,1)).join('')}`:''}
+ ${tm.length?`<p class="mut" style="margin:10px 0 0;font-weight:600">Tomorrow · ${tm.reduce((a,x)=>a+planKcal(x),0).toLocaleString()} of ${S.goal.toLocaleString()} cal planned</p>${tm.map(x=>card(x,0)).join('')}`:''}</div>`}
+function eatPlan(pl){const gid=pl.items.length>1?'g'+Date.now().toString(36):null,nm=planName(pl),ids=[];
+ pl.items.forEach(x=>{const f=byName(x.n);if(!f)return;const e={id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),n:f.n,kcal:Math.round(f.k*x.g/100),a:x.g,u:f.ml?'ml':'g',m:pl.m,t:Date.now()};if(gid){e.g=gid;e.gn=nm}ids.push(e.id);(S.log[TODAY]??=[]).push(e);S.recent=[f.n,...S.recent.filter(y=>y!==f.n)].slice(0,12)});
+ S.plans=S.plans.filter(x=>x!==pl);save();toast(`Logged ${nm} (${planKcal(pl)} cal) to ${pl.m}.`,()=>{S.log[TODAY]=S.log[TODAY].filter(e=>!ids.includes(e.id));S.plans.push(pl);save()})}
+$('#mplans').onclick=e=>{const a=e.target.closest('[data-pate]'),c=e.target.closest('[data-pedit]'),d=e.target.closest('[data-pdel]');const find=id=>S.plans.find(x=>x.id===id);
+ if(a){const pl=find(a.dataset.pate);if(pl)eatPlan(pl)}
+ if(c){const pl=find(c.dataset.pedit);if(!pl)return;meal=pl.m;plate=pl.items.map(x=>({f:byName(x.n),g:x.g,edit:true})).filter(x=>x.f);plateName=pl.n||'';S.plans=S.plans.filter(x=>x!==pl);save();$('#pday')&&($('#pday').value=pl.d>TODAY?'1':'0');$('#plate').scrollIntoView({behavior:'smooth',block:'start'});toast('Change the amounts, then log it or save it as a plan again.')}
+ if(d){const pl=find(d.dataset.pdel);if(!pl)return;S.plans=S.plans.filter(x=>x!==pl);save();toast('Plan removed.',()=>{S.plans.push(pl);save()})}};
 function renderNow(){const box=$('#now');
  if(day!==TODAY){box.innerHTML=summaryHTML(day,'Day summary')||'';return}
  const now=Date.now(),h=new Date().getHours(),d=dayFacts(TODAY),w=windowAt(now),nextOpen=new Date(+w.o+864e5),closeIn=(+w.c-now)/6e4,tips=[];let head,sub='';
@@ -1081,6 +1149,7 @@ function renderNow(){const box=$('#now');
   const room=Math.min(d.left,lastMeal||nm==='Snacks'?d.left:pbudget(nm)),spare=d.left-room;
   if(nm==='Snacks'&&d.L.length){head="Your meals are done for today";tip('✅',`You have ${d.left.toLocaleString()} cal spare. A light protein snack if you are hungry (an egg, tuna, yogurt), otherwise close the kitchen and start your fast.`,'Start fast now','fast')}else
   tip('🍽️',`${lastMeal?'Last meal':'Next'}: ${nm.toLowerCase()}, about ${room.toLocaleString()} cal.${spare>=100&&!lastMeal?` That leaves about ${spare} for a snack.`:''}${pleft>25?` Make it protein-first: you still need about ${Math.round(pleft)} g of protein.`:''}`,`Plan my ${nm.toLowerCase()}`,'plan:'+nm)}
+ {const ta=trainAdvice(d);if(ta)tip(ta[0],ta[1],ta[2],ta[3])}
  if(!S.fast.on&&w.inside||d.left>0){
   if(d.pg&&pleft>40&&w.inside&&d.left>=200&&d.L.length)tip('💪',`Protein is behind (${Math.round(d.dn.p)} of ${d.pg} g). Best picks: baked chicken without skin (31 g per 100 g), tuna (26 g), steamed fish (22 g), eggs.`)}
  {const le=lastEaten(),since=le?(now-le.t)/6e4:null,times=(S.log[TODAY]||[]).filter(e=>e.t&&e.kcal>5).sort((a,b)=>a.t-b.t),grp=[];times.forEach(e=>{const g=grp.at(-1);if(g&&e.t-g.t<30*6e4&&g.m===e.m)g.k+=e.kcal;else grp.push({t:e.t,m:e.m,k:e.kcal})});
@@ -1092,7 +1161,6 @@ function renderNow(){const box=$('#now');
  if(d.sl>SALT_GOAL)tip('🧂',`Salt is high (${d.sl.toFixed(1)} g). Drink extra water and skip salty snacks for the rest of today.`);
  const due=Math.round(S.wgoal*Math.min(1,Math.max(0,(h-7)/14)));if(d.water<due)tip('💧',`Water: ${d.water} of ${S.wgoal} glasses. You should be at about ${due} by now.`,'+1 glass','water');
  if(!S.weights.some(x=>x.d===TODAY)&&h<12)tip('⚖️','Weigh in now, before you eat or drink, for the most accurate reading.','Log weight','weigh');
- const ta=trainAdvice(d);if(ta)tip(ta[0],ta[1],ta[2],ta[3]);
  const sp=suggestPlan();if(sp)tip('🔁',sp.why,`Switch to ${sp.plan}`,'plan2:'+sp.plan);
  const tr=treatsIn(weekKeys(TODAY));if(tr>=TREATS)tip('🚫',`All ${TREATS} treats used this week. Go-to foods only until Monday.`);
  const late=!w.inside&&!S.fast.on||h>=21;
@@ -1154,7 +1222,7 @@ function renderNotify(){const b=$('#nbtn'),m=$('#nmsg');
  if(Notification.permission==='denied'){b.hidden=true;m.textContent='Notifications are blocked for this app. Allow them in your phone settings to get reminders.';return}
  const on=S.notify&&Notification.permission==='granted';b.textContent=on?'Turn off reminders':'Turn on reminders';b.className=on?'':'gold';
  m.textContent=on?'On: a status on your lock screen (fasting or eating window), plus alerts when your fast goal is reached, when the window opens, 15 minutes before it closes, and when it closes. Alerts need the app open in the background; for a sure alarm, use "Add fast end to my calendar".':'Show your fast or eating window on the lock screen, and get alerts when your fast is done and when your window opens and closes.'}
-function all(){renderNow();renderQuick();renderPlate();renderCoach();renderWater();renderNotify();renderTabs();renderTop();renderChips();renderSearch();renderSel();renderLog();renderTrain();renderFast();renderPortions();renderWeek();renderWeight()}
+function all(){renderNow();renderPlans();renderQuick();renderPlate();renderCoach();renderWater();renderNotify();renderTabs();renderTop();renderChips();renderSearch();renderSel();renderLog();renderTrain();renderFast();renderPortions();renderWeek();renderWeight()}
 
 // ---------- training ----------
 const U=()=>S.unit==='kg'?'kg':'lb',disp=kg=>U()==='lb'?kg*2.20462:kg,undisp=v=>U()==='lb'?v/2.20462:v;
@@ -1280,7 +1348,8 @@ const monday=k=>{const d=parse(k),w=(d.getDay()+6)%7;d.setDate(d.getDate()-w);re
 function renderTrain(){
  const m=monday(day),ks=[...Array(7)].map((_,i)=>shift(m,i)),DN=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
  $('#wstrip').innerHTML=ks.map((k,i)=>{const E=S.ex[k]||[],w=E.some(e=>e.kind==='cal'),mins=E.filter(e=>e.kind==='cardio').reduce((a,e)=>a+e.min,0),plan=S.tdays.includes((i+1)%7);
-  return `<div class="${w?'done':plan?'plan':''}${k===day?' now':''}">${DN[i]}<b>${parse(k).getDate()}</b>${w?'✓ train':mins?mins+' min':plan?'train':'walk'}</div>`}).join('');
+  const ms=missedWork(k),mu=makeup(k)&&k>=TODAY;return `<div class="${w?'done':ms?'miss':plan||mu?'plan':''}${k===day?' now':''}">${DN[i]}<b>${parse(k).getDate()}</b>${w?'✓ train':ms?'missed':mins?mins+' min':mu?'make-up':plan?'train':'walk'}</div>`}).join('');
+ $('#tcard').innerHTML=trainCard();
  const wk=ks.reduce((a,k)=>a+(S.ex[k]||[]).filter(e=>e.kind==='cal').length,0),act=ks.reduce((a,k)=>a+(S.ex[k]||[]).reduce((b,e)=>b+e.min,0),0),bw=ks.reduce((a,k)=>a+burned(k),0);
  $('#wtgt').innerHTML=`<div>Workouts<b class="num">${wk} / ${S.tdays.length}</b></div><div>Active minutes<b class="num">${act} / 250</b></div><div>Burned<b class="num">${bw.toLocaleString()}</b></div>`;
  $('#tdays').innerHTML=DN.map((d,i)=>`<button type="button" data-td="${(i+1)%7}" aria-pressed="${S.tdays.includes((i+1)%7)}">${d}</button>`).join('');
@@ -1349,6 +1418,9 @@ $('#plate').onclick=e=>{if(e.target.id==='pdelmeal'){const old=S.meals.find(m=>m
  const r=e.target.closest('[data-prm]');if(r){plate.splice(+r.dataset.prm,1);renderPlate();return}
  if(e.target.id==='pclear'){plate=[];plateName='';renderPlate()}
  if(e.target.id==='pfit'){plate.forEach(x=>x.edit=false);renderPlate();return}
+ if(e.target.id==='pplan'){if(!plate.length)return;const dd=$('#pday').value==='1'?shift(TODAY,1):TODAY,nm=($('#psname')?.value||'').trim();
+  const pl={id:'p'+Date.now().toString(36),d:dd,m:meal,n:nm,items:plate.map(x=>({n:x.f.n,g:x.g}))};S.plans.push(pl);plate=[];plateName='';renderPlate();save();
+  toast(`Planned ${meal.toLowerCase()} for ${dd===TODAY?'today':'tomorrow'} (${planKcal(pl)} cal). Tap "I ate it" when you do.`);$('#mplans').scrollIntoView({behavior:'smooth',block:'start'});return}
  if(e.target.id==='plog'){const n=plate.length,nm=($('#psname')?.value||'').trim(),gid=nm&&n>1?'g'+Date.now().toString(36):null,tot=Math.round(plate.reduce((a,x)=>a+x.f.k*x.g/100,0));
   plate.forEach(x=>{const e={id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),n:x.f.n,kcal:Math.round(x.f.k*x.g/100),a:x.g,u:x.f.ml?'ml':'g',m:meal,t:day===TODAY?Date.now():null};if(gid){e.g=gid;e.gn=nm}(S.log[day]??=[]).push(e);S.recent=[x.f.n,...S.recent.filter(y=>y!==x.f.n)].slice(0,12)});
   if(nm){S.meals=S.meals.filter(m=>m.n!==nm);S.meals.push({n:nm,items:plate.map(x=>({n:x.f.n,g:x.g}))})}
