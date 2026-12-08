@@ -451,7 +451,7 @@ dialog.ph{border:0;border-radius:14px;padding:0;max-width:min(92vw,560px);backgr
 .pl-name{font-size:clamp(28px,8vw,40px);font-weight:800;line-height:1.1;margin:0;text-wrap:balance}
 .pl-big{font-size:clamp(72px,24vw,120px);font-weight:800;line-height:1;font-variant-numeric:tabular-nums;margin:4px 0;color:var(--gold)}
 .pl-ring{width:230px;height:230px;position:relative}.pl-ring svg{position:absolute;inset:0;transform:rotate(-90deg)}.pl-ring .pl-big{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;margin:0;font-size:68px}
-.pl-cues{list-style:none;padding:0;margin:6px 0 0;text-align:left;max-width:420px;font-size:16px;opacity:.92}.pl-cues li{margin:5px 0;padding-left:22px;position:relative}.pl-cues li::before{content:"✓";position:absolute;left:0;color:var(--gold);font-weight:800}
+.pl-inj{margin:8px 0 0;font-size:15px;max-width:420px;background:rgba(255,255,255,.12);padding:6px 10px;border-radius:10px}.pl-cues{list-style:none;padding:0;margin:6px 0 0;text-align:left;max-width:420px;font-size:16px;opacity:.92}.pl-cues li{margin:5px 0;padding-left:22px;position:relative}.pl-cues li::before{content:"✓";position:absolute;left:0;color:var(--gold);font-weight:800}
 .pl-next{margin-top:8px;padding:12px 14px;border-radius:14px;background:rgba(255,255,255,.1);text-align:left;width:100%;max-width:440px}
 .pl-step{display:flex;align-items:center;gap:16px;justify-content:center;margin:8px 0}.pl-step button{width:60px;height:60px;border-radius:50%;font-size:28px;background:rgba(255,255,255,.14);color:#fff;padding:0}
 .pl-step output{font-size:64px;font-weight:800;min-width:2ch;font-variant-numeric:tabular-nums}
@@ -1317,12 +1317,23 @@ const INJ={
 const injOn=()=>Object.keys(INJ).filter(k=>S.inj&&S.inj[k]);
 const banned=(I,k,n)=>{const b=I.ban[k];return b==='*'||(b||[]).includes(n)};
 // today's move for a pattern: your level, or your swap, made safe for any injury
-function exOf(k){const L=PROG[k][1],i=Math.min(S.lv[k]??0,L.length-1);let e=L[i],sw=null,why=null;
+// jumping moves wait until you are under BMI 30 (landing puts 3-4x your weight through your knees)
+const JUMPY={'Jump squat':['Step-up onto a stair, each leg',12],'Jumping jacks':['Step jacks',45,1],'Burpee':['Burpee, no jump',10]};
+const heavyJump=()=>(me()?.bmi||0)>=30;
+// a move is safe for every injury you have ticked: not banned, or it is that injury's own safe swap
+const safeFor=(k,n)=>injOn().every(p=>!banned(INJ[p],k,n)||INJ[p].rep[k]?.[0]===n);
+function exOf(k){const L=PROG[k][1],i=Math.min(S.lv[k]??0,L.length-1);let e=L[i],sw=null,why=null,note=null;
  const pick=S.swap&&S.swap[k];if(pick){const a=ALT[k].find(x=>x[0]===pick);if(a){e=a;sw=pick}}
- for(let pass=0;pass<3;pass++)for(const p of injOn()){const I=INJ[p];if(banned(I,k,e[0])&&I.rep[k]&&I.rep[k][0]!==e[0]){e=I.rep[k];why=I.lab}}
- return{n:e[0],tg:e[1],tm:!!e[2],i,L,sw,why,alt:!!(sw||why)}}
+ if(JUMPY[e[0]]&&heavyJump()){e=JUMPY[e[0]];why='Low-impact';note='No jumping until you are under BMI 30: each landing puts 3–4× your weight through your knees. This is the same work without the jump.'}
+ const ij=injOn();
+ if(ij.length&&!safeFor(k,e[0])){const by=ij.filter(p=>banned(INJ[p],k,e[0])&&INJ[p].rep[k]?.[0]!==e[0]).map(p=>INJ[p].lab),
+   c=[...ij.map(p=>INJ[p].rep[k]).filter(Boolean),...ALT[k]].find(x=>safeFor(k,x[0])&&!(JUMPY[x[0]]&&heavyJump()));
+  const lab=by.join(' and '),all=ij.map(p=>INJ[p].lab.toLowerCase()),list=all.length>1?all.slice(0,-1).join(', ')+' and '+all.at(-1):all[0];
+  if(!c)return{n:'',tg:0,tm:false,i,L,sw,why:lab,alt:true,skip:true,note:`No ${PROG[k][0].toLowerCase()} move is safe while your ${list} ${all.length>1?'are':'is'} sore, so this one is skipped until ${all.length>1?'they heal':'it heals'}. The rest of the workout still counts as a full session.`};
+  e=c;why=lab;note=`While your ${lab.toLowerCase()} heal${by.length>1?'':'s'}, the app picks a move that does not load ${by.length>1?'them':'it'}.`}
+ return{n:e[0],tg:e[1],tm:!!e[2],i,L,sw,why,note,alt:!!(sw||why)}}
 function warmList(){const out=WARM.filter(w=>!injOn().some(p=>(INJ[p].ban.warm||[]).includes(w[0])));
- const extra=[['Shoulder rolls',30,['Roll both shoulders back slowly','Then forwards','Breathe out as you roll']],['Seated torso twists',30,['Sit tall, hands on your chest','Turn slowly left and right','Move from your middle, not your neck']],['Ankle pumps',30,['Sit or lie down','Point your toes away, then pull them back','Steady rhythm']]].filter(w=>!injOn().some(p=>(INJ[p].ban.warm||[]).includes(w[0])||p==='shoulder'&&w[0]==='Shoulder rolls'||p==='ankle'&&w[0]==='Ankle pumps'));
+ const extra=[['Shoulder rolls',30,['Roll both shoulders back slowly','Then forwards','Breathe out as you roll']],['Seated torso twists',30,['Sit tall, hands on your chest','Turn slowly left and right','Move from your middle, not your neck']],['Ankle pumps',30,['Sit or lie down','Point your toes away, then pull them back','Steady rhythm']],['Slow neck turns',30,['Sit or stand tall','Turn your head slowly left, then right','Keep your shoulders relaxed and breathe']]].filter(w=>!injOn().some(p=>(INJ[p].ban.warm||[]).includes(w[0])||p==='shoulder'&&w[0]==='Shoulder rolls'||p==='ankle'&&w[0]==='Ankle pumps'));
  while(out.length<4&&extra.length)out.push(extra.shift());return out}
 const FORM={
  'Straight-leg raise, each leg':['Lie on your back. Bend the good knee with that foot flat; keep the sore leg straight.','Tighten the thigh on the straight leg so the kneecap pulls up.','Lift the straight leg to the height of the other knee, slowly.','Hold 2 seconds, lower slowly. The knee stays straight the whole time.','Avoid: swinging the leg or lifting your back off the floor.'],
@@ -1403,10 +1414,11 @@ function renderTrain(){
   <div class="injs">${Object.entries(INJ).map(([k,I])=>`<button type="button" data-inj="${k}" aria-pressed="${!!S.inj[k]}">${esc(I.lab)}</button>`).join('')}</div>`+
   (ij.length?ij.map(p=>{const I=INJ[p],days=Math.round((parse(day)-parse(S.inj[p]))/864e5);return `<p style="margin:8px 0 4px"><b>${esc(I.lab)}</b> <span class="mut">(since ${esc(parse(S.inj[p]).toLocaleDateString(undefined,{day:'numeric',month:'short'}))}${days>0?`, ${days} day${days>1?'s':''}`:''})</span>: ${esc(I.note)}</p><p class="mut" style="margin:0 0 4px">Cardio: ${esc(I.cardio)}</p>${days>=14?'<p style="margin:0 0 4px;color:var(--bad)"><b>Two weeks and still sore? Get it checked by a doctor or physiotherapist.</b></p>':''}`}).join('')+
   `<p style="margin:8px 0 0"><b>Pain rule:</b> mild discomfort up to 3 out of 10 that settles by the next morning is OK. Sharp pain, or worse the next day, means stop that move. See a doctor soon for swelling, a knee that locks or gives way, or if you cannot put weight on it.</p><p class="mut" style="margin:6px 0 0">Tap it again when it has healed to go back to your normal workout.</p>`:'');
- $('#exlist').innerHTML=Object.entries(PROG).map(([k,[lab,L]])=>{const X=exOf(k),i=X.i,n=X.n,t=X.tg,tm=X.tm,r=draft[k]||[],ok=ALT[k].filter(a=>injOn().every(p=>!banned(INJ[p],k,a[0])||INJ[p].rep[k]?.[0]===a[0]));
-  return `<div class="ex"><h4><span>${lab} · ${X.why?`<span class="safe">${esc(X.why)}-safe</span>`:X.sw?'<span class="swp">your swap</span>':`level ${i+1} of ${L.length}`}</span><span class="num">target 3 × ${t}${tm?' s':''}</span></h4>
+ $('#exlist').innerHTML=Object.entries(PROG).map(([k,[lab,L]])=>{const X=exOf(k),i=X.i,n=X.n,t=X.tg,tm=X.tm,r=draft[k]||[],ok=ALT[k].filter(a=>safeFor(k,a[0])&&!(JUMPY[a[0]]&&heavyJump()));
+  if(X.skip)return `<div class="ex"><h4><span>${lab} · <span class="safe">rest it</span></span></h4><p class="mut" style="margin:4px 0 0">${esc(X.note)}</p></div>`;
+  return `<div class="ex"><h4><span>${lab} · ${X.why?`<span class="safe">${esc(X.why)}${X.why==='Low-impact'?'':'-safe'}</span>`:X.sw?'<span class="swp">your swap</span>':`level ${i+1} of ${L.length}`}</span><span class="num">target 3 × ${t}${tm?' s':''}</span></h4>
   <div class="exn">${X.alt?`<span></span>`:`<button type="button" data-lv="${k}" data-d="-1" aria-label="Easier" ${i?'':'disabled'}>‹</button>`}<b>${esc(n)}</b>${X.alt?'<span></span>':`<button type="button" data-lv="${k}" data-d="1" aria-label="Harder" ${i<L.length-1?'':'disabled'}>›</button>`}</div>
-  <details class="how swapd"><summary>Swap for another move</summary><div class="swaps">${ok.map(a=>`<button type="button" data-swap="${k}" data-n="${esc(a[0])}" aria-pressed="${X.sw===a[0]}">${esc(a[0])}</button>`).join('')}${X.sw?`<button type="button" data-swap="${k}" data-n="">Back to level ladder</button>`:''}</div>${X.why?`<p class="mut" style="margin:0">While your ${esc(X.why.toLowerCase())} heals, the app picks a safe move for this slot.</p>`:''}</details>
+  <details class="how swapd"><summary>Swap for another move</summary><div class="swaps">${ok.map(a=>`<button type="button" data-swap="${k}" data-n="${esc(a[0])}" aria-pressed="${X.sw===a[0]}">${esc(a[0])}</button>`).join('')}${X.sw?`<button type="button" data-swap="${k}" data-n="">Back to level ladder</button>`:''}</div>${X.note?`<p class="mut" style="margin:0">${esc(X.note)}</p>`:''}</details>
   <details class="how"><summary>How to do it</summary><ol>${(FORM[n]||[]).filter(x=>!x.startsWith('Avoid')).map(x=>`<li>${esc(x)}</li>`).join('')}</ol>${(FORM[n]||[]).filter(x=>x.startsWith('Avoid')).map(x=>`<p class="avoid">${esc(x)}</p>`).join('')}<a href="https://www.youtube.com/results?search_query=${encodeURIComponent(n.replace(/,.*$/,'')+' proper form')}" target="_blank" rel="noopener">▶ Watch a video demo</a></details>
   <div class="sets">${[0,1,2].map(s=>`<input type="number" inputmode="numeric" min="0" data-set="${k}" data-s="${s}" value="${r[s]??''}" placeholder="${tm?'secs':'reps'}" aria-label="${lab} set ${s+1}">`).join('')}</div></div>`}).join('');
  const F2=fitted();$('#fitcard').innerHTML=F2?`<h3 style="margin-top:0">Fitted to you</h3>${F2.why.map(w=>`<p style="margin:4px 0">${esc(w)}</p>`).join('')}<p class="mut" style="margin:6px 0 10px">Suggested start: ${Object.entries(F2.lv).map(([k,i])=>PROG[k][1][i][0]).join(' · ')}</p>${Object.entries(F2.lv).every(([k,i])=>(S.lv[k]??0)===i)?'<p class="ok" style="margin:0">✓ You are on your suggested levels. Hit all 3 sets and you will move up.</p>':'<button class="go" id="fitset">Set my starting levels</button>'}`:`<h3 style="margin-top:0">Fit this to you</h3><p class="mut" style="margin:0 0 10px">Fill in your age, height, weight and background in Portions → Find your daily number, and this plan will set your starting levels and rest times.</p><button id="fitgo">Go to my details</button>`;
@@ -1703,9 +1715,9 @@ let PL=null;
 S.snd??=true;
 function restSecs(){const m=me();return m?m.age>=50?105:m.age>=35?75:60:75}
 function buildPlan(warm){const st=[];if(warm)warmList().forEach(([n,sec,c])=>st.push({t:'warm',n,sec,cues:c}));
- const ks=Object.keys(PROG),R=restSecs();
+ const ks=Object.keys(PROG).filter(k=>!exOf(k).skip),R=restSecs();
  ks.forEach((k,ki)=>{const X=exOf(k),n=X.n,tg=X.tg,tm=X.tm;
-  for(let si=0;si<3;si++){st.push({t:'work',k,si,n,tg,tm:!!tm,lab:PROG[k][0]});if(!(ki===ks.length-1&&si===2))st.push({t:'rest',sec:si===2?R+15:R})}});
+  for(let si=0;si<3;si++){st.push({t:'work',k,si,n,tg,tm:!!tm,lab:PROG[k][0],why:X.why,ki,of:ks.length});if(!(ki===ks.length-1&&si===2))st.push({t:'rest',sec:si===2?R+15:R})}});
  return st}
 let actx=null;
 function beep(f=880,d=.15){if(!S.snd)return;try{actx??=new (window.AudioContext||window.webkitAudioContext)();const o=actx.createOscillator(),g=actx.createGain();o.frequency.value=f;g.gain.value=.25;o.connect(g);g.connect(actx.destination);o.start();g.gain.exponentialRampToValueAtTime(.001,actx.currentTime+d);o.stop(actx.currentTime+d)}catch(e){}}
@@ -1713,7 +1725,7 @@ function say(t){if(!S.snd||!('speechSynthesis' in window))return;try{speechSynth
 function buzz(p){try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}}
 let wlock=null;async function keepAwake(on){try{if(on&&'wakeLock' in navigator)wlock=await navigator.wakeLock.request('screen');else if(!on&&wlock){await wlock.release();wlock=null}}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(PL&&document.visibilityState==='visible')keepAwake(true)});
-function startPlayer(warm){PL={st:buildPlan(warm),i:-1,res:{},t0:Date.now(),paused:0,pauseAt:null};try{actx??=new (window.AudioContext||window.webkitAudioContext)();actx.resume()}catch(e){}
+function startPlayer(warm){const st=buildPlan(warm);if(!st.some(x=>x.t==='work')){toast('Every exercise is resting for your injuries today. Do the cardio suggested instead.');return}PL={st,i:-1,res:{},t0:Date.now(),paused:0,pauseAt:null};try{actx??=new (window.AudioContext||window.webkitAudioContext)();actx.resume()}catch(e){}
  $('#player').hidden=false;document.body.style.overflow='hidden';keepAwake(true);nextStep()}
 function cur(){return PL.st[PL.i]}
 function nextWork(from){for(let j=from;j<PL.st.length;j++)if(PL.st[j].t!=='rest')return PL.st[j];return null}
@@ -1722,7 +1734,7 @@ function nextStep(){PL.i++;const s=cur();if(!s){finishPlayer();return}
  if(s.t==='rest'){PL.endAt=Date.now()+s.sec*1000;const nx=nextWork(PL.i+1);say(`Rest ${s.sec} seconds. Next, ${nx.n}${nx.t==='work'?`, set ${nx.si+1}`:''}`);beep(520,.25)}
  else if(s.t==='warm'){PL.ready=Date.now()+3000;say(s.n)}
  else if(s.tm){PL.ready=Date.now()+3000;say(`${s.n}. ${s.tg} seconds. Get ready`)}
- else{PL.val=s.tg;PL.setStart=Date.now();say(`${s.n}. Set ${s.si+1}. ${s.tg} reps`);beep(880,.2);buzz(80)}
+ else{PL.val=s.tg;PL.setStart=Date.now();say(`${s.n}. Set ${s.si+1}. ${s.tg} reps${s.si===0&&s.why&&s.why!=='Low-impact'?`. Swapped to protect your ${s.why.toLowerCase()}`:''}`);beep(880,.2);buzz(80)}
  renderPlayer()}
 function tick(){if(!PL||PL.pauseAt)return;const s=cur();if(!s)return;const now=Date.now();
  if(PL.ready){const r=Math.ceil((PL.ready-now)/1000);if(r!==PL.lastR){PL.lastR=r;if(r>0)beep(660,.1)}if(now>=PL.ready){PL.ready=0;PL.endAt=now+(s.t==='warm'?s.sec:s.tg)*1000;beep(990,.3);buzz(120);if(s.t!=='warm')say('Go')}renderPlayer();return}
@@ -1738,20 +1750,20 @@ function updTime(){if(!PL)return;const now=PL.pauseAt||Date.now(),el=$('#pl-el')
 function renderPlayer(){const box=$('#player');if(!PL){box.hidden=true;return}const s=cur(),works=PL.st.filter(x=>x.t==='work'),wi=PL.st.slice(0,PL.i).filter(x=>x.t==='work').length,pct=Math.round(PL.i/PL.st.length*100);
  box.className=s.t==='rest'?'rest':'';
  const top=`<div class="pl-top"><button type="button" data-pl="quit">✕ End</button><span class="num" style="font-weight:700">⏱ <span id="pl-el">0</span></span><button type="button" data-pl="snd">${S.snd?'🔊':'🔇'}</button></div>
-  <div class="pl-bar"><i style="width:${pct}%"></i></div><div class="pl-steps">${Object.keys(PROG).map(k=>{const d=(PL.res[k]||[]).filter(v=>v!=null).length;return `<i class="${d>=3?'d':s.k===k?'c':''}"></i>`}).join('')}</div>`;
+  <div class="pl-bar"><i style="width:${pct}%"></i></div><div class="pl-steps">${[...new Set(PL.st.filter(x=>x.t==='work').map(x=>x.k))].map(k=>{const d=(PL.res[k]||[]).filter(v=>v!=null).length;return `<i class="${d>=3?'d':s.k===k?'c':''}"></i>`}).join('')}</div>`;
  const ring=(col)=>`<div class="pl-ring"><svg viewBox="0 0 230 230"><circle cx="115" cy="115" r="106" fill="none" stroke="rgba(255,255,255,.15)" stroke-width="14"/><circle id="pl-arc" cx="115" cy="115" r="106" fill="none" stroke="${col}" stroke-width="14" stroke-linecap="round" stroke-dasharray="666 666"/></svg><div class="pl-big" id="pl-t"></div></div>`;
  const pause=`<button type="button" class="ghost" data-pl="pause">${PL.pauseAt?'▶ Resume':'❚❚ Pause'}</button>`;
  let mid='',acts='';
  if(s.t==='rest'){const nx=nextWork(PL.i+1),cues=(FORM[nx.n]||[]).filter(x=>!x.startsWith('Avoid')).slice(0,3);
   mid=`<p class="pl-kicker">Rest</p>${ring('#5ad08b')}<div class="pl-next"><p class="pl-kicker" style="margin-bottom:4px">Next up${nx.t==='work'?` · set ${nx.si+1} of 3`:''}</p><p style="font-size:22px;font-weight:800;margin:0">${esc(nx.n)}</p><p style="margin:2px 0 0;opacity:.85">${nx.t==='work'?`Target ${nx.tg}${nx.tm?' seconds':' reps'}`:''}</p>${cues.length?`<ul class="pl-cues">${cues.map(c=>`<li>${esc(c)}</li>`).join('')}</ul>`:''}</div>`;
   acts=`<div class="row"><button type="button" class="ghost" data-pl="add">+15 s</button><button type="button" class="gold" data-pl="skip">Skip rest ›</button></div>${pause}`}
- else if(s.t==='warm'){mid=`<p class="pl-kicker">Warm-up · ${WARM.findIndex(w=>w[0]===s.n)+1} of ${WARM.length}</p><p class="pl-name">${esc(s.n)}</p>${PL.ready?`<p style="margin:8px 0 0;opacity:.85">Get ready</p><div class="pl-big" id="pl-t"></div>`:ring('var(--gold)')}<ul class="pl-cues">${s.cues.map(c=>`<li>${esc(c)}</li>`).join('')}</ul>`;
+ else if(s.t==='warm'){mid=`<p class="pl-kicker">Warm-up · ${PL.st.slice(0,PL.i+1).filter(x=>x.t==='warm').length} of ${PL.st.filter(x=>x.t==='warm').length}</p><p class="pl-name">${esc(s.n)}</p>${PL.ready?`<p style="margin:8px 0 0;opacity:.85">Get ready</p><div class="pl-big" id="pl-t"></div>`:ring('var(--gold)')}<ul class="pl-cues">${s.cues.map(c=>`<li>${esc(c)}</li>`).join('')}</ul>`;
   acts=`<button type="button" class="gold" data-pl="skip">Next ›</button><div class="row"><button type="button" class="ghost" data-pl="skipwarm">Skip warm-up</button>${pause}</div>`}
  else{const cues=(FORM[s.n]||[]).filter(x=>!x.startsWith('Avoid')).slice(0,4),avoid=(FORM[s.n]||[]).find(x=>x.startsWith('Avoid'));
-  mid=`<p class="pl-kicker">${esc(s.lab)} · exercise ${Object.keys(PROG).indexOf(s.k)+1} of 6 · set ${s.si+1} of 3</p><p class="pl-name">${esc(s.n)}</p>`+
+  mid=`<p class="pl-kicker">${esc(s.lab)} · exercise ${s.ki+1} of ${s.of} · set ${s.si+1} of 3</p><p class="pl-name">${esc(s.n)}</p>`+
    (s.tm?(PL.ready?`<p style="margin:8px 0 0;opacity:.85">Get ready</p><div class="pl-big" id="pl-t"></div>`:`${ring('var(--gold)')}<p style="margin:0;opacity:.85">Hold for ${s.tg} seconds</p>`)
    :`<p style="margin:6px 0 0;opacity:.85">Target: <b>${s.tg} reps</b>. How many did you do?</p><div class="pl-step"><button type="button" data-pl="minus" aria-label="One less">−</button><output id="pl-val">${PL.val}</output><button type="button" data-pl="plus" aria-label="One more">+</button></div>`)+
-   `${cues.length?`<ul class="pl-cues">${cues.map(c=>`<li>${esc(c)}</li>`).join('')}</ul>`:''}${avoid?`<p style="margin:6px 0 0;color:#ffb4ab;font-size:15px;max-width:420px">${esc(avoid)}</p>`:''}`;
+   `${cues.length?`<ul class="pl-cues">${cues.map(c=>`<li>${esc(c)}</li>`).join('')}</ul>`:''}${avoid?`<p style="margin:6px 0 0;color:#ffb4ab;font-size:15px;max-width:420px">${esc(avoid)}</p>`:''}${injOn().length?`<p class="pl-inj">🩹 ${s.why&&s.why!=='Low-impact'?`Swapped in for your ${esc(s.why.toLowerCase())}. `:`Adjusted for your ${esc(injOn().map(p=>INJ[p].lab.toLowerCase()).join(' and '))}. `}Mild discomfort is OK; sharp pain means tap Skip exercise.</p>`:s.why==='Low-impact'?'<p class="pl-inj">Low-impact version: no jumping until you are under BMI 30.</p>':''}`;
   acts=s.tm?`<button type="button" class="gold" data-pl="stop">${PL.ready?'Start now':'✓ Done, stop here'}</button><div class="row"><button type="button" class="ghost" data-pl="skipex">Skip exercise</button>${pause}</div>`
    :`<button type="button" class="gold" data-pl="done">✓ Done · ${PL.val} reps</button><div class="row"><button type="button" class="ghost" data-pl="skipex">Skip exercise</button>${pause}</div>`}
  box.innerHTML=`${top}<div class="pl-main">${mid}</div><div class="pl-acts">${acts}</div>`;updTime()}
