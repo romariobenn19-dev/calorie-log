@@ -462,7 +462,7 @@ dialog.ph{border:0;border-radius:14px;padding:0;max-width:min(92vw,560px);backgr
 .pl-name{font-size:clamp(28px,8vw,40px);font-weight:800;line-height:1.1;margin:0;text-wrap:balance}
 .pl-big{font-size:clamp(72px,24vw,120px);font-weight:800;line-height:1;font-variant-numeric:tabular-nums;margin:4px 0;color:var(--gold)}
 .pl-ring{width:230px;height:230px;position:relative}.pl-ring svg{position:absolute;inset:0;transform:rotate(-90deg)}.pl-ring .pl-big{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;margin:0;font-size:68px}
-.dit{display:grid;grid-template-columns:84px minmax(0,1fr) 44px;gap:8px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}.dit>span{grid-column:1/-1}.dit small{display:block;color:var(--mut);font-size:14px}.grade{display:inline-block;min-width:1.55em;text-align:center;color:#fff;border-radius:6px;font-weight:800;font-size:13px;line-height:1.5;padding:0 4px;vertical-align:1px}.grade.big{font-size:19px;padding:1px 9px;border-radius:8px;vertical-align:-1px}.gline{margin:0 0 8px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}.gweek{display:flex;gap:12px;align-items:center;margin:4px 0}.gweek .grade.big{font-size:30px;padding:4px 14px}.adv .gl{display:inline-block;margin-top:6px;font-size:15px}.now li.good{background:rgba(90,208,139,.22);border-left:4px solid #5ad08b}.now li.hard{background:rgba(255,90,80,.22);border-left:4px solid #ff8a80}.now .tone{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-top:12px;font-size:14px}.now .tone button{min-height:34px;padding:4px 10px;font-size:14px;background:rgba(255,255,255,.12);color:inherit;border:1px solid rgba(255,255,255,.25)}.now .tone button[aria-pressed=true]{background:#fff;color:var(--blue,#123)}.pl-inj{margin:8px 0 0;font-size:15px;max-width:420px;background:rgba(255,255,255,.12);padding:6px 10px;border-radius:10px}.pl-cues{list-style:none;padding:0;margin:6px 0 0;text-align:left;max-width:420px;font-size:16px;opacity:.92}.pl-cues li{margin:5px 0;padding-left:22px;position:relative}.pl-cues li::before{content:"✓";position:absolute;left:0;color:var(--gold);font-weight:800}
+.dit{display:grid;grid-template-columns:84px minmax(0,1fr) 44px;gap:8px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}.dit>span{grid-column:1/-1}.dit small{display:block;color:var(--mut);font-size:14px}.ssbar i u{position:absolute;top:-2px;bottom:-2px;width:2px;background:var(--ink,#123);opacity:.55}.ssbar i b.warn{background:#d9822b}.grade{display:inline-block;min-width:1.55em;text-align:center;color:#fff;border-radius:6px;font-weight:800;font-size:13px;line-height:1.5;padding:0 4px;vertical-align:1px}.grade.big{font-size:19px;padding:1px 9px;border-radius:8px;vertical-align:-1px}.gline{margin:0 0 8px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}.gweek{display:flex;gap:12px;align-items:center;margin:4px 0}.gweek .grade.big{font-size:30px;padding:4px 14px}.adv .gl{display:inline-block;margin-top:6px;font-size:15px}.now li.good{background:rgba(90,208,139,.22);border-left:4px solid #5ad08b}.now li.hard{background:rgba(255,90,80,.22);border-left:4px solid #ff8a80}.now .tone{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-top:12px;font-size:14px}.now .tone button{min-height:34px;padding:4px 10px;font-size:14px;background:rgba(255,255,255,.12);color:inherit;border:1px solid rgba(255,255,255,.25)}.now .tone button[aria-pressed=true]{background:#fff;color:var(--blue,#123)}.pl-inj{margin:8px 0 0;font-size:15px;max-width:420px;background:rgba(255,255,255,.12);padding:6px 10px;border-radius:10px}.pl-cues{list-style:none;padding:0;margin:6px 0 0;text-align:left;max-width:420px;font-size:16px;opacity:.92}.pl-cues li{margin:5px 0;padding-left:22px;position:relative}.pl-cues li::before{content:"✓";position:absolute;left:0;color:var(--gold);font-weight:800}
 .pl-next{margin-top:8px;padding:12px 14px;border-radius:14px;background:rgba(255,255,255,.1);text-align:left;width:100%;max-width:440px}
 .pl-step{display:flex;align-items:center;gap:16px;justify-content:center;margin:8px 0}.pl-step button{width:60px;height:60px;border-radius:50%;font-size:28px;background:rgba(255,255,255,.14);color:#fff;padding:0}
 .pl-step output{font-size:64px;font-weight:800;min-width:2ch;font-variant-numeric:tabular-nums}
@@ -890,11 +890,12 @@ const FRIED=/fried|fish cake|\bbakes?\b|patty|roll\b|pie\b|puff|phulourie|egg ba
 F.forEach(f=>{const w=treatWhy(f);f.tw=w;if(w)f.r='t';else if(f.r==='t')f.r='a'});
 // a very big portion of an energy-dense food counts as a treat too
 // how many treats an entry uses: under 100 cal is a taste (free), then one treat per 300 cal
-const treatUnits=(r,kcal,big)=>r!=='t'?0:big?1:kcal<100?0:Math.ceil(kcal/300);
-const entTreats=e=>{const f=byName(e.n);if(!f)return 0;return treatUnits(nut(e).r,e.kcal,bigTreat(f,e.kcal))};
+// treat budget: about 12% of your daily goal on average (200 cal on 1,690), so 1,400 a week.
+// Spend it how you like (a pack of Teatime every day, or more at the weekend) as long as sugar and protein stay on target.
+const entTreatK=e=>e.kcal>5&&nut(e).r==='t'?e.kcal:0;
 const bigTreat=(f,kcal)=>f.r==='a'&&f.k>=250&&kcal>=500&&['snack','sweet','fat','starch'].includes(f.c);
 const RATE={g:['Go-to','var(--grn)'],a:['In portions','#b07800'],t:['Treat','var(--bad)']};
-const SALT_GOAL=5,TREATS=3;
+const SALT_GOAL=5,TREAT_DAY=()=>Math.max(150,Math.round(S.goal*.12/10)*10),TREAT_WEEK=()=>TREAT_DAY()*7;
 // added-sugar limit: the lower of 10% of your daily goal (WHO) and the American Heart Association's 36 g for men / 25 g for women
 const sugarGoal=()=>Math.min(Math.round(S.goal*.1/4),S.prof.sex==='f'?25:36);
 // sugar (g) and sodium (mg) for a log entry, worked out from its calories
@@ -903,7 +904,9 @@ function nut(e){const f=byName(e.n);if(!f||!(f.k>0))return{s:0,ns:0,na:0,p:0,r:'
 function proGoal(){const m=me();if(m)return Math.round(1.8*Math.min(m.kg,25*(m.cm/100)**2)/5)*5;const kg=latestKg(true);return kg?Math.round(1.4*kg/5)*5:null}
 const salt=na=>na*2.5/1000;
 const weekKeys=k=>{const m=monday(k);return[...Array(7)].map((_,i)=>shift(m,i))};
-function treatsIn(keys){return keys.reduce((a,k)=>a+(S.log[k]||[]).reduce((b,e)=>b+entTreats(e),0),0)}
+function treatsIn(keys){return keys.reduce((a,k)=>a+(S.log[k]||[]).reduce((b,e)=>b+entTreatK(e),0),0)}
+// where you should be by the end of today if you spread the budget evenly
+const treatPace=k=>TREAT_DAY()*(((parse(k).getDay()+6)%7)+1);
 function swapFor(f){const n=f.n.toLowerCase();
  if(/ice cream/.test(n))return'One scoop in a small cup, not a bowl. Or blend a frozen banana for "nice cream".';
  if(/fried chicken/.test(n))return'Baked chicken with the skin off saves about 100 cal a piece and a lot of salt.';
@@ -971,7 +974,7 @@ function renderSearch(){
  const q=$('#q').value.trim().toLowerCase(),all=foods().filter(match);let list;
  if(q){const w=q.split(/\s+/);list=all.filter(f=>w.every(x=>f.n.toLowerCase().includes(x))).slice(0,12);$('#qhint').textContent=list.length?'':'No match. Build it from its ingredients (🍲 below), save it as your own food'+(smp?', or describe it to Claude.':'.')}
  else if(cuis==='all'){list=S.recent.map(byName).filter(Boolean).slice(0,8);$('#qhint').textContent=list.length?'Your recent foods':'Type to search, or pick Bajan, Guyanese or Caribbean to browse'}
- else if(cuis==='treat'){list=all;$('#qhint').textContent=`${all.length} foods. A treat is a dessert or sweet, a sugary drink, alcohol, fast food, or chips and other rich snacks. Under 100 cal is a free taste; then each 300 cal uses one of your ${TREATS} treats a week. Savoury staples like fish cakes and bakes are not treats.`}
+ else if(cuis==='treat'){list=all;$('#qhint').textContent=`${all.length} foods. A treat is a dessert or sweet, a sugary drink, alcohol, fast food, or chips and other rich snacks. You have a treat budget of about ${TREAT_DAY()} cal a day (${TREAT_WEEK().toLocaleString()} a week): spend it how you like, as long as your added sugar stays under ${sugarGoal()} g a day and you still hit your protein. Savoury staples like fish cakes and bakes are not treats.`}
  else{list=cuis==='W'?[...all.filter(f=>f.z==='W'),...all.filter(f=>f.z!=='W')]:all;$('#qhint').textContent=`${all.length} foods`}
  $('#res').innerHTML=list.map(f=>`<li><button type="button" data-f="${esc(f.n)}"><span>${badge(gradeOf(f,null))} ${esc(f.n)}${f.mine?' <small>(yours)</small>':''}</span><small><b class="num">${Math.round(f.k*f.u[0][1]/100)} cal</b> per ${esc(f.u[0][0])} · <span style="color:${RATE[f.r||'a'][1]};font-weight:600">${RATE[f.r||'a'][0]}</span></small></button></li>`).join('');
 }
@@ -1019,15 +1022,19 @@ const entGrade=e=>e.kcal>5?gradeOf(byName(e.n),e.kcal,e.m):null;
 function gradeAvg(keys){let w=0,t=0;keys.forEach(k=>(S.log[k]||[]).forEach(e=>{const g=entGrade(e);if(g!=null){t+=g*e.kcal;w+=e.kcal}}));return w?Math.round(t/w):null}
 const badge=(sc,big)=>{if(sc==null)return'';const[,L,c]=letter(sc);return `<span class="grade${big?' big':''}" style="background:${c}" title="Food grade ${L} (${sc} of 100)">${L}</span>`};
 const gradeWord=sc=>{const L=letter(sc)[1],T=TONE();return L==='A'?(T==='tough'?'Excellent. This is the standard.':'Excellent choices.'):L==='B'?(T==='tough'?'Good. Not perfect, but good.':'Good choices.'):L==='C'?(T==='tough'?'Average. Average gets you nowhere.':'Average: some swaps would help.'):L==='D'?(T==='tough'?'Poor. Too much fried, sweet or oversized food.':'Below par: too much fried, sweet or big portions.'):(T==='tough'?'Failing. This is the food that keeps the weight on.':'Mostly treats and big portions.')};
-function advice(f,kc){const big=kc!=null&&bigTreat(f,kc),r=big?'t':f.r||'a',[lab,col]=RATE[r],had=treatsIn(weekKeys(day)),sw=swapFor(f),T=TONE();let msg='';
+function advice(f,kc){const big=kc!=null&&bigTreat(f,kc),r=big?'t':f.r||'a',[lab,col]=RATE[r],had=treatsIn(weekKeys(day)),sw=swapFor(f),T=TONE();let msg='';const TW=TREAT_WEEK(),pace=treatPace(day);
  const G=gradeParts(f,kc??null,meal),gl=G?`<span class="gl">${badge(G.sc)} <b>Grade ${letter(G.sc)[1]}</b>${kc!=null?' for this amount':''}: ${esc(G.why.join(', '))}.</span>`:'';
  const tk=kc!=null&&f.k>0&&f.c!=='veg'?(()=>{const sg=suggest(f,meal);return sg.g?kc/(f.k*sg.g/100):0})():0;
  const port=tk>1.5?(T==='tough'?` <b>That is ${Math.round(tk*10)/10}× a normal ${meal.toLowerCase()} portion. Cut it down.</b>`:` This is ${Math.round(tk*10)/10}× a normal ${meal.toLowerCase()} portion.`):'';
  if(r==='g')msg=(T==='tough'?'Good choice. This is what your plates should be built on.':'A go-to food. Build your plates around foods like this.')+port;
  else if(r==='a')msg=(FRIED.test(f.n)?(T==='tough'?'Fried or rich. One normal portion, no seconds, or it becomes a treat.':'Not a treat, but it is fried or rich, so keep to the usual portion. Over about 500 cal of it at once counts as a treat.'):'Fine in the suggested portion.')+port+(sw?' '+esc(sw):'');
- else{const u=kc==null?1:treatUnits('t',kc,big),left=TREATS-had,why=big?'This is a big portion (500+ cal), so it counts as one treat. ':f.tw?`Treat because ${f.tw==='alcohol'?'it has alcohol':f.tw==='fast food'?'it is fast food':'it is a '+esc(f.tw)}. `:'';
-  msg=why+(u===0?'A taste this small (under 100 cal) does not use a treat. Its sugar still counts in your sugar bar.':
-   (u>1?`This amount uses <b>${u} treats</b> (one per 300 cal). `:'This uses 1 treat. ')+(left>=u?(T==='tough'?`Treat ${had+u} of ${TREATS} this week. Make it worth it, then stop.`:`You have had ${had} of ${TREATS} this week, so this takes you to ${had+u}. Enjoy it and stop at this portion.`):left>0?(T==='tough'?`You only have ${left} left. This is too much: cut it or skip it.`:`You only have ${left} left this week. Have a smaller amount, or save it for Monday.`):(T==='tough'?`All ${TREATS} treats are gone this week. Put it down.`:`You have used all ${TREATS} this week. Better to skip this until Monday.`)))+port;if(sw)msg+=` <b>Better choice:</b> ${esc(sw)}`}
+ else{const add=kc==null?Math.round(f.k*f.u[0][1]/100):Math.round(kc),after=had+add,dn=dayNut(day),sgAdd=kc!=null&&f.k>0?(f.s||0)*kc/f.k:0,sgAfter=Math.round(dn.s+sgAdd),why=big?'This is a big portion (500+ cal), so it counts as a treat. ':f.tw?`Treat because ${f.tw==='alcohol'?'it has alcohol':f.tw==='fast food'?'it is fast food':'it is a '+esc(f.tw)}. `:'';
+  const sugarOver=sgAfter>sugarGoal(),wkOver=after>TW,ahead=!wkOver&&after>pace+TREAT_DAY();
+  msg=why+`This takes your treat budget to <b>${after.toLocaleString()} of ${TW.toLocaleString()} cal</b> this week. `+
+   (wkOver?(T==='tough'?`That is ${(after-TW).toLocaleString()} over the week's budget. Put it down, or have half.`:`That goes ${(after-TW).toLocaleString()} cal over the week's budget. Have a smaller amount, or save it for Monday.`)
+   :ahead?(T==='tough'?`You are spending it faster than the week allows. Fine today, but the rest of the week gets tight.`:`You are ahead of pace (about ${pace.toLocaleString()} by today), so go lighter on treats for the next few days.`)
+   :(T==='tough'?'Within budget. Enjoy it, then stop at this portion.':'Within budget. Enjoy it and stop at this portion.'))+
+   (sugarOver?` <b>Sugar:</b> this takes you to ${sgAfter} g today, over your ${sugarGoal()} g limit${T==='tough'?'. That is the real problem with it':''}.`:sgAdd>=5?` Sugar after this: ${sgAfter} of ${sugarGoal()} g today.`:'')+port;if(sw)msg+=` <b>Better choice:</b> ${esc(sw)}`}
  return `<p class="adv" style="border-left-color:${col}"><b style="color:${col}">${lab}.</b> ${msg}${gl?'<br>'+gl:''}</p>`}
 function selInfo(){const kc=kcalOf();$('#kc').textContent=Math.round(kc);const f=sel.f;{const a=$('#sel .adv');if(a)a.outerHTML=advice(f,kc)}if(!(f.k>0)){$('#ss').textContent='';return}
  const g=kc/f.k*100,sg=(f.s||0)*g/100,ns=(f.ns||0)*g/100,sl=salt((f.na||0)*g/100);
@@ -1059,7 +1066,7 @@ function renderPlate(){const box=$('#plate');plate=plate.map(x=>x.f?x:{f:byName(
  if(tot>b*1.15)tips.push(TONE()==='tough'?`This plate is ${Math.round(tot-b)} cal over your ${meal.toLowerCase()} budget. Take something off or tap Size it for me. Do not eat it as is.`:`This plate is ${Math.round(tot-b)} cal over your ${meal.toLowerCase()} budget. Tap Size it for me to fit it.`);
  if(cs.filter(c=>c==='starch').length>1)tips.push('Two starches: the app has split the starch portion between them. One is better.');
  if(!cs.some(c=>c==='protein'||c==='meal'))tips.push('Add a protein (chicken, fish, dhal, channa) to stay full longer.');
- if(plate.some(x=>x.f.r==='t'))tips.push('There is a treat on this plate: it counts toward your 3 for the week.');
+ if(plate.some(x=>x.f.r==='t'))tips.push(`There is a treat on this plate: its calories come out of your treat budget (${treatsIn(weekKeys(day)).toLocaleString()} of ${TREAT_WEEK().toLocaleString()} used this week).`);
  if(sl>=2)tips.push(`This plate has about ${sl.toFixed(1)} g of salt, ${Math.round(sl/SALT_GOAL*100)}% of your day. Go light on gravy and add no salt at the table.`);
  box.innerHTML=`<h3><span>${plateName?esc(plateName):`Building your ${meal.toLowerCase()}`}</span><span class="num" style="color:${tot>b*1.05?'var(--bad)':'inherit'}">${Math.round(tot)} / ${b} cal</span></h3>
  <p class="mut" style="margin:0 0 4px">Everything in this meal. Change the grams to what is on your plate, or tap <b>Size it for me</b> to fit your ${meal.toLowerCase()} budget.</p>
@@ -1076,6 +1083,7 @@ function addEntry(n,kcal,a,u){
  (S.log[day]??=[]).push({id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),n,kcal:Math.round(kcal),a,u,m:meal,t:day===TODAY?Date.now():null});
  S.recent=[n,...S.recent.filter(x=>x!==n)].slice(0,12);save();
 }
+function bar2(lab,v,goal,pace){const p=Math.min(100,v/goal*100),m=Math.min(100,pace/goal*100);return `<div class="ssbar"><span>${lab}</span><i><b class="${v>goal?'over':v>pace+TREAT_DAY()?'warn':''}" style="width:${p}%"></b><u style="left:${m}%"></u></i><span class="num">${Math.round(v).toLocaleString()} / ${goal.toLocaleString()}</span></div>`}
 function bar(lab,v,goal,unit){const p=Math.min(100,v/goal*100),reach=unit==='reach';return `<div class="ssbar"><span>${lab}</span><i><b class="${reach?'reach':v>goal?'over':''}" style="width:${p}%"></b></i><span class="num">${unit==='g1'?v.toFixed(1):Math.round(v)} / ${goal} g${reach&&v>=goal?' ✓':''}</span></div>`}
 function dayNut(k){return(S.log[k]||[]).reduce((a,e)=>{const n=nut(e);a.s+=n.s;a.ns+=n.ns;a.na+=n.na;a.p+=n.p;return a},{s:0,ns:0,na:0,p:0})}
 function renderWeekCard(){const ks=weekKeys(day).filter(k=>k<=TODAY),logged=ks.filter(k=>(S.log[k]||[]).length),n=logged.length;
@@ -1084,11 +1092,12 @@ function renderWeekCard(){const ks=weekKeys(day).filter(k=>k<=TODAY),logged=ks.f
  const by={};logged.forEach(k=>(S.log[k]||[]).forEach(e=>{const x=nut(e);(by[e.n]??={s:0,na:0,c:0});by[e.n].s+=x.s;by[e.n].na+=x.na;by[e.n].c++}));
  const top=key=>Object.entries(by).sort((a,b)=>b[1][key]-a[1][key]).filter(([,v])=>v[key]>0).slice(0,2).map(([nm])=>nm.toLowerCase());
  let adv;
- if(tr>TREATS)adv=TONE()==='tough'?`You are ${tr-TREATS} over your ${TREATS} treats this week. That is not treating yourself, that is no limit at all. None until Monday.`:`You are ${tr-TREATS} over your ${TREATS} treats this week. Keep the rest of the week treat-free: it resets on Monday.`;
+ const TW=TREAT_WEEK();
+ if(tr>TW)adv=TONE()==='tough'?`You have spent ${tr.toLocaleString()} cal on treats this week, ${(tr-TW).toLocaleString()} over your ${TW.toLocaleString()} budget. That is not treating yourself, that is no limit at all. None until Monday.`:`You have spent ${tr.toLocaleString()} cal on treats, ${(tr-TW).toLocaleString()} over your ${TW.toLocaleString()} budget. Keep the rest of the week treat-free: it resets on Monday.`;
  else if(sl>SALT_GOAL)adv=`<b>Salt is your main thing to work on</b> (about ${sl.toFixed(1)} g a day; aim under ${SALT_GOAL} g). Most came from ${top('na').join(' and ')}. Season with fresh herbs, lime, garlic and pepper instead of salt, cubes and packet seasoning, and soak salted meat and fish overnight.`;
  else if(sg>sugarGoal())adv=`<b>Sugar is your main thing to work on</b> (about ${Math.round(sg)} g a day; aim under ${sugarGoal()} g). Most came from ${top('s').join(' and ')}. Drinks are the easiest win: cut the sugar in tea, mauby and sorrel by half.`;
- else if(tr===TREATS)adv=`That is all ${TREATS} treats for this week. Sugar and salt are on target, so stick with go-to foods until Monday.`;
- else adv=TONE()==='tough'?`Good week. Sugar and salt are under target and you have ${TREATS-tr} treat${TREATS-tr===1?'':'s'} left. This is the standard: hold it.`:`Good week so far: sugar and salt are under target and you have ${TREATS-tr} treat${TREATS-tr===1?'':'s'} left.`;
+ else if(tr>=TW*.9)adv=`Your treat budget is nearly used (${tr.toLocaleString()} of ${TW.toLocaleString()} cal). Sugar and salt are on target, so stick with go-to foods until Monday.`;
+ else adv=TONE()==='tough'?`Good week. Sugar and salt are under target and you have ${(TW-tr).toLocaleString()} treat cal left. This is the standard: hold it.`:`Good week so far: sugar and salt are under target and you have ${(TW-tr).toLocaleString()} cal of treats left.`;
  const gw=gradeAvg(ks),ents=ks.flatMap(k=>(S.log[k]||[]).map(e=>({e,g:entGrade(e)}))).filter(x=>x.g!=null),agg={};ents.forEach(({e,g})=>{(agg[e.n]??={n:e.n,t:0,w:0});agg[e.n].t+=g*e.kcal;agg[e.n].w+=e.kcal});
  const byG=Object.values(agg).map(a=>({n:a.n,g:Math.round(a.t/a.w),w:a.w})).sort((a,b)=>b.g-a.g),best=byG.filter(x=>x.g>=85).slice(0,2),worst=byG.filter(x=>x.g<55).sort((a,b)=>a.g-b.g||b.w-a.w).slice(0,2);
  const past=[3,2,1].map(i=>gradeAvg(weekKeys(shift(ks[0],-7*i)))).filter(x=>x!=null);
@@ -1096,7 +1105,7 @@ function renderWeekCard(){const ks=weekKeys(day).filter(k=>k<=TODAY),logged=ks.f
   ${best.length||worst.length?`<p style="margin:6px 0 0;font-size:15px">${best.length?`Best: ${best.map(x=>esc(x.n.replace(/\s*\(.*?\)/,''))+' '+badge(x.g)).join(', ')}. `:''}${worst.length?`${TONE()==='tough'?'Dragging you down':'Pulling it down'}: ${worst.map(x=>esc(x.n.replace(/\s*\(.*?\)/,''))+' '+badge(x.g)).join(', ')}.`:''}</p>`:''}
   <p class="mut" style="margin:4px 0 10px;font-size:13px">Every food you log gets a grade from what it is (go-to, fried, sugary, salty, high in protein) and how big the portion was. The week is the average, weighted by calories.</p>`:'';
  box.innerHTML=`<h3>Your week so far</h3>${gHTML}
- <p style="margin:0 0 8px">Treats <b class="num" style="color:${tr>TREATS?'var(--bad)':'inherit'}">${tr} of ${TREATS}</b> <span class="mut">· resets Monday</span></p>
+ <div style="margin:0 0 8px">${bar2('Treat budget',tr,TREAT_WEEK(),treatPace(ks.at(-1)))}<p class="mut" style="margin:2px 0 0;font-size:13px">About ${TREAT_DAY()} cal a day, ${TREAT_WEEK().toLocaleString()} a week, spent how you like · resets Monday. The marker is where you would be if you spread it evenly.</p></div>
  <p class="mut" style="margin:0">Daily average over ${n} day${n===1?'':'s'}:</p>${pg?bar('Protein',pa,pg,'reach'):''}${bar('Added sugar',sg,sugarGoal())}${bar('Salt',sl,SALT_GOAL,'g1')}
  <p style="margin:10px 0 0">${adv}</p>${pg&&pa<pg*.75?`<p style="margin:8px 0 0"><b>Protein is low</b> (about ${Math.round(pa)} g a day; aim for ${pg} g). It keeps your muscle while you lose fat and keeps you full. Add an egg at breakfast, a palm of chicken or fish at lunch and dinner, or swap some rice for dhal or channa.</p>`:''}
  <p style="margin:10px 0 0"><b>Lean towards:</b> steamed or baked fish, baked chicken without the skin, dhal and channa, boiled provisions (cassava, eddoe, green plantain, sweet potato), bora, pak choi and salad, fruit, and water. Tap <b>Go-to</b> above to see them all.</p>`}
@@ -1212,7 +1221,7 @@ function hardTruth(d){if(TONE()==='gentle'||!d.L.length&&idleDays()<2)return[];c
  if(mr>=2)say('🛑',`${mr} workouts missed in a row.`,'You are not taking a break, you are quitting slowly. Twenty minutes today. No negotiating.','Start guided workout','work');
  else if(mr===1&&d.tday&&!d.wkt)say('🛑','You skipped your last workout.','That one is gone. Today you show up.','Start guided workout','work');
  if(idle>=3)say('🪑',`${idle} days with no exercise logged at all.`,'Your body will not change sitting down. Walk for '+walkTarget()+' minutes today, even if it is slow.','Log a walk','train');
- const tr=treatsIn(weekKeys(TODAY));if(tr>TREATS)say('🍰',`${tr} treats this week against a limit of ${TREATS}.`,'At this point they are not treats. They are your diet.');
+ const tr=treatsIn(weekKeys(TODAY));if(tr>TREAT_WEEK())say('🍰',`${tr.toLocaleString()} cal of treats this week against a budget of ${TREAT_WEEK().toLocaleString()}.`,'At this point they are not treats. They are your diet.');
  if(d.dn.s>sugarGoal()*1.5)say('🍬',`${Math.round(d.dn.s)} g of added sugar today, ${Math.round(d.dn.s/sugarGoal()*100-100)}% over your limit.`,'That is how type 2 diabetes is built, one sweet drink at a time.');
  if(d.L.length&&h>=20&&d.eaten<S.goal*.6&&!S.fast.on)out.push(['🥩',`Only ${d.eaten.toLocaleString()} cal today. Starving is not discipline: it costs muscle and sets up a binge tomorrow. Eat a proper protein meal if your window is open.`]);
  if(!d.L.length&&h>=14)say('📝',`Nothing logged today and it is ${tfmt(new Date())}.`,'Food you do not log still counts. Log it now, even the bad stuff.');
@@ -1238,7 +1247,7 @@ function trainCard(){const k=TODAY,d=dayFacts(k),wk=weekKeys(k),plan=wk.filter(i
  return `<div class="tcard"><h3>${head}</h3>${out.join('')}</div>`}
 function dayFacts(k){const L=S.log[k]||[],eaten=total(k),dn=dayNut(k),pg=proGoal(),E=S.ex[k]||[],wkt=E.some(e=>e.kind==='cal'),mins=E.reduce((a,e)=>a+e.min,0),
  out=L.filter(e=>e.t&&e.kcal>5&&!windowAt(e.t).inside).length,fasts=S.fast.hist.filter(h=>key(new Date(h.e))===k),water=S.water[k]||0,mk=makeup(k),tday=S.tdays.includes(parse(k).getDay())||mk;
- return{L,eaten,left:S.goal-eaten,dn,pg,sl:salt(dn.na),wkt,mins,mk,burn:burned(k),out,fasts,water,tday,treats:L.reduce((b,e)=>b+entTreats(e),0)}}
+ return{L,eaten,left:S.goal-eaten,dn,pg,sl:salt(dn.na),wkt,mins,mk,burn:burned(k),out,fasts,water,tday,treats:L.reduce((b,e)=>b+entTreatK(e),0)}}
 function summaryHTML(k,title){const d=dayFacts(k);if(!d.L.length)return'';
  const W=[];const add=(ok,txt,fix)=>W.push({ok,txt,fix});
  add(d.eaten<=S.goal&&d.eaten>=S.goal*.7,d.eaten>S.goal?`Calories: ${d.eaten.toLocaleString()}, ${(d.eaten-S.goal).toLocaleString()} over`:d.eaten<S.goal*.7?`Calories: ${d.eaten.toLocaleString()}, well under (too little slows things down)`:`Calories: ${d.eaten.toLocaleString()} of ${S.goal.toLocaleString()}`,d.eaten>S.goal?'Plan your plates before eating so the portions are set before you are hungry.':'Eat at least 70% of your goal: too little leads to bingeing and muscle loss.');
@@ -1335,7 +1344,7 @@ function renderNow(){const box=$('#now');
  const due=Math.round(S.wgoal*Math.min(1,Math.max(0,(h-7)/14)));if(d.water<due)tip('💧',`Water: ${d.water} of ${S.wgoal} glasses. You should be at about ${due} by now.`,'+1 glass','water');
  if(!S.weights.some(x=>x.d===TODAY)&&h<12)tip('⚖️','Weigh in now, before you eat or drink, for the most accurate reading.','Log weight','weigh');
  const sp=suggestPlan();if(sp)tip('🔁',sp.why,`Switch to ${sp.plan}`,'plan2:'+sp.plan);
- const tr=treatsIn(weekKeys(TODAY));if(tr>=TREATS)tip('🚫',`All ${TREATS} treats used this week. Go-to foods only until Monday.`);
+ const tr=treatsIn(weekKeys(TODAY));if(tr>=TREAT_WEEK())tip('🚫',`Treat budget used up this week (${tr.toLocaleString()} of ${TREAT_WEEK().toLocaleString()} cal). Go-to foods only until Monday.`);
  const late=!w.inside&&!S.fast.on||h>=21,ht=hardTruth(d),hard=[...ht.filter(x=>!x[4]),...ht.filter(x=>x[4])].map(([i,t,b,a,g])=>`<li class="${g?'good':'hard'}"><span>${i}</span><span>${t}</span>${b?`<button type="button" data-now="${a}">${b}</button>`:''}</li>`);
  const tone=`<div class="tone"><span>Coach:</span>${[['gentle','Gentle'],['straight','Straight talk'],['tough','Tough']].map(([v,l])=>`<button type="button" data-now="tone:${v}" aria-pressed="${TONE()===v}">${l}</button>`).join('')}</div>`;
  box.innerHTML=`<div class="now"><h3>${esc(head)}</h3>${sub?`<p class="sub">${esc(sub)}</p>`:''}<ul>${[...hard.slice(0,5),...tips].slice(0,8).join('')}</ul>${tone}</div>${late?summaryHTML(TODAY,"Today's summary"):''}`}
@@ -1797,7 +1806,7 @@ function verdict(v,qty){const kc=v.kcal*qty,sg=v.sugar*qty,na=v.sodium*qty,pr=v.
  else why.push(`${Math.round(kc)} cal fits: you have ${left} left today.`);
  if(dn.s+sg>sugarGoal()){up(sg>=10?2:1);why.push(`Takes your added sugar to ${Math.round(dn.s+sg)} g today (limit ${sugarGoal()} g).`)}else if(sg>=12){up(1);why.push(`${Math.round(sg)} g of sugar is about ${Math.round(sg/4)} teaspoons.`)}
  if(salt(dn.na+na)>SALT_GOAL){up(salt(na)>=1?2:1);why.push(`Takes your salt to ${salt(dn.na+na).toFixed(1)} g today (limit ${SALT_GOAL} g).`)}else if(salt(na)>=1.2){up(1);why.push(`Salty: ${salt(na).toFixed(1)} g of salt, a quarter of your day.`)}
- if(r==='t'){const had=treatsIn(weekKeys(day));if(had>=TREATS){up(2);why.push(`It counts as a treat, and you have had ${had} of ${TREATS} this week.`)}else{up(1);why.push(`It counts as a treat: ${had+1} of ${TREATS} this week.`)}}
+ if(r==='t'){const had=treatsIn(weekKeys(day)),after=had+Math.round(kc);if(after>TREAT_WEEK()){up(2);why.push(`It is a treat, and it would take you ${(after-TREAT_WEEK()).toLocaleString()} cal over this week's treat budget.`)}else{up(1);why.push(`It is a treat: ${after.toLocaleString()} of your ${TREAT_WEEK().toLocaleString()} cal treat budget this week.`)}}
  if(day===TODAY&&!S.fast.on&&!windowAt(Date.now()).inside&&kc>5){up(1);const w=windowAt(Date.now());why.push(`Your eating window is closed. It opens at ${tfmt(new Date(+w.o+864e5))}: save it till then.`)}
  if(S.fast.on&&kc>5){up(1);why.push('You have a fast running. Eating this ends it.')}
  if(pr>=10)why.push(`Good: ${Math.round(pr)} g of protein.`);
