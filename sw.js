@@ -1,6 +1,6 @@
 // Island Calorie Log service worker: network-first, falls back to cache when offline.
 // Bump CACHE after every change so phones pick up the new version.
-const CACHE = 'icl-v38';
+const CACHE = 'icl-v39';
 const FILES = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', e => {
@@ -18,8 +18,10 @@ self.addEventListener('activate', e => {
 self.addEventListener('fetch', e => {
   const req = e.request;
   if (req.method !== 'GET') return;
+  // same-origin files always ask the server (cheap if unchanged), so a new version is never hidden by the browser cache
+  const same = new URL(req.url).origin === location.origin;
   e.respondWith(
-    fetch(req)
+    (same ? fetch(req.url, { cache: 'no-cache', credentials: 'same-origin' }) : fetch(req))
       .then(res => {
         if (res && res.ok && (new URL(req.url).origin === location.origin || req.url.includes('fonts.g'))) {
           const copy = res.clone();

@@ -2068,7 +2068,11 @@ $('#airesults').onclick=e=>{const a=e.target.closest('[data-ai]'),s=e.target.clo
  if(s){const x=aiItems[+s.dataset.aisave],g=x.grams>0?x.grams:100;S.foods=S.foods.filter(f=>f.n!==String(x.name));S.foods.push({n:String(x.name),k:x.kcal/g*100,u:[[`portion (${Math.round(g)} g)`,g]],c:'meal'});s.textContent='Saved';s.disabled=true;save()}};
 
 all();status();
-if(!window.claude&&'serviceWorker' in navigator&&location.protocol==='https:'){navigator.serviceWorker.register('sw.js').catch(()=>{})}
+if(!window.claude&&'serviceWorker' in navigator&&location.protocol==='https:'){navigator.serviceWorker.register('sw.js').catch(()=>{});
+ // look for a new version whenever the app comes back to the front, and switch to it straight away
+ const had=!!navigator.serviceWorker.controller;let reloading=false;
+ navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!reloading){reloading=true;try{LS.set('bcl_state',JSON.stringify(S))}catch(e){}location.reload()}});
+ document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')navigator.serviceWorker.getRegistration().then(r=>r&&r.update()).catch(()=>{})})}
 (async()=>{try{art=await window.claude?.use?.('artifact')||null}catch(e){art=null}status();if(pending)flush()})();
 (async()=>{try{smp=await window.claude?.use?.('sample')||null}catch(e){smp=null}$('#ask').hidden=!smp;renderSearch();
  if(smp){try{const l=typeof smp.limits==='function'?await smp.limits():null;$('#aiphoto').hidden=!(l&&l.images)}catch(e){}}})();
