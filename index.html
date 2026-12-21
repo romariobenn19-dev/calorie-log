@@ -137,6 +137,13 @@ h1,h2,h3,h4,.fstate,.exn b{text-wrap:balance}p,li{text-wrap:pretty}
 .tag{font-size:12px;font-weight:600;color:var(--bad);margin-left:6px}
 .adv{margin:10px 0 0;padding:8px 12px;border-left:4px solid;background:var(--bg);border-radius:0 8px 8px 0;font-size:15px}
 .swp{margin:8px 0 0;display:grid;gap:6px;font-size:14px}.swp button{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px;align-items:center;text-align:left;padding:8px 10px;font-size:14px;background:var(--bg);color:inherit;border:1px solid var(--line)}.swp small{color:#1f8a4c;font-weight:700;white-space:nowrap}
+.gbtn{all:unset;cursor:pointer;display:inline-flex}.gbtn:focus-visible{outline:2px solid var(--blue);border-radius:6px}
+.ewhy{grid-column:1/-1;font-size:14px;background:var(--card);border-radius:10px;padding:8px 10px}.ewhy p{margin:0}.ewhy p+p{margin-top:6px}
+.gdet{margin:6px 0 8px;font-size:15px}.gdet summary{cursor:pointer;font-weight:700;color:var(--blue)}
+.mixbar{display:flex;height:14px;border-radius:7px;overflow:hidden;background:var(--line)}.mixbar i{display:block;height:100%}
+.mixkey{display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:6px;font-size:13px}.mixkey span{display:inline-flex;align-items:center;gap:4px}.mixkey i{width:10px;height:10px;border-radius:3px;display:inline-block}
+.gwhy{margin:4px 0 0;padding-left:20px}.gwhy li{margin:0 0 6px}
+.exi{margin:10px 0 0;padding:10px 12px;border-radius:12px;background:var(--card);font-size:15px}.walkc{display:block;margin-top:4px}
 .fresh{margin:0 0 10px;padding:10px 12px;border-radius:12px;background:var(--card);font-size:15px}.fresh p{margin:4px 0 0}
 .ssbar{display:grid;grid-template-columns:7.5em minmax(0,1fr) auto;gap:10px;align-items:center;font-size:14px;margin:4px 0}.ssbar i{height:10px;border-radius:5px;background:var(--card);position:relative;overflow:hidden}.ssbar i b{position:absolute;inset:0 auto 0 0;background:var(--blue);border-radius:5px}.ssbar i b.over{background:var(--bad)}.ssbar i b.reach{background:var(--grn)}
 .wkc{margin-top:18px;padding:14px 16px;border-radius:14px;background:var(--card)}.wkc h3{margin:0 0 8px}.wkc .ssbar i{background:var(--bg)}
@@ -1033,19 +1040,79 @@ function renderSel(){
 const LET=[[85,'A','#1f8a4c'],[70,'B','#5a9a1e'],[55,'C','#b07800'],[40,'D','#d9822b'],[0,'F','#c62828']];
 const letter=sc=>LET.find(x=>sc>=x[0]);
 function gradeParts(f,kcal,m){if(!f)return null;if(f.c==='drink'&&f.k<5)return{sc:95,why:['no calories']};
- const why=[],r=kcal!=null&&bigTreat(f,kcal)?'t':f.r||'a';let sc=r==='g'?90:r==='t'?(ALC.test(f.n)?30:35):70;
+ const why=[],fl={treat:0,fried:0,sugar:0,salt:0,port:0,pro:0},r=kcal!=null&&bigTreat(f,kcal)?'t':f.r||'a';fl.treat=r==='t';let sc=r==='g'?90:r==='t'?(ALC.test(f.n)?30:35):70;
  why.push(r==='g'?'a go-to food':r==='t'?(f.tw||'a treat'):'fine in portions');
  if(f.k>0){const per=100/f.k,pr=(f.p||0)*per,sg=(f.s||0)*per,na=(f.na||0)*per;
-  if(pr>=8){sc+=8;why.push('high in protein')}else if(pr>=5)sc+=4;
-  if(sg>=10){sc-=15;why.push('a lot of added sugar')}else if(sg>=5){sc-=8;why.push('some added sugar')}
-  if((f.na||0)>=300){if(na>=400){sc-=10;why.push('very salty')}else if(na>=250){sc-=5;why.push('salty')}}}
- if(FRIED.test(f.n)){sc-=8;why.push('fried or rich')}
+  if(pr>=8){sc+=8;fl.pro=1;why.push('high in protein')}else if(pr>=5)sc+=4;
+  if(sg>=10){sc-=15;fl.sugar=1;why.push('a lot of added sugar')}else if(sg>=5){sc-=8;fl.sugar=1;why.push('some added sugar')}
+  if((f.na||0)>=300){if(na>=400){sc-=10;fl.salt=1;why.push('very salty')}else if(na>=250){sc-=5;fl.salt=1;why.push('salty')}}}
+ if(FRIED.test(f.n)){sc-=8;fl.fried=1;why.push('fried or rich')}
  if(f.c==='veg'||f.c==='fruit')sc+=5;
  if(kcal!=null&&f.c!=='veg'&&f.k>0){const sg=suggest(f,m||meal),tk=sg.g?f.k*sg.g/100:null;
-  if(tk){const x=kcal/tk;if(x>2){sc-=25;why.push(`${Math.round(x*10)/10}× a normal portion`)}else if(x>1.5){sc-=15;why.push(`${Math.round(x*10)/10}× a normal portion`)}else if(x>1.2){sc-=6;why.push('a bit over the portion')}}
+  if(tk){const x=kcal/tk;fl.port=x;if(x>2){sc-=25;why.push(`${Math.round(x*10)/10}× a normal portion`)}else if(x>1.5){sc-=15;why.push(`${Math.round(x*10)/10}× a normal portion`)}else if(x>1.2){sc-=6;why.push('a bit over the portion')}}
   if(r==='t'&&kcal<100){sc+=20;why.push('only a small taste')}}
- return{sc:Math.max(0,Math.min(100,Math.round(sc))),why}}
+ return{sc:Math.max(0,Math.min(100,Math.round(sc))),why,fl}}
 const gradeOf=(f,kcal,m)=>gradeParts(f,kcal,m)?.sc??null;
+// minutes of brisk walking (about 3.5 METs, counting only the extra over sitting) to burn off some calories
+const aL=(sc,b)=>{const l=letter(sc)[1];return(l==='A'||l==='F'?'an ':'a ')+(b?`<b>${l}</b>`:l)};
+const walkMin=kc=>Math.max(1,Math.round(kc/((3.5-1)*latestKg()/60)));
+const short=n=>n.replace(/\s*\(.*?\)/g,'');
+// why one logged food got its grade, and what would lift it
+function entWhy(e){const f=byName(e.n);if(!f)return'';const G=gradeParts(f,e.kcal,e.m);if(!G)return'';const L=letter(G.sc)[1],T=TONE();
+ const GOOD=/go-to|protein|small taste|no calories/,minus=G.why.filter(w=>!GOOD.test(w)&&w!=='fine in portions').map(w=>w==='a treat'||/^(fast food|alcohol|dessert|sugary|chips|sweet)/.test(w)&&G.fl.treat?'a treat ('+w.replace(/^a /,'')+')':w),plus=G.why.filter(w=>GOOD.test(w));
+ let s=`<b>Grade ${L}</b> (${G.sc} of 100).${minus.length?` Counting against it: ${esc(minus.join(', ').replace('a treat (treat)','a treat'))}.`:''}${plus.length?` In its favour: ${esc(plus.join(', '))}.`:''}`;
+ const sg=suggest(f,e.m||meal);if(sg.g&&G.fl.port>1.2){const nk=f.k*sg.g/100,ng=gradeOf(f,nk,e.m);if(letter(ng)[1]!==L)s+=` A normal ${(e.m||'meal').toLowerCase()} portion (about ${sg.g} ${f.ml?'ml':'g'}, ${Math.round(nk)} cal) would be ${aL(ng,1)}.`}
+ const sw=swapsFor(f,e.kcal).filter(x=>x.gr>G.sc)[0];if(sw)s+=` ${T==='tough'?'Next time':'Lighter option'}: ${esc(short(sw.t.n))} gets ${aL(sw.gr)}${sw.save>=10?` and saves ${Math.round(sw.save)} cal`:''}.`;
+ if(L==='A')s+=T==='tough'?' This is the standard. More of this.':' Great pick.';
+ else if(L==='B')s+=T==='tough'?' Good. Fine to have often.':' A good choice.';
+ if(e.kcal>=80&&G.sc<70)s+=` To burn it off: about <b>${walkMin(e.kcal)} min</b> of brisk walking.`;
+ return s}
+// where the calories came from over some days, and what pulled the grade down, worst first
+function gradeReport(keys,id){const E=keys.flatMap(k=>(S.log[k]||[]).map(e=>({e,f:byName(e.n)}))).filter(x=>x.e.kcal>5&&x.f);if(!E.length)return'';
+ const tot=E.reduce((a,x)=>a+x.e.kcal,0),pc=v=>Math.round(v/tot*100),T=TONE(),sc=gradeAvg(keys),L=letter(sc)[1],wk=keys.length>1;
+ const B={treat:[],fried:[],sugar:[],salt:[],big:[]},mix={starch:0,protein:0,vf:0,sweet:0,drink:0,fat:0};let pro=0;
+ E.forEach(({e,f})=>{const G=gradeParts(f,e.kcal,e.m);if(!G)return;const F=G.fl;
+  if(F.treat)B.treat.push(e);if(F.fried)B.fried.push(e);if(F.sugar)B.sugar.push(e);if(F.salt)B.salt.push(e);if(F.port>1.5)B.big.push(e);pro+=nut(e).p*4;
+  const c=f.c,k=e.kcal;if(c==='starch')mix.starch+=k;else if(c==='meal'){mix.starch+=k*.6;mix.protein+=k*.4}else if(c==='protein')mix.protein+=k;else if(c==='veg'||c==='fruit')mix.vf+=k;else if(c==='sweet'||c==='snack')mix.sweet+=k;else if(c==='drink')mix.drink+=k;else mix.fat+=k});
+ const sum=a=>a.reduce((x,e)=>x+e.kcal,0),names=a=>{const m={};a.forEach(e=>m[e.n]=(m[e.n]||0)+e.kcal);return Object.entries(m).sort((x,y)=>y[1]-x[1]).slice(0,3).map(([n])=>esc(short(n))).join(', ')};
+ const bad=[],good=[],st=pc(mix.starch),vf=pc(mix.vf),pp=pc(pro),dr=pc(mix.drink);
+ const add=(w,txt,fix)=>bad.push({w,txt,fix});
+ if(pc(sum(B.fried))>=15)add(pc(sum(B.fried)),`Fried or rich food was <b>${pc(sum(B.fried))}%</b> of your calories (${names(B.fried)}).`,'Bake, steam, grill or stew instead, and keep fried food to one item a day.');
+ if(st>=45&&mix.starch>S.goal*.3*keys.filter(k=>(S.log[k]||[]).length).length)add(st,`<b>Too many carbs:</b> starch (rice, bread, bakes, provisions, roti, macaroni pie) was about <b>${st}%</b> of your calories.`,'One fist of starch per meal, about a quarter of the plate. Fill half with veg and a quarter with protein.');
+ if(B.big.length)add(Math.min(60,10+pc(sum(B.big))),`<b>${B.big.length} portion${B.big.length>1?'s were':' was'} oversized</b> (over 1.5× normal): ${names(B.big)}.`,'Plate it before you eat and tap "Use" for the suggested portion. No seconds.');
+ if(pc(sum(B.treat))>=13)add(pc(sum(B.treat)),`Treats were <b>${pc(sum(B.treat))}%</b> of your calories (${names(B.treat)}). The budget is about 12%.`,'Keep treats inside the weekly treat budget.');
+ if(pp<20)add(25-pp,`<b>Protein is low:</b> only about ${pp}% of your calories (aim for 25–30% while losing weight).`,'A palm of chicken, fish, egg, tuna, dhal or channa at every meal.');
+ if(vf<8)add(12-vf,`<b>Almost no veg or fruit:</b> ${vf}% of your calories.`,'Half the plate veg (cabbage, pak choi, bodi, salad, cucumber), and fruit instead of biscuits.');
+ if(pc(sum(B.sugar))>=8)add(pc(sum(B.sugar)),`Sugary foods and drinks were ${pc(sum(B.sugar))}% of your calories (${names(B.sugar)}).`,'Water, unsweetened juice, or half the sugar in tea, mauby and sorrel.');
+ else if(dr>=8)add(dr,`Drinks were ${dr}% of your calories.`,'Drink water. Calories in drinks do not fill you up.');
+ if(pc(sum(B.salt))>=20)add(Math.round(pc(sum(B.salt))/2),`Salty foods were ${pc(sum(B.salt))}% of your calories (${names(B.salt)}).`,'Soak salted meat and fish, and season with herbs, lime and pepper instead of cubes and packets.');
+ if(pp>=25)good.push(`Protein about ${pp}% of calories: right where it should be.`);
+ if(vf>=10)good.push(`Veg and fruit ${vf}% of calories.`);
+ if(st<=35&&st>0)good.push(`Starch about ${st}% of calories: under control.`);
+ const aShare=pc(sum(E.filter(x=>gradeOf(x.f,x.e.kcal,x.e.m)>=85).map(x=>x.e)));if(aShare>=30)good.push(`${aShare}% of your calories came from A-grade food.`);
+ bad.sort((a,b)=>b.w-a.w);
+ const seg=[['Starch',mix.starch,'#d9a400'],['Protein foods',mix.protein,'#2e7dd7'],['Veg and fruit',mix.vf,'#1f8a4c'],['Sweets and snacks',mix.sweet,'#c62828'],['Drinks',mix.drink,'#8e44ad'],['Fats and sauces',mix.fat,'#7f8c8d']].filter(x=>x[1]>0);
+ const head=bad.length?(T==='tough'?(L==='A'||L==='B'?'What is holding it back':'What is wrong, worst first'):'What pulled it down, biggest first'):(T==='tough'?'Nothing major to fix. That is how it is done.':'Nothing major pulling it down.');
+ return `<details class="gdet" data-gd="${id}"${gOpen[id]?' open':''}><summary>Why ${L==='A'||L==='F'?'an':'a'} ${L}? ${wk?'Week':'Day'} details</summary>
+ <p class="mut" style="margin:8px 0 4px;font-size:13px">Where your calories came from${wk?' this week':''} (about):</p>
+ <div class="mixbar">${seg.map(([n,v,c])=>`<i style="width:${v/tot*100}%;background:${c}" title="${n}"></i>`).join('')}</div>
+ <div class="mixkey">${seg.map(([n,v,c])=>`<span><i style="background:${c}"></i>${n} ${pc(v)}%</span>`).join('')}</div>
+ <p style="margin:10px 0 4px"><b>${head}</b></p>${bad.length?`<ol class="gwhy">${bad.map((x,i)=>`<li>${x.txt}<br><span class="mut">${i===0?'<b>Biggest fix:</b> ':'Fix: '}${esc(x.fix)}</span></li>`).join('')}</ol>`:''}
+ ${good.length?`<p style="margin:8px 0 0;color:#1f8a4c"><b>Doing well:</b> ${good.join(' ')}</p>`:''}
+ <p class="mut" style="margin:8px 0 0;font-size:13px">Tap any grade letter in your log to see why that food got its grade.</p></details>`}
+// what today's exercise means for what you eat
+function exImpact(k){const d=dayFacts(k),T=TONE(),kg=latestKg(),h=new Date().getHours(),today=k===TODAY,over=d.eaten-S.goal;let t='';
+ if(d.burn>0){const fat=Math.round(d.burn/7.7),back=d.burn>=300?Math.round(Math.min(300,(d.burn-150)/2)/10)*10:0;
+  t=`<b>Exercise ${today?'today':'this day'}: ${d.burn.toLocaleString()} cal burned</b>${d.mins?` in ${d.mins} min`:''}. Your calorie goal already has your weight loss built in, so this is extra: about <b>${fat} g of fat</b>. `;
+  if(over>0)t+=over<=d.burn?`You are ${over.toLocaleString()} over your goal, so the exercise cancelled most of that out. ${T==='tough'?'That is not a licence to do it again.':'Try not to make it a habit.'}`:`You are ${over.toLocaleString()} over your goal: even after the exercise you are ${(over-d.burn).toLocaleString()} over. ${T==='tough'?'You cannot out-walk the plate.':'The food outweighed the exercise today.'}`;
+  else if(back)t+=`${T==='tough'?'Do not eat it back with treats.':'Most of it is best left as fat loss.'} If you are truly hungry, up to <b>${back} cal</b> extra is fine. Make it protein (an egg, tuna, chicken), not biscuits.`;
+  else t+=T==='tough'?'Do not eat it back. A snack would wipe it out.':'No need to eat it back.';
+  if(d.wkt)t+=' After a workout: a palm of protein within 2 hours, and a fist of starch with it is fine.'}
+ else{if(!today&&!d.L.length)return'';
+  t=over>0?`<b>No exercise logged</b> and you are ${over.toLocaleString()} over. A brisk walk of about <b>${Math.min(60,walkMin(over))} min</b> would ${walkMin(over)>60?'make a dent in':'cancel'} it.${T==='tough'?' Go.':''}`
+   :`<b>No exercise ${today?'yet today':'logged'}.</b> On days you do not move, keep starch to one fist per meal: the body has less use for it. A 30-minute brisk walk burns about ${Math.round(30*2.5*kg/60)} cal. A pack of Teatime (200 cal) takes ${walkMin(200)} minutes to walk off.`;
+  if(!today&&over<=0)return''}
+ return `<p class="exi">🏃 ${t}</p>`}
 const entGrade=e=>e.kcal>5?gradeOf(byName(e.n),e.kcal,e.m):null;
 function gradeAvg(keys){let w=0,t=0;keys.forEach(k=>(S.log[k]||[]).forEach(e=>{const g=entGrade(e);if(g!=null){t+=g*e.kcal;w+=e.kcal}}));return w?Math.round(t/w):null}
 const badge=(sc,big)=>{if(sc==null)return'';const[,L,c]=letter(sc);return `<span class="grade${big?' big':''}" style="background:${c}" title="Food grade ${L} (${sc} of 100)">${L}</span>`};
@@ -1063,6 +1130,7 @@ function advice(f,kc){const big=kc!=null&&bigTreat(f,kc),r=big?'t':f.r||'a',[lab
    :ahead?(T==='tough'?`You are spending it faster than the week allows. Fine today, but the rest of the week gets tight.`:`You are ahead of pace (about ${pace.toLocaleString()} by today), so go lighter on treats for the next few days.`)
    :(T==='tough'?'Within budget. Enjoy it, then stop at this portion.':'Within budget. Enjoy it and stop at this portion.'))+
    (sugarOver?` <b>Sugar:</b> this takes you to ${sgAfter} g today, over your ${sugarGoal()} g limit${T==='tough'?'. That is the real problem with it':''}.`:sgAdd>=5?` Sugar after this: ${sgAfter} of ${sugarGoal()} g today.`:'')+port;if(sw)msg+=` <b>Better choice:</b> ${esc(sw)}`}
+ if(kc!=null&&kc>=80&&r!=='g'){const bu=burned(day),wm=walkMin(kc);msg+=` <span class="walkc">🚶 About <b>${wm} min</b> of brisk walking to burn off${bu?`, ${Math.round(kc/bu*100)}% of the ${bu} cal you burned ${day===TODAY?'today':'that day'}`:''}.</span>`}
  return `<p class="adv" style="border-left-color:${col}"><b style="color:${col}">${lab}.</b> ${msg}${gl?'<br>'+gl:''}</p>${r==='g'?'':swapHTML(f,kc)}`}
 function selInfo(){const kc=kcalOf();$('#kc').textContent=Math.round(kc);const f=sel.f;{const a=$('#sel .adv');if(a){$('#sel .swp')?.remove();a.outerHTML=advice(f,kc)}}if(!(f.k>0)){$('#ss').textContent='';return}
  const g=kc/f.k*100,sg=(f.s||0)*g/100,ns=(f.ns||0)*g/100,sl=salt((f.na||0)*g/100);
@@ -1114,6 +1182,7 @@ function addEntry(n,kcal,a,u){
 function bar2(lab,v,goal,pace){const p=Math.min(100,v/goal*100),m=Math.min(100,pace/goal*100);return `<div class="ssbar"><span>${lab}</span><i><b class="${v>goal?'over':v>pace+TREAT_DAY()?'warn':''}" style="width:${p}%"></b><u style="left:${m}%"></u></i><span class="num">${Math.round(v).toLocaleString()} / ${goal.toLocaleString()}</span></div>`}
 function bar(lab,v,goal,unit){const p=Math.min(100,v/goal*100),reach=unit==='reach';return `<div class="ssbar"><span>${lab}</span><i><b class="${reach?'reach':v>goal?'over':''}" style="width:${p}%"></b></i><span class="num">${unit==='g1'?v.toFixed(1):Math.round(v)} / ${goal} g${reach&&v>=goal?' ✓':''}</span></div>`}
 function dayNut(k){return(S.log[k]||[]).reduce((a,e)=>{const n=nut(e);a.s+=n.s;a.ns+=n.ns;a.na+=n.na;a.p+=n.p;return a},{s:0,ns:0,na:0,p:0})}
+const gOpen={},whyOpen=new Set();
 function freshHTML(){if(!S.fresh||S.fresh>TODAY)return'';const n=Math.round((+parse(TODAY)-+parse(S.fresh))/864e5)+1;if(n>120)return'';
  const ks=[...Array(n)].map((_,i)=>shift(S.fresh,i)),done=ks.filter(k=>k<TODAY&&(S.log[k]||[]).length),on=done.filter(k=>total(k)<=S.goal).length,g=gradeAvg(ks),T=TONE();
  const W=[...S.weights].sort((a,b)=>a.d.localeCompare(b.d)),base=[...W].reverse().find(w=>w.d<=S.fresh)||W.find(w=>w.d>=S.fresh),last=W.at(-1),ch=base&&last&&last.d>base.d?last.kg-base.kg:null;
@@ -1141,7 +1210,7 @@ function renderWeekCard(){const ks=weekKeys(day).filter(k=>k<=TODAY),logged=ks.f
  const past=[3,2,1].map(i=>gradeAvg(weekKeys(shift(ks[0],-7*i)))).filter(x=>x!=null);
  const gHTML=gw!=null?`<div class="gweek">${badge(gw,1)}<div><b>Food grade this week: ${letter(gw)[1]}</b> <span class="mut">(${gw} of 100)</span><br><span style="font-size:15px">${esc(gradeWord(gw))}</span>${past.length?`<br><span class="mut" style="font-size:14px">Last weeks: ${past.map(x=>letter(x)[1]).join(' → ')} → <b>${letter(gw)[1]}</b>${past.length&&gw>past.at(-1)+4?(TONE()==='tough'?' Better. Keep climbing.':' Improving.'):past.length&&gw<past.at(-1)-4?(TONE()==='tough'?' Going backwards.':' Slipping a bit.'):''}</span>`:''}</div></div>
   ${best.length||worst.length?`<p style="margin:6px 0 0;font-size:15px">${best.length?`Best: ${best.map(x=>esc(x.n.replace(/\s*\(.*?\)/,''))+' '+badge(x.g)).join(', ')}. `:''}${worst.length?`${TONE()==='tough'?'Dragging you down':'Pulling it down'}: ${worst.map(x=>{const sw=swapsFor(byName(x.n),null)[0];return esc(x.n.replace(/\s*\(.*?\)/,''))+' '+badge(x.g)+(sw?` <span class="mut">→ try ${esc(sw.t.n.replace(/\s*\(.*?\)/g,''))}</span>`:'')}).join(', ')}.`:''}</p>`:''}
-  <p class="mut" style="margin:4px 0 10px;font-size:13px">Every food you log gets a grade from what it is (go-to, fried, sugary, salty, high in protein) and how big the portion was. The week is the average, weighted by calories.</p>`:'';
+  ${gradeReport(ks,'w')}<p class="mut" style="margin:4px 0 10px;font-size:13px">Every food you log gets a grade from what it is (go-to, fried, sugary, salty, high in protein) and how big the portion was. The week is the average, weighted by calories.</p>`:'';
  box.innerHTML=`<h3>Your week so far</h3>${gHTML}
  <div style="margin:0 0 8px">${bar2('Treat budget',tr,TREAT_WEEK(),treatPace(ks.at(-1)))}<p class="mut" style="margin:2px 0 0;font-size:13px">About ${TREAT_DAY()} cal a day, ${TREAT_WEEK().toLocaleString()} a week, spent how you like · resets Monday. The marker is where you would be if you spread it evenly.</p></div>
  <p class="mut" style="margin:0">Daily average over ${n} day${n===1?'':'s'}:</p>${pg?bar('Protein',pa,pg,'reach'):''}${bar('Added sugar',sg,sugarGoal())}${bar('Salt',sl,SALT_GOAL,'g1')}
@@ -1149,19 +1218,20 @@ function renderWeekCard(){const ks=weekKeys(day).filter(k=>k<=TODAY),logged=ks.f
  <p style="margin:10px 0 0"><b>Lean towards:</b> steamed or baked fish, baked chicken without the skin, dhal and channa, boiled provisions (cassava, eddoe, green plantain, sweet potato), bora, pak choi and salad, fruit, and water. Tap <b>Go-to</b> above to see them all.</p>`}
 function renderLog(){
  $('#logtitle').textContent=(day===TODAY?"Today's":$('#dlabel').textContent+"'s")+' log';
- renderWeekCard();const dn=dayNut(day);const pg=proGoal(),gd=gradeAvg([day]),gw=gradeAvg(weekKeys(day).filter(k=>k<=TODAY));$('#ssday').innerHTML=(S.log[day]||[]).length?(gd!=null?`<p class="gline">${day===TODAY?'Today':'This day'} ${badge(gd,1)} <span class="mut">·</span> This week ${badge(gw,1)} <span class="mut" style="font-size:14px">${esc(gradeWord(gd))}</span></p>`:'')+(pg?bar('Protein',dn.p,pg,'reach'):'')+bar('Added sugar',dn.s,sugarGoal())+bar('Salt',salt(dn.na),SALT_GOAL,'g1')+(dn.ns>=1?`<p class="mut" style="margin:4px 0 0;font-size:13px">Plus ${Math.round(dn.ns)} g of natural sugar from fruit, milk and juice. That does not count toward your added-sugar limit.</p>`:''):'';
+ renderWeekCard();const dn=dayNut(day);const pg=proGoal(),gd=gradeAvg([day]),gw=gradeAvg(weekKeys(day).filter(k=>k<=TODAY));$('#ssday').innerHTML=(S.log[day]||[]).length?(gd!=null?`<p class="gline">${day===TODAY?'Today':'This day'} ${badge(gd,1)} <span class="mut">·</span> This week ${badge(gw,1)} <span class="mut" style="font-size:14px">${esc(gradeWord(gd))}</span></p>${gradeReport([day],'d')}`:'')+(pg?bar('Protein',dn.p,pg,'reach'):'')+bar('Added sugar',dn.s,sugarGoal())+bar('Salt',salt(dn.na),SALT_GOAL,'g1')+(dn.ns>=1?`<p class="mut" style="margin:4px 0 0;font-size:13px">Plus ${Math.round(dn.ns)} g of natural sugar from fruit, milk and juice. That does not count toward your added-sugar limit.</p>`:''):'';
  $('#photomeal').textContent=meal.toLowerCase();
  setTimeout(showPhotos,0);
  if(day===TODAY)$('#ssday').insertAdjacentHTML('afterbegin',freshHTML());
+ $('#ssday').insertAdjacentHTML('beforeend',exImpact(day));
  const L=S.log[day]||[];
  if(!L.length){$('#logbody').innerHTML=`<div class="empty">Nothing logged yet. Search above, or weigh your plate: press ZERO, add one food, read the grams.</div>`;return}
  $('#logbody').innerHTML=MEALS.filter(m=>L.some(e=>e.m===m)).map(m=>{const es=L.filter(e=>e.m===m),sum=es.reduce((a,e)=>a+e.kcal,0);
   const loose=es.filter(e=>!e.g),seen=new Set(),rows=[];es.forEach(e=>{if(!e.g)rows.push(e);else if(!seen.has(e.g)){seen.add(e.g);rows.push({grp:e.g,gn:e.gn,items:es.filter(x=>x.g===e.g)})}});
   return `<div class="meal"><h3><span>${m}</span><span class="num">${budget(m)?`${sum} / ${budget(m)} cal`:`${sum} cal · no budget while fasting`}</span></h3><div class="pics" data-pics="${m}"></div>${rows.map(e=>{if(e.grp){const k=e.items.reduce((a,x)=>a+x.kcal,0),t=e.items[0].t;
    const gs=e.items.reduce((a,x)=>{const g=entGrade(x);return g==null?a:[a[0]+g*x.kcal,a[1]+x.kcal]},[0,0]);
-   return `<div class="ent"><span>${gs[1]?badge(Math.round(gs[0]/gs[1]))+' ':''}<b>${esc(e.gn)}</b><br><span class="mut">${e.items.map(x=>esc(x.n.replace(/\s*\(.*?\)/,''))+' '+(['g','ml'].includes(x.u)?esc(x.a)+' '+x.u:esc(x.a)+' × '+esc(x.u))).join(' · ')}${t?' · '+tfmt(new Date(t)):''}</span></span><span class="num">${k}</span><button class="x" data-delg="${esc(e.grp)}" aria-label="Remove ${esc(e.gn)}">×</button></div>`}
+   const gk='g:'+e.grp;return `<div class="ent"><span>${gs[1]?`<button type="button" class="gbtn" data-why="${esc(gk)}" aria-label="Why this grade">${badge(Math.round(gs[0]/gs[1]))}</button> `:''}<b>${esc(e.gn)}</b><br><span class="mut">${e.items.map(x=>esc(x.n.replace(/\s*\(.*?\)/,''))+' '+(['g','ml'].includes(x.u)?esc(x.a)+' '+x.u:esc(x.a)+' × '+esc(x.u))).join(' · ')}${t?' · '+tfmt(new Date(t)):''}</span></span><span class="num">${k}</span><button class="x" data-delg="${esc(e.grp)}" aria-label="Remove ${esc(e.gn)}">×</button>${whyOpen.has(gk)?`<div class="ewhy">${e.items.filter(x=>x.kcal>5).map(x=>`<p>${badge(entGrade(x))} <b>${esc(short(x.n))}</b>: ${entWhy(x)}</p>`).join('')}</div>`:''}</div>`}
    const out=e.t&&e.kcal>5&&!windowAt(e.t).inside;
-   return `<div class="ent"><span>${badge(entGrade(e))} ${esc(e.n)}${out?'<span class="tag">outside eating window</span>':''}<br><span class="mut">${['g','ml'].includes(e.u)?esc(e.a)+' '+e.u:esc(e.a)+' × '+esc(e.u)}${e.t?' · '+tfmt(new Date(e.t)):''}</span></span><span class="num">${esc(e.kcal)}</span><button class="x" data-del="${esc(e.id)}" aria-label="Remove ${esc(e.n)}">×</button></div>`}).join('')}${loose.length>1?`<details class="comb"><summary>Combine these ${loose.length} into one meal</summary><div class="row3" style="margin-top:6px"><input data-cname="${m}" placeholder="e.g. Bread and 2" aria-label="Meal name"><button type="button" data-comb="${m}">Combine</button></div></details>`:''}</div>`}).join('');
+   const eg=entGrade(e);return `<div class="ent"><span>${eg!=null?`<button type="button" class="gbtn" data-why="${esc(e.id)}" aria-label="Why this grade" aria-expanded="${whyOpen.has(e.id)}">${badge(eg)}</button>`:''} ${esc(e.n)}${out?'<span class="tag">outside eating window</span>':''}<br><span class="mut">${['g','ml'].includes(e.u)?esc(e.a)+' '+e.u:esc(e.a)+' × '+esc(e.u)}${e.t?' · '+tfmt(new Date(e.t)):''}</span></span><span class="num">${esc(e.kcal)}</span><button class="x" data-del="${esc(e.id)}" aria-label="Remove ${esc(e.n)}">×</button>${whyOpen.has(e.id)?`<div class="ewhy"><p>${entWhy(e)}</p></div>`:''}</div>`}).join('')}${loose.length>1?`<details class="comb"><summary>Combine these ${loose.length} into one meal</summary><div class="row3" style="margin-top:6px"><input data-cname="${m}" placeholder="e.g. Bread and 2" aria-label="Meal name"><button type="button" data-comb="${m}">Combine</button></div></details>`:''}</div>`}).join('');
 }
 
 // ---------- render: fasting ----------
@@ -1676,6 +1746,8 @@ $('#logbody').addEventListener('click',e=>{const g=e.target.closest('[data-delg]
  if(c){const m=c.dataset.comb,nm=($(`[data-cname="${m}"]`).value||'').trim();if(!nm){$(`[data-cname="${m}"]`).focus();return}const gid='g'+Date.now().toString(36),its=(S.log[day]||[]).filter(x=>x.m===m&&!x.g);
   its.forEach(x=>{x.g=gid;x.gn=nm});const items=its.map(x=>({n:x.n,g:entGrams(x)})).filter(x=>x.g&&byName(x.n));if(items.length){S.meals=S.meals.filter(x=>x.n!==nm);S.meals.push({n:nm,items})}
   save();toast(`Combined into ${nm}.${items.length?` Saved as ★ ${nm} for next time.`:''}`)}});
+$('#logbody').addEventListener('click',e=>{const b=e.target.closest('[data-why]');if(!b)return;const k=b.dataset.why;whyOpen.has(k)?whyOpen.delete(k):whyOpen.add(k);renderLog()});
+document.addEventListener('toggle',e=>{const d=e.target;if(d.dataset?.gd)gOpen[d.dataset.gd]=d.open},true);
 $('#logbody').onclick=e=>{const b=e.target.closest('[data-del]');if(!b)return;const L=S.log[day],i=L.findIndex(x=>x.id===b.dataset.del),[it]=L.splice(i,1);
  save(5000);toast(`Removed ${it.n}`,()=>{L.splice(i,0,it);save()})};
 document.addEventListener('click',e=>{const b=e.target.closest('[data-coach]');if(b)applyCoach(b.dataset.coach)});
