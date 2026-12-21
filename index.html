@@ -143,6 +143,7 @@ h1,h2,h3,h4,.fstate,.exn b{text-wrap:balance}p,li{text-wrap:pretty}
 .mixbar{display:flex;height:14px;border-radius:7px;overflow:hidden;background:var(--line)}.mixbar i{display:block;height:100%}
 .mixkey{display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:6px;font-size:13px}.mixkey span{display:inline-flex;align-items:center;gap:4px}.mixkey i{width:10px;height:10px;border-radius:3px;display:inline-block}
 .gwhy{margin:4px 0 0;padding-left:20px}.gwhy li{margin:0 0 6px}
+.defc{margin:10px 0 0;padding:10px 12px;border-radius:12px;background:var(--card);font-size:15px}.defr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;margin:8px 0 0;font-size:14px}.defr>:nth-last-child(-n+2){border-top:1px solid var(--line);padding-top:3px}
 .exi{margin:10px 0 0;padding:10px 12px;border-radius:12px;background:var(--card);font-size:15px}.walkc{display:block;margin-top:4px}
 .fresh{margin:0 0 10px;padding:10px 12px;border-radius:12px;background:var(--card);font-size:15px}.fresh p{margin:4px 0 0}
 .ssbar{display:grid;grid-template-columns:7.5em minmax(0,1fr) auto;gap:10px;align-items:center;font-size:14px;margin:4px 0}.ssbar i{height:10px;border-radius:5px;background:var(--card);position:relative;overflow:hidden}.ssbar i b{position:absolute;inset:0 auto 0 0;background:var(--blue);border-radius:5px}.ssbar i b.over{background:var(--bad)}.ssbar i b.reach{background:var(--grn)}
@@ -1112,6 +1113,25 @@ function gradeReport(keys,id){const E=keys.flatMap(k=>(S.log[k]||[]).map(e=>({e,
  <p style="margin:10px 0 4px"><b>${head}</b></p>${bad.length?`<ol class="gwhy">${bad.map((x,i)=>`<li>${x.txt}<br><span class="mut">${i===0?'<b>Biggest fix:</b> ':'Fix: '}${esc(x.fix)}</span></li>`).join('')}</ol>`:''}
  ${good.length?`<p style="margin:8px 0 0;color:#1f8a4c"><b>Doing well:</b> ${good.join(' ')}</p>`:''}
  <p class="mut" style="margin:8px 0 0;font-size:13px">Tap any grade letter in your log to see why that food got its grade.</p></details>`}
+// ---------- estimated calorie deficit: what the body burned (resting + everyday moving + logged exercise) minus what was eaten ----------
+function burnOf(k){const P=S.prof;if(!P.age||!P.ft)return null;const kg=latestKg(),cm=(P.ft*12+(+P.inch||0))*2.54,bmr=10*kg+6.25*cm-5*P.age+(P.sex==='m'?5:-161);
+ // the activity setting includes some exercise; logged workouts are counted on their own, so only half of that extra is kept as everyday moving
+ const life=bmr*(1.2+Math.max(0,(+P.act||1.2)-1.2)*.5),E=S.ex[k]||[],ex=E.reduce((a,e)=>a+Math.max(0,e.kcal-bmr/1440*(e.min||0)),0);
+ return{bmr:Math.round(bmr),life:Math.round(life),ex:Math.round(ex),total:Math.round(life+ex)}}
+function defOf(k){const B=burnOf(k);if(!B)return null;const eaten=total(k);return{...B,eaten,def:B.total-eaten}}
+const fatTxt=d=>{const g=Math.abs(d)/7.7;return `${g>=1000?(g/1000).toFixed(2)+' kg':Math.round(g)+' g'} (${(Math.abs(d)/3500).toFixed(2)} lb)`};
+function defHTML(k){const D=defOf(k);if(!D||!D.eaten&&!D.ex)return'';const T=TONE(),today=k===TODAY,aim=Math.max(0,Math.round((D.life-S.goal)/10)*10),d=D.def;
+ const ks=weekKeys(k).filter(x=>x<=k&&x<=TODAY&&(S.log[x]||[]).length),wk=ks.reduce((a,x)=>a+(defOf(x)?.def||0),0);
+ let say;
+ if(d<0)say=T==='tough'?`You ate ${(-d).toLocaleString()} more than you burned. That is weight going on, not off.`:T==='straight'?`A surplus of ${(-d).toLocaleString()} cal.`:`You are ${(-d).toLocaleString()} over what you burned today. Tomorrow is a fresh start.`;
+ else if(D.eaten<S.goal*.7&&d>aim+300&&!(today&&new Date().getHours()<19))say=`That deficit is bigger than planned because you ate under 70% of your goal. Too little backfires: it costs muscle and leads to binges. Eat a proper meal with protein.`;
+ else if(aim&&d>=aim*.9)say=T==='tough'?`On target. That is the work done.`:`On target: eating to your goal gives about ${aim.toLocaleString()} a day.`;
+ else if(aim)say=T==='tough'?`${(aim-d).toLocaleString()} short of plan (eating to your goal gives about ${aim.toLocaleString()} a day).${today?` A ${Math.min(60,walkMin(aim-d))}-minute brisk walk closes ${walkMin(aim-d)>60?'part of ':''}that gap.`:''}`:`${(aim-d).toLocaleString()} short of the ${aim.toLocaleString()} a day that eating to your goal gives.`;
+ return `<div class="defc"><p style="margin:0"><b>🔥 ${d>=0?'Estimated deficit':'Estimated surplus'} ${today?'today':'this day'}: <span class="num" style="color:${d>=0?'#1f8a4c':'var(--bad)'}">${Math.abs(d).toLocaleString()} cal</span></b><br><span class="mut" style="font-size:14px">≈ ${fatTxt(d)} of fat ${d>=0?'lost':'gained'}${today?', if you eat nothing more today':''}</span></p>
+ <div class="defr"><span>Body burn (resting + everyday moving)</span><b class="num">${D.life.toLocaleString()}</b><span>Exercise you logged</span><b class="num">+${D.ex.toLocaleString()}</b><span>Eaten</span><b class="num">−${D.eaten.toLocaleString()}</b><span><b>${d>=0?'Deficit':'Surplus'}</b></span><b class="num">${d>=0?'':'+'}${Math.abs(d).toLocaleString()}</b></div>
+ ${say?`<p style="margin:6px 0 0">${esc(say)}</p>`:''}
+ ${ks.length>1?`<p style="margin:6px 0 0;font-size:14px"><b>This week so far</b> (${ks.length} logged days): ${wk>=0?'deficit':'surplus'} of <b class="num">${Math.abs(wk).toLocaleString()} cal</b> ≈ ${fatTxt(wk)}${aim?` · plan for these days: ${(aim*ks.length).toLocaleString()}`:''}.</p>`:''}
+ <p class="mut" style="margin:6px 0 0;font-size:12px">An estimate: real burn varies by about 10%, and unlogged food counts too. Your weight trend over 2–3 weeks is the real judge.</p></div>`}
 // what today's exercise means for what you eat
 function exImpact(k){const d=dayFacts(k),T=TONE(),kg=latestKg(),h=new Date().getHours(),today=k===TODAY,over=d.eaten-S.goal;let t='';
  if(d.burn>0){const fat=Math.round(d.burn/7.7),back=d.burn>=300?Math.round(Math.min(300,(d.burn-150)/2)/10)*10:0;
@@ -1234,7 +1254,7 @@ function renderLog(){
  $('#photomeal').textContent=meal.toLowerCase();
  setTimeout(showPhotos,0);
  if(day===TODAY)$('#ssday').insertAdjacentHTML('afterbegin',freshHTML());
- $('#ssday').insertAdjacentHTML('beforeend',exImpact(day));
+ $('#ssday').insertAdjacentHTML('beforeend',defHTML(day)+exImpact(day));
  const L=S.log[day]||[];
  if(!L.length){$('#logbody').innerHTML=`<div class="empty">Nothing logged yet. Search above, or weigh your plate: press ZERO, add one food, read the grams.</div>`;return}
  $('#logbody').innerHTML=MEALS.filter(m=>L.some(e=>e.m===m)).map(m=>{const es=L.filter(e=>e.m===m),sum=es.reduce((a,e)=>a+e.kcal,0);
