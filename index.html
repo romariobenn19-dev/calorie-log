@@ -136,6 +136,8 @@ h1,h2,h3,h4,.fstate,.exn b{text-wrap:balance}p,li{text-wrap:pretty}
 .x{background:none;color:var(--mut);padding:0;font-size:22px}
 .tag{font-size:12px;font-weight:600;color:var(--bad);margin-left:6px}
 .adv{margin:10px 0 0;padding:8px 12px;border-left:4px solid;background:var(--bg);border-radius:0 8px 8px 0;font-size:15px}
+.swp{margin:8px 0 0;display:grid;gap:6px;font-size:14px}.swp button{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px;align-items:center;text-align:left;padding:8px 10px;font-size:14px;background:var(--bg);color:inherit;border:1px solid var(--line)}.swp small{color:#1f8a4c;font-weight:700;white-space:nowrap}
+.fresh{margin:0 0 10px;padding:10px 12px;border-radius:12px;background:var(--card);font-size:15px}.fresh p{margin:4px 0 0}
 .ssbar{display:grid;grid-template-columns:7.5em minmax(0,1fr) auto;gap:10px;align-items:center;font-size:14px;margin:4px 0}.ssbar i{height:10px;border-radius:5px;background:var(--card);position:relative;overflow:hidden}.ssbar i b{position:absolute;inset:0 auto 0 0;background:var(--blue);border-radius:5px}.ssbar i b.over{background:var(--bad)}.ssbar i b.reach{background:var(--grn)}
 .wkc{margin-top:18px;padding:14px 16px;border-radius:14px;background:var(--card)}.wkc h3{margin:0 0 8px}.wkc .ssbar i{background:var(--bg)}
 .pics{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 4px}.pics button{padding:0;width:64px;height:64px;min-height:0;border-radius:10px;overflow:hidden;background:var(--card)}.pics img{width:100%;height:100%;object-fit:cover;display:block}
@@ -920,6 +922,32 @@ function swapFor(f){const n=f.n.toLowerCase();
  if(/macaroni pie|cook-up|fried rice|chow mein/.test(n))return'Keep it to one fist-sized portion and fill the rest of the plate with veg.';
  if(f.c==='sweet')return'Fruit (mango, banana, orange) or plain yogurt with fruit. If you have it, take a thin slice after a meal, not on an empty stomach.';
  return''}
+// lighter versions of everyday Caribbean food, as real catalog foods you can tap to log instead
+const SWAPTO=[
+ [/fried chicken|chicken wings/,['Baked chicken, skinless','Jerk chicken']],
+ [/flying fish, fried/,['Flying fish, steamed']],
+ [/fish cutter|cheese cutter|ham cutter|egg cutter|bread and 2/,['Tuna salad sandwich, salt bread']],
+ [/^fish, fried|escovitch/,['Fish, baked or steamed','Snapper, grilled or steamed']],
+ [/fish cakes, fried/,['Saltfish buljol','Fish, baked or steamed']],
+ [/bajan bakes|fried bake|fried dumpling|festival|coconut bake|bake and shark/,['Breadfruit, roasted','Boiled dumplings (flour)','Whole wheat salt bread']],
+ [/macaroni pie/,['Breadfruit, boiled','Sweet potato, boiled','Green banana (green fig), boiled']],
+ [/cook-up rice|fried rice|chow mein|pelau|oil down/,['Rice and peas / rice and lentils','Dhal and rice']],
+ [/^(white rice, cooked|brown rice, caribbean)/,['Breadfruit, boiled','Green banana (green fig), boiled','Sweet potato, boiled']],
+ [/oil roti|paratha/,['Sada roti']],
+ [/potato salad/,['Cucumber salad (lime, onion, pepper, salt)','Salad (lettuce, tomato, cucumber)']],
+ [/fried plantain|plantain chips/,['Ripe plantain, boiled','Green plantain, boiled']],
+ [/tea or coffee with milk and sugar|cocoa tea/,['Black coffee or plain tea']],
+ [/curry goat|curry mutton/,['Curry chicken','Curry shrimp']],
+ [/stew pork|garlic pork|jerk pork|oxtail|stew beef/,['Stew chicken (brown stew)','Stew fish']],
+ [/patty|sausage roll|aloo pie|chicken foot \(|egg ball|cheese roll|puff|phulourie/,['Egg, boiled or fried','Banana']],
+ [/teatime|biscuit|cookie|kiss c|cake|turnover|sugar cake|coconut drops|chocolate|sweet bread|rock bun|coconut bread|bread pudding|potato pudding|ice cream|dixee/,['Banana','Mango','Apple']]];
+function swapsFor(f,kc){if(!f||!(f.k>0)||ALC.test(f.n))return[];const n=f.n.toLowerCase();let names=SWAPTO.find(([re])=>re.test(n))?.[1];
+ if(!names&&f.c==='drink'&&(f.s||0)>=3)names=['Water','Coconut water'];if(!names&&f.c==='sweet')names=['Banana','Mango','Apple'];if(!names)return[];
+ const g=kc!=null?kc/f.k*100:f.u[0][1],cur=kc!=null?kc:f.k*g/100,gc=gradeOf(f,cur);
+ return names.map(byName).filter(t=>t&&t.n!==f.n).map(t=>{const tg=t.c==='fruit'||/^Egg/.test(t.n)?t.u[0][1]:g,tk=t.k*tg/100;return{t,g:tg,kc:tk,save:cur-tk,gr:gradeOf(t,tk),gc}})
+  .filter(x=>x.save>=cur*.1||x.gr-x.gc>=10).slice(0,3)}
+function swapHTML(f,kc){const L=swapsFor(f,kc);if(!L.length)return'';const T=TONE();
+ return `<div class="swp"><b>${T==='tough'&&(f.r==='t'||FRIED.test(f.n)||kc!=null&&bigTreat(f,kc))?'Do better: swap it':'Lighter swap'}</b>${L.map(x=>`<button type="button" data-swapto="${esc(x.t.n)}" data-sg="${Math.round(x.g)}">${badge(x.gr)} <span>${esc(x.t.n.replace(/\s*\(.*?\)/g,''))}</span><small>${x.save>=10?`saves ${Math.round(x.save)} cal`:'about the same cal'}</small></button>`).join('')}</div>`}
 const foods=()=>[...S.foods.map(f=>({c:'mine',z:'M',r:'a',...f,mine:1})),...F];
 const byName=n=>foods().find(f=>f.n===n);
 const MEALS=['Breakfast','Lunch','Dinner','Snacks','Drinks'];
@@ -1035,8 +1063,8 @@ function advice(f,kc){const big=kc!=null&&bigTreat(f,kc),r=big?'t':f.r||'a',[lab
    :ahead?(T==='tough'?`You are spending it faster than the week allows. Fine today, but the rest of the week gets tight.`:`You are ahead of pace (about ${pace.toLocaleString()} by today), so go lighter on treats for the next few days.`)
    :(T==='tough'?'Within budget. Enjoy it, then stop at this portion.':'Within budget. Enjoy it and stop at this portion.'))+
    (sugarOver?` <b>Sugar:</b> this takes you to ${sgAfter} g today, over your ${sugarGoal()} g limit${T==='tough'?'. That is the real problem with it':''}.`:sgAdd>=5?` Sugar after this: ${sgAfter} of ${sugarGoal()} g today.`:'')+port;if(sw)msg+=` <b>Better choice:</b> ${esc(sw)}`}
- return `<p class="adv" style="border-left-color:${col}"><b style="color:${col}">${lab}.</b> ${msg}${gl?'<br>'+gl:''}</p>`}
-function selInfo(){const kc=kcalOf();$('#kc').textContent=Math.round(kc);const f=sel.f;{const a=$('#sel .adv');if(a)a.outerHTML=advice(f,kc)}if(!(f.k>0)){$('#ss').textContent='';return}
+ return `<p class="adv" style="border-left-color:${col}"><b style="color:${col}">${lab}.</b> ${msg}${gl?'<br>'+gl:''}</p>${r==='g'?'':swapHTML(f,kc)}`}
+function selInfo(){const kc=kcalOf();$('#kc').textContent=Math.round(kc);const f=sel.f;{const a=$('#sel .adv');if(a){$('#sel .swp')?.remove();a.outerHTML=advice(f,kc)}}if(!(f.k>0)){$('#ss').textContent='';return}
  const g=kc/f.k*100,sg=(f.s||0)*g/100,ns=(f.ns||0)*g/100,sl=salt((f.na||0)*g/100);
  const warn=sl>=1.5?` · <b style="color:var(--bad)">High in salt: ${Math.round(sl/SALT_GOAL*100)}% of your day</b>`:sg>=15?` · <b style="color:var(--bad)">High in sugar: ${Math.round(sg/sugarGoal()*100)}% of your day</b>`:'';
  const pr=(f.p||0)*g/100;$('#ss').innerHTML=`Protein ${Math.round(pr)} g · added sugar ${sg<1?(sg>0?'under 1':'0'):Math.round(sg)} g${sg>=8?` (${Math.round(sg/4)} tsp)`:''}${ns>=.5?` · natural sugar ${Math.round(ns)} g`:''} · salt ${sl.toFixed(1)} g${warn}${f.c==='drink'&&ns>=12?`<br>The sugar here is natural, so it does not count toward your added-sugar limit. But juice has none of the fruit's fibre, so it hits your blood sugar faster than eating the fruit. One cup a day is plenty; whole fruit is better.`:''}`}
@@ -1086,6 +1114,16 @@ function addEntry(n,kcal,a,u){
 function bar2(lab,v,goal,pace){const p=Math.min(100,v/goal*100),m=Math.min(100,pace/goal*100);return `<div class="ssbar"><span>${lab}</span><i><b class="${v>goal?'over':v>pace+TREAT_DAY()?'warn':''}" style="width:${p}%"></b><u style="left:${m}%"></u></i><span class="num">${Math.round(v).toLocaleString()} / ${goal.toLocaleString()}</span></div>`}
 function bar(lab,v,goal,unit){const p=Math.min(100,v/goal*100),reach=unit==='reach';return `<div class="ssbar"><span>${lab}</span><i><b class="${reach?'reach':v>goal?'over':''}" style="width:${p}%"></b></i><span class="num">${unit==='g1'?v.toFixed(1):Math.round(v)} / ${goal} g${reach&&v>=goal?' ✓':''}</span></div>`}
 function dayNut(k){return(S.log[k]||[]).reduce((a,e)=>{const n=nut(e);a.s+=n.s;a.ns+=n.ns;a.na+=n.na;a.p+=n.p;return a},{s:0,ns:0,na:0,p:0})}
+function freshHTML(){if(!S.fresh||S.fresh>TODAY)return'';const n=Math.round((+parse(TODAY)-+parse(S.fresh))/864e5)+1;if(n>120)return'';
+ const ks=[...Array(n)].map((_,i)=>shift(S.fresh,i)),done=ks.filter(k=>k<TODAY&&(S.log[k]||[]).length),on=done.filter(k=>total(k)<=S.goal).length,g=gradeAvg(ks),T=TONE();
+ const W=[...S.weights].sort((a,b)=>a.d.localeCompare(b.d)),base=[...W].reverse().find(w=>w.d<=S.fresh)||W.find(w=>w.d>=S.fresh),last=W.at(-1),ch=base&&last&&last.d>base.d?last.kg-base.kg:null;
+ const missed=ks.filter(k=>k<TODAY&&!(S.log[k]||[]).length).length;
+ const line=n===1?(T==='tough'?'Day one. Log everything you eat today, including the bad stuff. No skipping.':'Day one. Log everything you eat today, good and bad.'):
+  missed&&T!=='gentle'?`${missed} day${missed>1?'s':''} with nothing logged. ${T==='tough'?'Unlogged days are where the weight comes back. Log every day.':'Try to log every day.'}`:
+  done.length&&on===done.length?(T==='tough'?'Every day on target so far. That is how it is done. Keep the streak.':'Every day on target so far. Keep going.'):
+  done.length&&on<done.length/2?(T==='tough'?'More days over than under. That is not a fresh start yet. Tighten up today.':'More days over than under so far. Aim to be under today.'):
+  (T==='tough'?'Mostly on target. Make today another one.':'Mostly on target. Make today another one.');
+ return `<div class="fresh"><b>🌱 Fresh start · day ${n}</b>${done.length?` <span class="mut">· ${on} of ${done.length} day${done.length>1?'s':''} on target</span>`:''}${g!=null?` <span class="mut">· grade</span> ${badge(g)}`:''}${ch!=null?` <span class="mut">·</span> <b class="num">${ch>0?'+':''}${disp(ch).toFixed(1)} ${U()}</b>`:''}<p class="mut">${esc(line)}${base?'':' Weigh yourself so you can see the change.'}</p></div>`}
 function renderWeekCard(){const ks=weekKeys(day).filter(k=>k<=TODAY),logged=ks.filter(k=>(S.log[k]||[]).length),n=logged.length;
  const box=$('#wkcard');if(!n){box.innerHTML=`<h3>Your week</h3><p class="mut" style="margin:0">Log a few meals and you will get advice here on treats, sugar and salt, and what to lean towards.</p>`;return}
  const tr=treatsIn(ks),tot=logged.reduce((a,k)=>{const d=dayNut(k);a.s+=d.s;a.na+=d.na;a.p+=d.p;return a},{s:0,na:0,p:0}),sg=tot.s/n,sl=salt(tot.na/n),pa=tot.p/n,pg=proGoal();
@@ -1102,7 +1140,7 @@ function renderWeekCard(){const ks=weekKeys(day).filter(k=>k<=TODAY),logged=ks.f
  const byG=Object.values(agg).map(a=>({n:a.n,g:Math.round(a.t/a.w),w:a.w})).sort((a,b)=>b.g-a.g),best=byG.filter(x=>x.g>=85).slice(0,2),worst=byG.filter(x=>x.g<55).sort((a,b)=>a.g-b.g||b.w-a.w).slice(0,2);
  const past=[3,2,1].map(i=>gradeAvg(weekKeys(shift(ks[0],-7*i)))).filter(x=>x!=null);
  const gHTML=gw!=null?`<div class="gweek">${badge(gw,1)}<div><b>Food grade this week: ${letter(gw)[1]}</b> <span class="mut">(${gw} of 100)</span><br><span style="font-size:15px">${esc(gradeWord(gw))}</span>${past.length?`<br><span class="mut" style="font-size:14px">Last weeks: ${past.map(x=>letter(x)[1]).join(' → ')} → <b>${letter(gw)[1]}</b>${past.length&&gw>past.at(-1)+4?(TONE()==='tough'?' Better. Keep climbing.':' Improving.'):past.length&&gw<past.at(-1)-4?(TONE()==='tough'?' Going backwards.':' Slipping a bit.'):''}</span>`:''}</div></div>
-  ${best.length||worst.length?`<p style="margin:6px 0 0;font-size:15px">${best.length?`Best: ${best.map(x=>esc(x.n.replace(/\s*\(.*?\)/,''))+' '+badge(x.g)).join(', ')}. `:''}${worst.length?`${TONE()==='tough'?'Dragging you down':'Pulling it down'}: ${worst.map(x=>esc(x.n.replace(/\s*\(.*?\)/,''))+' '+badge(x.g)).join(', ')}.`:''}</p>`:''}
+  ${best.length||worst.length?`<p style="margin:6px 0 0;font-size:15px">${best.length?`Best: ${best.map(x=>esc(x.n.replace(/\s*\(.*?\)/,''))+' '+badge(x.g)).join(', ')}. `:''}${worst.length?`${TONE()==='tough'?'Dragging you down':'Pulling it down'}: ${worst.map(x=>{const sw=swapsFor(byName(x.n),null)[0];return esc(x.n.replace(/\s*\(.*?\)/,''))+' '+badge(x.g)+(sw?` <span class="mut">→ try ${esc(sw.t.n.replace(/\s*\(.*?\)/g,''))}</span>`:'')}).join(', ')}.`:''}</p>`:''}
   <p class="mut" style="margin:4px 0 10px;font-size:13px">Every food you log gets a grade from what it is (go-to, fried, sugary, salty, high in protein) and how big the portion was. The week is the average, weighted by calories.</p>`:'';
  box.innerHTML=`<h3>Your week so far</h3>${gHTML}
  <div style="margin:0 0 8px">${bar2('Treat budget',tr,TREAT_WEEK(),treatPace(ks.at(-1)))}<p class="mut" style="margin:2px 0 0;font-size:13px">About ${TREAT_DAY()} cal a day, ${TREAT_WEEK().toLocaleString()} a week, spent how you like · resets Monday. The marker is where you would be if you spread it evenly.</p></div>
@@ -1114,6 +1152,7 @@ function renderLog(){
  renderWeekCard();const dn=dayNut(day);const pg=proGoal(),gd=gradeAvg([day]),gw=gradeAvg(weekKeys(day).filter(k=>k<=TODAY));$('#ssday').innerHTML=(S.log[day]||[]).length?(gd!=null?`<p class="gline">${day===TODAY?'Today':'This day'} ${badge(gd,1)} <span class="mut">·</span> This week ${badge(gw,1)} <span class="mut" style="font-size:14px">${esc(gradeWord(gd))}</span></p>`:'')+(pg?bar('Protein',dn.p,pg,'reach'):'')+bar('Added sugar',dn.s,sugarGoal())+bar('Salt',salt(dn.na),SALT_GOAL,'g1')+(dn.ns>=1?`<p class="mut" style="margin:4px 0 0;font-size:13px">Plus ${Math.round(dn.ns)} g of natural sugar from fruit, milk and juice. That does not count toward your added-sugar limit.</p>`:''):'';
  $('#photomeal').textContent=meal.toLowerCase();
  setTimeout(showPhotos,0);
+ if(day===TODAY)$('#ssday').insertAdjacentHTML('afterbegin',freshHTML());
  const L=S.log[day]||[];
  if(!L.length){$('#logbody').innerHTML=`<div class="empty">Nothing logged yet. Search above, or weigh your plate: press ZERO, add one food, read the grams.</div>`;return}
  $('#logbody').innerHTML=MEALS.filter(m=>L.some(e=>e.m===m)).map(m=>{const es=L.filter(e=>e.m===m),sum=es.reduce((a,e)=>a+e.kcal,0);
@@ -1624,6 +1663,7 @@ $('#plate').onclick=e=>{if(e.target.id==='pdelmeal'){const old=S.meals.find(m=>m
 $('#sel').onclick=e=>{const id=e.target.id;
  if(id==='toplate'){const a=parseFloat($('#amt').value)||1,u=$('#unit').value,g=u==='g'?a:a*sel.f.u[+u][1];const ex=plate.find(x=>x.f.n===sel.f.n);if(ex){ex.g+=g;ex.edit=true}else plate.push({f:sel.f,g,edit:true});sel=null;$('#q').value='';renderSel();renderSearch();renderPlate();$('#plate').scrollIntoView({behavior:'smooth',block:'nearest'});return}
  if(id==='wuse'){const w=wnet();if(!w){$('#wfull').focus();return}const t=parseFloat($('#wtare').value);if(t>0)S.tare=t;$('#unit').value='g';$('#amt').value=w.v;selInfo();$('#amt').scrollIntoView({block:'center',behavior:'smooth'});return}
+ {const sw=e.target.closest('[data-swapto]');if(sw){const t=byName(sw.dataset.swapto);if(!t)return;const was=sel.f.n;sel={f:t};renderSel();if(t.c!=='fruit'&&!/^Egg/.test(t.n)){$('#unit').value='g';$('#amt').value=sw.dataset.sg;selInfo()}toast(`Swapped ${was.replace(/\s*\(.*?\)/g,'')} for ${t.n.replace(/\s*\(.*?\)/g,'')}. Check the amount, then log it.`);return}}
  if(id==='usesug'){$('#unit').value='g';$('#amt').value=e.target.dataset.g;selInfo()}
  if(id==='cancel'){sel=null;renderSel()}
  if(id==='editdish'){dish=JSON.parse(JSON.stringify(sel.f.rec));dish.n=sel.f.n;sel=null;renderSel();$('#dishd').open=true;$('#dn').value=dish.n;renderDish();$('#dishd').scrollIntoView({behavior:'smooth'});return}
