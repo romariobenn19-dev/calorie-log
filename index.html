@@ -245,6 +245,11 @@ dialog.ph{border:0;border-radius:14px;padding:0;max-width:min(92vw,560px);backgr
 .lv{color:var(--grn);font-weight:700}
 .fit{padding:14px 16px;border-radius:14px;border-left:6px solid var(--gold);background:var(--card);margin:10px 0 4px}
 .how{margin:0 0 8px}.how summary{cursor:pointer;font-size:14px;font-weight:600;color:var(--blue);min-height:32px;display:flex;align-items:center}
+.kslots{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}.kslots span{padding:6px 10px;border-radius:10px;background:var(--card);font-size:14px;font-weight:600}.kslots span.on{background:var(--grn);color:#fff}
+.klv{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;gap:8px;align-items:center;margin:8px 0;text-align:center}.klv button{padding:0;min-height:44px;background:var(--card);border:1px solid var(--line);color:inherit;font-size:22px}.klv b{display:block;font-size:17px}
+.kdots{display:flex;gap:4px;margin:6px 0 2px}.kdots i{flex:1;height:10px;border-radius:5px;background:var(--line)}.kdots i.h{background:var(--gold)}.kdots i.f{background:var(--grn)}
+.ktimes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:8px 0}.ktimes label{display:grid;gap:2px;font-size:13px;color:var(--mut)}.ktimes input{min-height:40px;padding:0 6px}
+.kcal{display:flex;gap:10px;flex-wrap:wrap;font-size:14px}.kcal a{color:var(--blue);font-weight:600}
 .how ol{margin:4px 0 6px;padding-left:20px;font-size:15px}.how li{margin:3px 0}.how .avoid{margin:0 0 6px;font-size:14px;color:var(--bad)}.how a{font-size:14px;font-weight:600;color:var(--blue)}
 </style>
 <section class="band">
@@ -274,6 +279,10 @@ dialog.ph{border:0;border-radius:14px;padding:0;max-width:min(92vw,560px);backgr
  <h3 id="exdaytitle">Logged today</h3>
  <ul class="wl" id="exlog"></ul>
  <p class="mut" id="kgnote" style="margin:8px 0 0"></p>
+</section>
+<section class="band" id="kegsec">
+ <h2>Pelvic floor (Kegels)</h2>
+ <div id="kegel"></div>
 </section>
 <section class="band" style="border-bottom:0">
  <details><summary style="cursor:pointer;font-weight:800;font-size:18px;min-height:44px;display:flex;align-items:center">Why these workouts?</summary>
@@ -461,6 +470,7 @@ dialog.ph{border:0;border-radius:14px;padding:0;max-width:min(92vw,560px);backgr
 </main>
 
 <style data-k>
+.kgdot{width:min(220px,60vw);height:min(220px,60vw);border-radius:50%;margin:14px auto;background:rgba(255,255,255,.14);display:grid;place-items:center;transform:scale(.62);transition:transform .8s ease,background-color .8s ease}.kgdot.on{transform:scale(1);background:#ffc726}.kgdot span{font-size:64px;font-weight:800}.kgdot.on span{color:#00267f}
 #player{position:fixed;inset:0;z-index:20;background:#00267f;color:#fff;display:flex;flex-direction:column;padding:calc(12px + env(safe-area-inset-top)) 18px calc(16px + env(safe-area-inset-bottom));overflow:auto}
 #player.rest{background:#0b1433}#player.done{background:#00267f}
 .pl-top{display:flex;justify-content:space-between;align-items:center;gap:8px}.pl-top button{background:rgba(255,255,255,.14);color:#fff;min-height:40px;padding:0 14px}
@@ -496,7 +506,7 @@ const SS={get(k){try{return sessionStorage.getItem(k)}catch(e){return null}},set
 
 let S;try{S=JSON.parse($('#state').textContent)}catch(e){S={}}
 try{const L=JSON.parse(LS.get('bcl_state')||'null');if(L&&(L.rev||0)>(S.rev||0))S=L}catch(e){}
-function fix(){S.tare??=0;S.plans??=[];S.inj??={};S.swap??={};S.goal??=2000;S.foods??=[];S.log??={};S.weights??=[];S.recent??=[];S.rev??=0;S.prof??={};S.fast??={};S.fast.plan??='16:8';S.fast.open??='12:00';S.fast.hist??=[];S.fast.on??=null;S.unit??='lb';S.lv??={push:1,pull:1,squat:1,hinge:0,core:1,fin:0};S.ex??={};S.tdays??=[1,3,5];S.water??={};S.meals??=[];S.wgoal??=8;S.notify??=false;S.tone??='tough';
+function fix(){S.keg??={};S.keg.lv??=1;S.keg.log??={};S.keg.rem??=false;S.keg.times??=['08:00','13:00','20:00'];S.tare??=0;S.plans??=[];S.inj??={};S.swap??={};S.goal??=2000;S.foods??=[];S.log??={};S.weights??=[];S.recent??=[];S.rev??=0;S.prof??={};S.fast??={};S.fast.plan??='16:8';S.fast.open??='12:00';S.fast.hist??=[];S.fast.on??=null;S.unit??='lb';S.lv??={push:1,pull:1,squat:1,hinge:0,core:1,fin:0};S.ex??={};S.tdays??=[1,3,5];S.water??={};S.meals??=[];S.wgoal??=8;S.notify??=false;S.tone??='tough';
  const RN={'Brown rice, cooked':'Whole-grain brown rice, cooked','Brown rice, dry (uncooked)':'Whole-grain brown rice, dry (uncooked)','Brown rice with lentils and pigeon peas':'Brown rice (browning) with lentils and pigeon peas'},rn=o=>{if(o&&RN[o.n])o.n=RN[o.n]};
  Object.values(S.log).forEach(L=>L.forEach(rn));S.plans.forEach(p=>(p.items||[]).forEach(rn));S.meals.forEach(m=>(m.items||[]).forEach(rn));S.foods.forEach(f=>f.rec&&(f.rec.items||[]).forEach(rn));S.recent=S.recent.map(n=>RN[n]||n)}
 fix();
@@ -1454,6 +1464,7 @@ function renderNow(){const box=$('#now');
  if(!S.weights.some(x=>x.d===TODAY)&&h<12)tip('⚖️','Weigh in now, before you eat or drink, for the most accurate reading.','Log weight','weigh');
  const sp=suggestPlan();if(sp)tip('🔁',sp.why,`Switch to ${sp.plan}`,'plan2:'+sp.plan);
  const tr=treatsIn(weekKeys(TODAY));if(tr>=TREAT_WEEK())tip('🚫',`Treat budget used up this week (${tr.toLocaleString()} of ${TREAT_WEEK().toLocaleString()} cal). Go-to foods only until Monday.`);
+ if(S.keg.since){const kn=kegN(TODAY),due=S.keg.times.filter(t=>+t.split(':')[0]*60+ +t.split(':')[1]<=h*60+new Date().getMinutes()).length;if(kn<due&&kn<3)tips.unshift(`<li><span>🧘</span><span>Kegels: ${kn} of 3 done today${TONE()==='tough'&&due-kn>1?'. You are behind':''}. About ${kmin()} min.</span><button type="button" data-now="kegel">Start</button></li>`)}
  const late=!w.inside&&!S.fast.on||h>=21,ht=hardTruth(d),hard=[...ht.filter(x=>!x[4]),...ht.filter(x=>x[4])].map(([i,t,b,a,g])=>`<li class="${g?'good':'hard'}"><span>${i}</span><span>${t}</span>${b?`<button type="button" data-now="${a}">${b}</button>`:''}</li>`);
  const tone=`<div class="tone"><span>Coach:</span>${[['gentle','Gentle'],['straight','Straight talk'],['tough','Tough']].map(([v,l])=>`<button type="button" data-now="tone:${v}" aria-pressed="${TONE()===v}">${l}</button>`).join('')}</div>`;
  box.innerHTML=`<div class="now"><h3>${esc(head)}</h3>${sub?`<p class="sub">${esc(sub)}</p>`:''}<ul>${[...hard.slice(0,5),...tips].slice(0,8).join('')}</ul>${tone}</div>${late?summaryHTML(TODAY,"Today's summary"):''}`}
@@ -1464,6 +1475,7 @@ $('#now').onclick=e=>{const b=e.target.closest('[data-now]');if(!b)return;const 
  if(a.startsWith('plan2:')){const old=S.fast.plan;S.fast.plan=a.slice(6);save();toast(`Fasting plan is now ${S.fast.plan}`,()=>{S.fast.plan=old;save()})}
  if(a.startsWith('tone:')){S.tone=a.slice(5);save();toast(S.tone==='tough'?'Tough coach on. No sugar-coating.':S.tone==='straight'?'Straight talk: just the facts.':'Gentle coach on.')}
  if(a==='water'){S.water[TODAY]=(S.water[TODAY]||0)+1;save()}
+ if(a==='kegel')startKegel();
  if(a==='weigh'){go('progress');$('#win').focus()}
  if(a==='train')go('train');
  if(a==='work'){go('train');startPlayer(true)}};
@@ -1515,7 +1527,7 @@ function renderNotify(){const b=$('#nbtn'),m=$('#nmsg');
  if(Notification.permission==='denied'){b.hidden=true;m.textContent='Notifications are blocked for this app. Allow them in your phone settings to get reminders.';return}
  const on=S.notify&&Notification.permission==='granted';b.textContent=on?'Turn off reminders':'Turn on reminders';b.className=on?'':'gold';
  m.textContent=on?'On: a status on your lock screen (fasting or eating window), plus alerts when your fast goal is reached, when the window opens, 15 minutes before it closes, and when it closes. Alerts need the app open in the background; for a sure alarm, use "Add fast end to my calendar".':'Show your fast or eating window on the lock screen, and get alerts when your fast is done and when your window opens and closes.'}
-function all(){renderNow();renderPlans();renderQuick();renderPlate();renderCoach();renderWater();renderNotify();renderTabs();renderTop();renderChips();renderSearch();renderSel();renderLog();renderTrain();renderFast();renderPortions();renderWeek();renderWeight()}
+function all(){renderNow();renderPlans();renderQuick();renderPlate();renderCoach();renderWater();renderNotify();renderTabs();renderTop();renderChips();renderSearch();renderSel();renderLog();renderTrain();renderKegel();renderFast();renderPortions();renderWeek();renderWeight()}
 
 // ---------- training ----------
 const U=()=>S.unit==='kg'?'kg':'lb',disp=kg=>U()==='lb'?kg*2.20462:kg,undisp=v=>U()==='lb'?v/2.20462:v;
@@ -1649,6 +1661,89 @@ function fitted(){const m=me();if(!m)return null;const heavy=m.bmi>=35,over=m.bm
 const CARDIO=[['Brisk walk',4.3],['Easy walk',3],['Jog',7],['Run',9.8],['Cycling',6],['Football, basketball or cricket',7],['Swimming',6],['Skipping rope',11],['Dancing',5],['Yard work or housework',3.5]];
 let draft={};
 const monday=k=>{const d=parse(k),w=(d.getDay()+6)%7;d.setDate(d.getDate()-w);return key(d)};
+// ---------- Kegels (pelvic floor) ----------
+// level: [hold s, relax s, quick squeezes, position]; 10 reps a session, 3 sessions a day; a week at a level moves you up
+const KLV=[[3,3,0,'Lying down'],[5,5,0,'Lying down or sitting'],[8,8,5,'Sitting'],[10,10,10,'Standing']];
+const kegN=k=>S.keg.log[k]||0;
+function kegPlan(){const L=Math.min(4,Math.max(1,S.keg.lv)),[h,x,fl,pos]=KLV[L-1];return{L,h,x,fl,pos,reps:10,sec:5+10*(h+x)+fl*2}}
+const kmin=()=>Math.max(1,Math.round(kegPlan().sec/60));
+const tlab=t=>{const[h,m]=t.split(':').map(Number);return tfmt(new Date(2000,0,1,h,m))};
+const SLOT=['Morning','Afternoon','Evening'];
+function kegCal(t,i){const[h,m]=t.split(':').map(Number),d=new Date();d.setHours(h,m,0,0);if(d<new Date())d.setDate(d.getDate()+1);
+ return calLink(`Kegels (${SLOT[i].toLowerCase()})`,+d,5).replace(/&details=[^&]*/,'&details='+encodeURIComponent('10 squeezes, about 2 minutes. Open Island Calorie Log, Train tab, Start Kegels.'))+'&recur='+encodeURIComponent('RRULE:FREQ=DAILY')}
+function renderKegel(){const box=$('#kegel');if(!box)return;const K=S.keg,P=kegPlan(),n=kegN(TODAY),T=TONE(),h=new Date().getHours();
+ const days=[...Array(7)].map((_,i)=>shift(TODAY,i-6)),wk=days.reduce((a,k)=>a+Math.min(3,kegN(k)),0),atLv=K.since?Object.keys(K.log).filter(k=>k>=K.since&&K.log[k]>0).length:0;
+ const msg=n>=3?(T==='tough'?'All 3 done today. That is the job. Same again tomorrow.':'All 3 done today. Nice work.'):
+  !K.since?'Start with level 1 today. It takes about a minute.':
+  n===0&&h>=14?(T==='tough'?'Nothing done today and the day is half gone. Two minutes. Do one now.':'None yet today. Fit one in now: it only takes a couple of minutes.'):
+  `${n} of 3 done today.`;
+ box.innerHTML=`<p class="mut" style="margin:0 0 6px">Squeezing the muscles you use to stop peeing. They give better bladder control, stop the after-dribble and help erections. 3 short sessions a day, done lying, sitting or standing: nobody can tell.</p>
+ <div class="kslots">${K.times.map((t,i)=>`<span class="${n>i?'on':''}">${n>i?'✓ ':''}${SLOT[i]} · ${tlab(t)}</span>`).join('')}</div>
+ <p style="margin:0 0 6px"><b>${esc(msg)}</b></p>
+ <div class="klv"><button type="button" data-kl="-1" aria-label="Easier level" ${P.L<=1?'disabled':''}>‹</button><div><b>Level ${P.L} of 4</b><span class="mut">Hold ${P.h} s, relax ${P.x} s × 10${P.fl?` + ${P.fl} quick squeezes`:''} · ${P.pos.toLowerCase()} · about ${kmin()} min</span></div><button type="button" data-kl="1" aria-label="Harder level" ${P.L>=4?'disabled':''}>›</button></div>
+ <button type="button" class="gold" id="kgo" style="width:100%;min-height:56px;font-size:18px">▶ Start Kegels</button>
+ <p class="mut" style="margin:10px 0 0;font-size:14px">Last 7 days: <b>${wk} of 21</b> sessions${P.L<4&&K.since?` · ${atLv} of 7 days done at this level, then it steps up`:''}</p>
+ <div class="kdots">${days.map(k=>{const c=kegN(k);return `<i class="${c>=3?'f':c?'h':''}" title="${k}: ${c}"></i>`}).join('')}</div>
+ <h3 style="margin:14px 0 4px">Reminders</h3>
+ <div class="ktimes">${K.times.map((t,i)=>`<label>${SLOT[i]}<input type="time" data-kt="${i}" value="${t}"></label>`).join('')}</div>
+ ${canNotify()?`<button type="button" id="kgrem" class="${K.rem?'':'go'}">${K.rem?'Turn off Kegel reminders':'Turn on Kegel reminders'}</button>
+ <p class="mut" style="margin:6px 0 0;font-size:13px">${K.rem?'On. ':''}A reminder comes at each time unless you have already done that session. Phone reminders only arrive while the app is open in the background, so for a sure daily alarm add them to your calendar too:</p>`
+ :`<p class="mut" style="margin:0;font-size:13px">Phone reminders work in the installed app. Here, add them to your calendar as daily repeats:</p>`}
+ <div class="kcal">${K.times.map((t,i)=>`<a href="${kegCal(t,i)}" target="_blank" rel="noopener">📅 ${SLOT[i]} ${tlab(t)}</a>`).join('')}</div>
+ <details class="how" style="margin-top:10px"><summary>How to do them right</summary><ol>
+  <li><b>Find the muscle:</b> the one you would use to stop peeing midstream, or to hold in gas. Try stopping your pee once to find it, but do not make a habit of that.</li>
+  <li><b>Squeeze and lift</b> that muscle when the timer says, then <b>let go completely</b> on relax. The relax matters as much as the squeeze.</li>
+  <li><b>Keep everything else loose:</b> breathe normally, and do not tighten your stomach, bum or thighs.</li>
+  <li>Start lying down, then sitting, then standing as the levels go up. Results in 4 to 6 weeks; the full effect takes about 3 months.</li></ol>
+  <p class="avoid">Stop and see a doctor if you have pain in the pelvis, testicles or groin, or pain when peeing or ejaculating. Some pain comes from muscles that are already too tight, and Kegels can make that worse.</p></details>`}
+let KG=null;
+function startKegel(){const P=kegPlan(),st=[{t:'ready',sec:5}];for(let r=1;r<=P.reps;r++){st.push({t:'sq',sec:P.h,r});st.push({t:'rx',sec:P.x,r})}
+ if(P.fl){st.push({t:'flr',sec:4});for(let f=1;f<=P.fl;f++){st.push({t:'fl',sec:1,f});st.push({t:'flx',sec:1,f})}}
+ KG={st,i:-1,P,pauseAt:null};try{actx??=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}
+ $('#player').hidden=false;document.body.style.overflow='hidden';keepAwake(true);kgNext()}
+function kgNext(){KG.i++;const s=KG.st[KG.i];if(!s){kgDone();return}KG.endAt=Date.now()+s.sec*1000;KG.lastR=null;
+ if(s.t==='ready')say(`Kegels. ${KG.P.pos}. Get ready`);
+ else if(s.t==='sq'){say(s.r===1?'Squeeze and lift':'Squeeze');beep(880,.2);buzz(150)}
+ else if(s.t==='rx'){say('Relax');beep(520,.2)}
+ else if(s.t==='flr')say('Now quick squeezes');
+ else if(s.t==='fl'){beep(880,.08);buzz(60)}
+ kgRender()}
+function kgRender(){const s=KG.st[KG.i],P=KG.P,box=$('#player'),on=s.t==='sq'||s.t==='fl';box.className='kg';
+ const lab=s.t==='ready'?'Get ready':on?(s.t==='fl'?'Squeeze!':'Squeeze'):s.t==='flr'?'Quick squeezes next':'Relax';
+ const sub=s.t==='ready'?`${P.pos}. Breathe normally. Squeeze only the pelvic floor, not your stomach, bum or thighs.`:s.t==='sq'?'Squeeze and lift. Hold it. Keep breathing.':s.t==='rx'?'Let go completely.':s.t==='flr'?`${P.fl} fast ones: squeeze, let go, squeeze, let go.`:'';
+ const cnt=s.r?`Rep ${s.r} of ${P.reps}`:s.f?`Quick ${s.f} of ${P.fl}`:`Level ${P.L}`;
+ box.innerHTML=`<div class="pl-top"><button type="button" data-kg="quit">✕ End</button><span class="num" style="font-weight:700">${cnt}</span><button type="button" data-kg="snd">${S.snd?'🔊':'🔇'}</button></div>
+ <div class="pl-bar"><i style="width:${Math.round(KG.i/KG.st.length*100)}%"></i></div>
+ <div class="pl-main"><p class="pl-kicker">Kegels</p><div class="kgdot${on?'':(s.t==='rx'||s.t==='flx'?' on':'')}" style="transition-duration:${s.t==='sq'?Math.min(1.2,s.sec*.35):.35}s"><span id="kg-t"></span></div><p class="pl-name">${lab}</p><p style="opacity:.85;max-width:420px;margin:4px auto 0;min-height:2.6em">${sub}</p></div>
+ <div class="pl-acts"><button type="button" class="ghost" data-kg="pause">${KG.pauseAt?'▶ Resume':'❚❚ Pause'}</button></div>`;
+ const d=box.querySelector('.kgdot');requestAnimationFrame(()=>requestAnimationFrame(()=>d.classList.toggle('on',on)));kgTime()}
+function kgTime(){const el=$('#kg-t');if(!el||!KG||KG.fin)return;const s=KG.st[KG.i];el.textContent=s.t==='fl'||s.t==='flx'?'':Math.max(1,Math.ceil(((KG.pauseAt||Date.now())-0-KG.endAt)/-1000))}
+setInterval(()=>{if(!KG||KG.fin||KG.pauseAt)return;const now=Date.now();if(now>=KG.endAt){kgNext();return}const s=KG.st[KG.i],r=Math.ceil((KG.endAt-now)/1000);if(s.t==='ready'&&r!==KG.lastR){KG.lastR=r;if(r<=3)beep(660,.1)}kgTime()},100);
+function kgDone(){KG.fin=1;const K=S.keg,P=KG.P,n=kegN(TODAY)+1,T=TONE();K.log[TODAY]=n;K.since??=TODAY;
+ for(const k in K.log)if(k<shift(TODAY,-120))delete K.log[k];
+ let up='';const atLv=Object.keys(K.log).filter(k=>k>=K.since&&K.log[k]>0).length;if(atLv>=7&&K.lv<4){K.lv++;K.since=TODAY;const N=kegPlan();up=`Level up! Next time: hold ${N.h} s, ${N.pos.toLowerCase()}${N.fl?`, plus ${N.fl} quick squeezes`:''}.`}
+ save();say(up?'Done. Level up':'Done');beep(990,.5);buzz([120,80,120]);keepAwake(false);
+ const box=$('#player');box.className='done';
+ box.innerHTML=`<div class="pl-main"><p class="pl-kicker">Kegels done</p><p class="pl-name">✓ ${n>=3?(T==='tough'?'All 3 today. Done right.':'All 3 done today'):`${n} of 3 today`}</p>
+ <p style="margin:6px 0 0;opacity:.9;max-width:420px">${n<3?(()=>{const t=K.times[n],[hh,mm]=t.split(':').map(Number),due=new Date().getHours()*60+new Date().getMinutes()>=hh*60+mm;return `Next one: ${SLOT[n].toLowerCase()}${due?'. It is already due: do it within the next hour.':`, around ${tlab(t)}.`}`})():'Same again tomorrow. Results come in 4 to 6 weeks.'}</p>
+ ${up?`<p style="margin:10px 0 0;font-size:18px"><b style="color:var(--gold)">${esc(up)}</b></p>`:''}</div>
+ <div class="pl-acts"><button type="button" class="gold" data-kg="close">Close</button></div>`;renderKegel();renderNow()}
+function kgClose(){KG=null;$('#player').hidden=true;$('#player').innerHTML='';$('#player').className='';document.body.style.overflow='';keepAwake(false);try{speechSynthesis.cancel()}catch(e){}}
+$('#player').addEventListener('click',e=>{const b=e.target.closest('[data-kg]');if(!b||!KG)return;const a=b.dataset.kg;
+ if(a==='quit'||a==='close')kgClose();
+ if(a==='snd'){S.snd=!S.snd;LS.set('bcl_state',JSON.stringify(S));b.textContent=S.snd?'🔊':'🔇';if(!S.snd)try{speechSynthesis.cancel()}catch(e){}}
+ if(a==='pause'){if(KG.pauseAt){KG.endAt+=Date.now()-KG.pauseAt;KG.pauseAt=null}else KG.pauseAt=Date.now();b.textContent=KG.pauseAt?'▶ Resume':'❚❚ Pause'}});
+$('#kegel').addEventListener('click',async e=>{const t=e.target;
+ const l=t.closest('[data-kl]');if(l){S.keg.lv=Math.min(4,Math.max(1,S.keg.lv+ +l.dataset.kl));S.keg.since=S.keg.since?TODAY:null;save();return}
+ if(t.id==='kgo'){startKegel();return}
+ if(t.id==='kgrem'){if(S.keg.rem){S.keg.rem=false;save();toast('Kegel reminders off');return}
+  let p=Notification.permission;if(p==='default'){try{p=await Notification.requestPermission()}catch(e){}}
+  if(p==='granted'){S.keg.rem=true;save();toast('Kegel reminders on')}else toast('Notifications are blocked. Allow them in your phone settings, or use the calendar links.')}});
+$('#kegel').addEventListener('change',e=>{const i=e.target.dataset.kt;if(i==null||!e.target.value)return;S.keg.times[+i]=e.target.value;S.keg.times.sort();save()});
+function checkKegel(){if(!S.keg?.rem||!canNotify()||Notification.permission!=='granted')return;const now=Date.now(),n=kegN(TODAY),seen=JSON.parse(LS.get('bcl_kseen')||'{}');
+ S.keg.times.forEach((t,i)=>{const[h,m]=t.split(':').map(Number),at=new Date();at.setHours(h,m,0,0);const id=TODAY+i;
+  if(n<=i&&now>=+at&&now-+at<30*6e4&&!seen[id]){seen[id]=1;notify(`🧘 Kegel time (${SLOT[i].toLowerCase()})`,`10 squeezes, about ${kmin()} min. Nobody can tell you are doing them. Open the Train tab and tap Start Kegels.`)}});
+ for(const k in seen)if(k.slice(0,10)<shift(TODAY,-2))delete seen[k];LS.set('bcl_kseen',JSON.stringify(seen))}
 function renderTrain(){
  const m=monday(day),ks=[...Array(7)].map((_,i)=>shift(m,i)),DN=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
  $('#wstrip').innerHTML=ks.map((k,i)=>{const E=S.ex[k]||[],w=E.some(e=>e.kind==='cal'),mins=E.filter(e=>e.kind==='cardio').reduce((a,e)=>a+e.min,0),plan=S.tdays.includes((i+1)%7);
@@ -2016,7 +2111,7 @@ async function statusNote(off){try{const r=await navigator.serviceWorker?.getReg
  const t=statusText(),k=t.title+t.body;if(k===lastStatus)return;lastStatus=k;
  await r.showNotification(t.title,{body:t.body,tag:'icl-status',silent:true,renotify:false,requireInteraction:true,timestamp:t.ts,icon:'icon-192.png',badge:'icon-192.png',data:{url:'./index.html#today'}})}catch(e){}}
 async function notify(title,body){try{const r=await navigator.serviceWorker?.getRegistration();const o={body,icon:'icon-192.png',badge:'icon-192.png',tag:'icl-fast',renotify:true};if(r)await r.showNotification(title,o);else new Notification(title,o)}catch(e){}}
-function checkReminders(){if(!S.notify||!canNotify()||Notification.permission!=='granted')return;statusNote();
+function checkReminders(){checkKegel();if(!S.notify||!canNotify()||Notification.permission!=='granted')return;statusNote();
  const now=Date.now(),w=windowAt(now),seen=JSON.parse(LS.get('bcl_nseen')||'{}'),slack=10*6e4,ev=S.fast.on?[[S.fast.on+fastH()*36e5,'fastdone','Fast complete 🎉',`${fastH()} hours done. Break your fast with protein and veg first, then the starch.`]]:[
   [+w.o,'open','Eating window is open',`You can eat until ${tfmt(w.c)}. Start with protein and veg.`],
   [+w.c-15*6e4,'soon','15 minutes left to eat',`Your eating window closes at ${tfmt(w.c)}.`],
