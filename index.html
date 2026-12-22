@@ -1081,8 +1081,12 @@ function gradeParts(f,kcal,m){if(!f)return null;if(f.c==='drink'&&f.k<5)return{s
  if(FRIED.test(f.n)){const deep=DEEPF.test(f.n);sc-=deep?15:8;fl.fried=1;why.push(deep?'deep-fried with the skin and coating':'fried or rich')}
  if(f.c==='veg'||f.c==='fruit')sc+=5;
  if(kcal!=null&&f.c!=='veg'&&f.k>0){const sg=suggest(f,m||meal),tk=sg.g?f.k*sg.g/100:null;
-  if(tk){const x=kcal/tk;fl.port=x;if(x>2){sc-=25;why.push(`${Math.round(x*10)/10}× a normal portion`)}else if(x>1.5){sc-=15;why.push(`${Math.round(x*10)/10}× a normal portion`)}else if(x>1.2){sc-=6;why.push('a bit over the portion')}}
-  if(r==='t'&&kcal<100){sc+=20;why.push('only a small taste')}}
+  if(tk){const x=kcal/tk;fl.port=x;if(x>2){sc-=25;why.push(`${Math.round(x*10)/10}× a normal portion`)}else if(x>1.5){sc-=15;why.push(`${Math.round(x*10)/10}× a normal portion`)}else if(x>1.2){sc-=6;why.push('a bit over the portion')}
+   // a smaller portion than normal earns credit, unless it is already a go-to food or the "small taste" treat bonus applies
+   else if(r!=='g'&&!(r==='t'&&kcal<100)&&x<=.75){sc=Math.max(sc,Math.min(84,sc+(x<=.5?15:8)));why.push(x<=.5?'a small portion':'a modest portion')}}
+  if(r==='t'&&kcal<100){sc+=20;why.push('only a small taste')}
+  // a small portion makes a fried food or a treat a better choice, but never a go-to food: the best it can reach is a B
+  if(fl.fried||r==='t')sc=Math.min(sc,84)}
  return{sc:Math.max(0,Math.min(100,Math.round(sc))),why,fl}}
 const gradeOf=(f,kcal,m)=>gradeParts(f,kcal,m)?.sc??null;
 // minutes of brisk walking (about 3.5 METs, counting only the extra over sitting) to burn off some calories
