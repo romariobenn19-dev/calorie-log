@@ -925,6 +925,8 @@ function treatWhy(f){if(f.c==='sauce'||f.n==='Sugar')return null;
  if(FAST.test(f.n))return'fast food';
  if(f.k>=450&&(f.p||0)<15&&['snack','sweet'].includes(f.c))return`rich snack: ${f.k} cal per 100 g with little protein`;
  return null}
+// deep-fried chicken with skin and coating: most of its calories are fat soaked up in the fryer, so it loses more than a bake or fish cake
+const DEEPF=/fried chicken|chicken wings.*fried/i;
 const FRIED=/fried|fish cake|\bbakes?\b|patty|roll\b|pie\b|puff|phulourie|egg ball|dumpling|festival|pastry|garlic pork/i;
 F.forEach(f=>{const w=treatWhy(f);f.tw=w;if(w)f.r='t';else if(f.r==='t')f.r='a'});
 // a very big portion of an energy-dense food counts as a treat too
@@ -1076,7 +1078,7 @@ function gradeParts(f,kcal,m){if(!f)return null;if(f.c==='drink'&&f.k<5)return{s
   if(pr>=8){sc+=8;fl.pro=1;why.push('high in protein')}else if(pr>=5)sc+=4;
   if(sg>=10){sc-=15;fl.sugar=1;why.push('a lot of added sugar')}else if(sg>=5){sc-=8;fl.sugar=1;why.push('some added sugar')}
   if((f.na||0)>=300){if(na>=400){sc-=10;fl.salt=1;why.push('very salty')}else if(na>=250){sc-=5;fl.salt=1;why.push('salty')}}}
- if(FRIED.test(f.n)){sc-=8;fl.fried=1;why.push('fried or rich')}
+ if(FRIED.test(f.n)){const deep=DEEPF.test(f.n);sc-=deep?15:8;fl.fried=1;why.push(deep?'deep-fried with the skin and coating':'fried or rich')}
  if(f.c==='veg'||f.c==='fruit')sc+=5;
  if(kcal!=null&&f.c!=='veg'&&f.k>0){const sg=suggest(f,m||meal),tk=sg.g?f.k*sg.g/100:null;
   if(tk){const x=kcal/tk;fl.port=x;if(x>2){sc-=25;why.push(`${Math.round(x*10)/10}× a normal portion`)}else if(x>1.5){sc-=15;why.push(`${Math.round(x*10)/10}× a normal portion`)}else if(x>1.2){sc-=6;why.push('a bit over the portion')}}
