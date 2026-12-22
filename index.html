@@ -215,6 +215,10 @@ dialog.ph{border:0;border-radius:14px;padding:0;max-width:min(92vw,560px);backgr
  </details>
  <div class="wkc" id="wkcard"></div>
 </section>
+<section class="band">
+ <h2>👫 Together</h2>
+ <div id="together"></div>
+</section>
 </div>
 
 <!-- TRAIN -->
@@ -489,6 +493,10 @@ dialog.ph{border:0;border-radius:14px;padding:0;max-width:min(92vw,560px);backgr
 .pl-big{font-size:clamp(72px,24vw,120px);font-weight:800;line-height:1;font-variant-numeric:tabular-nums;margin:4px 0;color:var(--gold)}
 .pl-ring{width:230px;height:230px;position:relative}.pl-ring svg{position:absolute;inset:0;transform:rotate(-90deg)}.pl-ring .pl-big{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;margin:0;font-size:68px}
 .dit{display:grid;grid-template-columns:84px minmax(0,1fr) 44px;gap:8px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}.dit>span{grid-column:1/-1}.dit small{display:block;color:var(--mut);font-size:14px}.ssbar i u{position:absolute;top:-2px;bottom:-2px;width:2px;background:var(--ink,#123);opacity:.55}.ssbar i b.warn{background:#d9822b}.grade{display:inline-block;min-width:1.55em;text-align:center;color:#fff;border-radius:6px;font-weight:800;font-size:13px;line-height:1.5;padding:0 4px;vertical-align:1px}.grade.big{font-size:19px;padding:1px 9px;border-radius:8px;vertical-align:-1px}.gline{margin:0 0 8px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}.gweek{display:flex;gap:12px;align-items:center;margin:4px 0}.gweek .grade.big{font-size:30px;padding:4px 14px}.adv .gl{display:inline-block;margin-top:6px;font-size:15px}.now li.good{background:rgba(90,208,139,.22);border-left:4px solid #5ad08b}.now li.hard{background:rgba(255,90,80,.22);border-left:4px solid #ff8a80}.now .tone{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-top:12px;font-size:14px}.now .tone button{min-height:34px;padding:4px 10px;font-size:14px;background:rgba(255,255,255,.12);color:inherit;border:1px solid rgba(255,255,255,.25)}.now .tone button[aria-pressed=true]{background:#fff;color:var(--blue,#123)}.pl-inj{margin:8px 0 0;font-size:15px;max-width:420px;background:rgba(255,255,255,.12);padding:6px 10px;border-radius:10px}.pl-cues{list-style:none;padding:0;margin:6px 0 0;text-align:left;max-width:420px;font-size:16px;opacity:.92}.pl-cues li{margin:5px 0;padding-left:22px;position:relative}.pl-cues li::before{content:"✓";position:absolute;left:0;color:var(--gold);font-weight:800}
+.tgset{display:grid;gap:6px}.tgset label{display:grid;gap:4px;font-weight:600}.tgset .tgck{display:flex;gap:8px;align-items:center;font-weight:400}.tgck input{width:auto;min-height:0}
+.tgpal{margin-top:14px;padding:12px 14px;border-radius:14px;background:var(--card);border-left:6px solid var(--blue)}.tghead{display:flex;justify-content:space-between;gap:8px;align-items:baseline;flex-wrap:wrap}
+.tgt{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr) minmax(0,1fr);margin-top:8px;font-size:15px}.tgt>*{padding:6px 4px;border-top:1px solid var(--line);min-width:0;overflow-wrap:anywhere}.tgt>:nth-child(-n+3){border-top:0;font-size:14px}.tgt .tgl{color:var(--mut)}.tgt small{color:var(--mut);font-weight:400}
+.tgm{margin:10px 0 2px}.tgi{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:8px;align-items:center;padding:3px 0;font-size:15px}.tgpal button.link{background:none;border:0;padding:4px 0;min-height:36px;color:var(--bad);font:inherit;font-size:14px;text-decoration:underline;cursor:pointer}.tgpaste{margin-top:14px}.tgpaste summary{cursor:pointer;font-weight:600;min-height:32px}
 .pl-picks{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:100%;max-width:440px}.pl-picks button{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 6px 10px;border-radius:14px;border:2px solid rgba(255,255,255,.18);background:rgba(255,255,255,.08);color:#fff;font:inherit;text-align:center;min-height:0}.pl-picks button[aria-pressed=true]{border-color:var(--gold);background:rgba(255,199,38,.14)}.pl-picks .pl-anim{width:100%}.pl-picks b{font-size:15px;line-height:1.25}.pl-picks small{font-size:13px;opacity:.8}
 .pl-next{margin-top:8px;padding:12px 14px;border-radius:14px;background:rgba(255,255,255,.1);text-align:left;width:100%;max-width:440px}
 .pl-step{display:flex;align-items:center;gap:16px;justify-content:center;margin:8px 0}.pl-step button{width:60px;height:60px;border-radius:50%;font-size:28px;background:rgba(255,255,255,.14);color:#fff;padding:0}
@@ -514,7 +522,7 @@ const SS={get(k){try{return sessionStorage.getItem(k)}catch(e){return null}},set
 
 let S;try{S=JSON.parse($('#state').textContent)}catch(e){S={}}
 try{const L=JSON.parse(LS.get('bcl_state')||'null');if(L&&(L.rev||0)>(S.rev||0))S=L}catch(e){}
-function fix(){S.keg??={};S.keg.lv??=1;S.keg.log??={};S.keg.rem??=false;S.keg.times??=['08:00','13:00','20:00'];S.tare??=0;S.plans??=[];S.inj??={};S.swap??={};S.goal??=2000;S.foods??=[];S.log??={};S.weights??=[];S.recent??=[];S.rev??=0;S.prof??={};S.fast??={};S.fast.plan??='16:8';S.fast.open??='12:00';S.fast.hist??=[];S.fast.on??=null;S.unit??='lb';S.lv??={push:1,pull:1,squat:1,hinge:0,core:1,fin:0};S.ex??={};S.tdays??=[1,3,5];S.water??={};S.meals??=[];S.wgoal??=8;S.notify??=false;S.tone??='tough';
+function fix(){S.keg??={};S.keg.lv??=1;S.keg.log??={};S.keg.rem??=false;S.keg.times??=['08:00','13:00','20:00'];S.tare??=0;S.plans??=[];S.inj??={};S.swap??={};S.pals??={};S.goal??=2000;S.foods??=[];S.log??={};S.weights??=[];S.recent??=[];S.rev??=0;S.prof??={};S.fast??={};S.fast.plan??='16:8';S.fast.open??='12:00';S.fast.hist??=[];S.fast.on??=null;S.unit??='lb';S.lv??={push:1,pull:1,squat:1,hinge:0,core:1,fin:0};S.ex??={};S.tdays??=[1,3,5];S.water??={};S.meals??=[];S.wgoal??=8;S.notify??=false;S.tone??='tough';
  const RN={'Brown rice, cooked':'Whole-grain brown rice, cooked','Brown rice, dry (uncooked)':'Whole-grain brown rice, dry (uncooked)','Brown rice with lentils and pigeon peas':'Brown rice (browning) with lentils and pigeon peas'},rn=o=>{if(o&&RN[o.n])o.n=RN[o.n]};
  Object.values(S.log).forEach(L=>L.forEach(rn));S.plans.forEach(p=>(p.items||[]).forEach(rn));S.meals.forEach(m=>(m.items||[]).forEach(rn));S.foods.forEach(f=>f.rec&&(f.rec.items||[]).forEach(rn));S.recent=S.recent.map(n=>RN[n]||n)}
 fix();
@@ -1554,7 +1562,69 @@ function renderNotify(){const b=$('#nbtn'),m=$('#nmsg');
  if(Notification.permission==='denied'){b.hidden=true;m.textContent='Notifications are blocked for this app. Allow them in your phone settings to get reminders.';return}
  const on=S.notify&&Notification.permission==='granted';b.textContent=on?'Turn off reminders':'Turn on reminders';b.className=on?'':'gold';
  m.textContent=on?'On: a status on your lock screen (fasting or eating window), plus alerts when your fast goal is reached, when the window opens, 15 minutes before it closes, and when it closes. Alerts need the app open in the background; for a sure alarm, use "Add fast end to my calendar".':'Show your fast or eating window on the lock screen, and get alerts when your fast is done and when your window opens and closes.'}
-function all(){renderNow();renderPlans();renderQuick();renderPlate();renderCoach();renderWater();renderNotify();renderTabs();renderTop();renderChips();renderSearch();renderSel();renderLog();renderTrain();renderKegel();renderVoice();renderFast();renderPortions();renderWeek();renderWeight()}
+// ---------- Together: send your day to someone by message, see theirs next to yours (no server: the day travels inside the link) ----------
+const APP_URL='https://romariobenn19-dev.github.io/calorie-log/';
+const b64u={enc:u8=>{let s='';u8.forEach(c=>s+=String.fromCharCode(c));return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')},
+ dec:t=>{const s=atob(t.replace(/-/g,'+').replace(/_/g,'/'));return Uint8Array.from(s,c=>c.charCodeAt(0))}};
+async function packDay(o){const raw=new TextEncoder().encode(JSON.stringify(o));
+ if(window.CompressionStream){try{const z=new Uint8Array(await new Response(new Blob([raw]).stream().pipeThrough(new CompressionStream('deflate-raw'))).arrayBuffer());return 'z'+b64u.enc(z)}catch(e){}}
+ return 'j'+b64u.enc(raw)}
+async function unpackDay(t){const k=t[0],u=b64u.dec(t.slice(1));let raw=u;
+ if(k==='z'){if(!window.DecompressionStream)throw new Error('old');raw=new Uint8Array(await new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer())}
+ else if(k!=='j')throw new Error('bad');
+ const o=JSON.parse(new TextDecoder().decode(raw));if(!o||o.v!==1||!o.d||typeof o.e!=='number')throw new Error('bad');return o}
+function daySnap(k){const L=S.log[k]||[],dn=dayNut(k),E=S.ex[k]||[],D=defOf(k),o={v:1,n:S.myname,d:k,at:Date.now(),g:S.goal,e:total(k),sc:gradeAvg([k]),p:Math.round(dn.p),pg:proGoal(),s:Math.round(dn.s),w:S.water[k]||0,wg:S.wgoal,mn:E.reduce((a,e)=>a+(e.min||0),0),wk:E.some(e=>e.kind==='cal')?1:0,df:D&&(D.eaten||D.ex)?D.def:null};
+ if(S.shareMeals!==false)o.m=L.filter(e=>e.kcal>0).map(e=>[MEALS.indexOf(e.m),e.n.slice(0,60),e.kcal,entGrade(e)]);
+ if(E.length)o.x=E.map(e=>[String(e.name||'Exercise').slice(0,40),e.min||0]);
+ if(S.shareKg){const kg=latestKg(true);if(kg)o.kg=Math.round(kg*10)/10}
+ return o}
+async function shareDay(k){if(!S.myname){toast('Type your first name first, so they know who sent it');$('#tgname')?.focus();return}
+ const L=S.log[k]||[];if(!L.length&&!(S.ex[k]||[]).length){toast('Nothing logged for this day yet');return}
+ const url=APP_URL+'#p='+await packDay(daySnap(k)),when=k===TODAY?'today':parse(k).toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'short'}),
+  text=`${S.myname}'s day ${when}: ${total(k).toLocaleString()} cal. Tap to see it in Island Calorie Log:`;
+ if(navigator.share){try{await navigator.share({title:`${S.myname}'s day`,text,url});return}catch(e){if(e&&e.name==='AbortError')return}}
+ try{await navigator.clipboard.writeText(text+' '+url);toast('Link copied. Paste it in WhatsApp.')}catch(e){window.open('https://wa.me/?text='+encodeURIComponent(text+' '+url),'_blank','noopener')}}
+async function inviteApp(){const text=`I'm using this calorie log made for Caribbean food. Try it with me: open the link, set up your profile, then add it to your home screen. We can send each other our days from the Together section on the Today page.`;
+ if(navigator.share){try{await navigator.share({title:'Island Calorie Log',text,url:APP_URL});return}catch(e){if(e&&e.name==='AbortError')return}}
+ try{await navigator.clipboard.writeText(text+' '+APP_URL);toast('Invite copied. Paste it in WhatsApp.')}catch(e){window.open('https://wa.me/?text='+encodeURIComponent(text+' '+APP_URL),'_blank','noopener')}}
+async function addShared(str){const m=String(str||'').match(/#p=([A-Za-z0-9_-]+)/);if(!m){toast('That is not a shared-day link');return false}
+ let o;try{o=await unpackDay(m[1])}catch(e){toast(e.message==='old'?'This phone\'s browser is too old to open the link. Update it and try again.':'That link is broken or cut off. Ask for it again.');return false}
+ const nm=String(o.n||'Partner').slice(0,30),id=nm.toLowerCase();
+ if(S.myname&&id===S.myname.toLowerCase()&&!confirm('This is your own day. Add it anyway?'))return false;
+ S.pals??={};const P=S.pals[id]??={n:nm,days:{}};P.n=nm;P.days[o.d]=o;P.at=Date.now();
+ Object.keys(P.days).sort().slice(0,-14).forEach(d=>delete P.days[d]);
+ S.palOpen=id;save();toast(`Added ${nm}'s day (${parse(o.d).toLocaleDateString(undefined,{weekday:'short',day:'numeric',month:'short'})})`);return true}
+function palDay(P,k){const ks=Object.keys(P.days).sort();return P.days[k]||P.days[ks.filter(d=>d<=k).at(-1)]||P.days[ks.at(-1)]}
+function renderTogether(){const box=$('#together');if(!box)return;const pals=Object.entries(S.pals||{}),me0=daySnap(day),dl=d=>parse(d).toLocaleDateString(undefined,{weekday:'short',day:'numeric',month:'short'});
+ const cell=(o,f)=>o?f(o):'<span class="mut">–</span>';
+ const rows=[['Calories',o=>`<b class="num">${o.e.toLocaleString()}</b><small> / ${(o.g||0).toLocaleString()}</small>`],['Food grade',o=>o.sc!=null?badge(o.sc):'<span class="mut">–</span>'],
+  ['Protein',o=>`${o.p} g${o.pg?`<small> / ${o.pg}</small>`:''}`],['Added sugar',o=>`${o.s} g`],['Water',o=>`${o.w}<small> / ${o.wg||8} glasses</small>`],
+  ['Exercise',o=>o.mn?`${o.mn} min${o.wk?' 💪':''}`:'<span class="mut">none yet</span>'],['Deficit (est.)',o=>o.df!=null?`${o.df>0?'':'+'}${Math.abs(o.df).toLocaleString()} cal${o.df<0?' over':''}`:'<span class="mut">–</span>'],
+  ['Weight',o=>o.kg?`${o.kg} kg`:'<span class="mut">private</span>']];
+ const mealsOf=o=>!o.m?'<p class="mut" style="margin:6px 0 0">They chose not to share what they ate.</p>':!o.m.length?'<p class="mut" style="margin:6px 0 0">No food logged.</p>':
+  MEALS.map((mn,i)=>{const it=o.m.filter(x=>x[0]===i);return it.length?`<p class="tgm"><b>${mn}</b> <span class="mut num">${it.reduce((a,x)=>a+x[2],0)} cal</span></p>${it.map(x=>`<div class="tgi">${x[3]!=null?badge(x[3]):'<span></span>'}<span>${esc(x[1])}</span><span class="num mut">${x[2]}</span></div>`).join('')}`:''}).join('')+
+  (o.x?`<p class="tgm"><b>Exercise</b></p>${o.x.map(x=>`<div class="tgi"><span></span><span>${esc(x[0])}</span><span class="num mut">${x[1]} min</span></div>`).join('')}`:'');
+ box.innerHTML=`<p class="mut" style="margin:0 0 10px">Send your day to your partner or a friend by WhatsApp, and see theirs next to yours. The day travels inside the link: no accounts, nothing stored online.</p>
+ <div class="tgset"><label>Your first name<input id="tgname" value="${esc(S.myname||'')}" maxlength="30" placeholder="So they know who sent it" autocomplete="given-name"></label>
+ <label class="tgck"><input type="checkbox" id="tgmeals"${S.shareMeals!==false?' checked':''}> Include what I ate</label><label class="tgck"><input type="checkbox" id="tgkg"${S.shareKg?' checked':''}> Include my weight</label></div>
+ <div class="row" style="margin-top:10px"><button type="button" class="go" data-tg="share">📤 Share ${day===TODAY?'my day':'this day'}</button><button type="button" data-tg="invite">Invite to the app</button></div>
+ ${pals.map(([id,P])=>{const o=palDay(P,day),same=o.d===day,cols=[['You',me0],[P.n,o]];
+  return `<div class="tgpal"><div class="tghead"><b>${esc(P.n)}</b><span class="mut" style="font-size:14px">${same?'':`latest: ${dl(o.d)} · `}sent ${new Date(o.at||P.at).toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'})}${new Date(o.at||P.at).toDateString()===new Date().toDateString()?'':' '+dl(key(new Date(o.at||P.at)))}</span></div>
+  <div class="tgt"><span></span>${cols.map(c=>`<b>${esc(c[0])}${c[1]===me0||same?'':`<small> · ${dl(o.d)}</small>`}</b>`).join('')}
+  ${rows.filter(r=>r[0]!=='Weight'||o.kg||me0.kg).map(([lab,f])=>`<span class="tgl">${lab}</span>${cols.map(c=>`<span>${cell(c[1],f)}</span>`).join('')}`).join('')}</div>
+  <details${S.palOpen===id?' open':''} data-tgd="${esc(id)}"><summary>What ${esc(P.n)} ate${same?'':` on ${dl(o.d)}`}</summary>${mealsOf(o)}</details>
+  <button type="button" class="link" data-tg="del" data-id="${esc(id)}" style="margin-top:6px">Remove ${esc(P.n)}</button></div>`}).join('')}
+ <details class="tgpaste"${pals.length?'':' open'}><summary>Got a link from someone? Paste it here</summary><p class="mut" style="margin:6px 0">Tapping the link usually adds it straight away. If the app is on your home screen on an iPhone, the link opens in Safari instead, so copy it from WhatsApp and paste it here.</p>
+  <div class="row"><input id="tglink" type="url" placeholder="https://…#p=…" aria-label="Shared link"><button type="button" data-tg="add">Add</button></div></details>`}
+$('#together').addEventListener('click',async e=>{const b=e.target.closest('[data-tg]');if(!b)return;const a=b.dataset.tg;
+ if(a==='share')shareDay(day);if(a==='invite')inviteApp();
+ if(a==='add'){const v=$('#tglink').value;if(await addShared(v))$('#tglink').value=''}
+ if(a==='del'){const id=b.dataset.id,old=S.pals[id];if(!confirm(`Remove ${old.n}'s days from this phone?`))return;delete S.pals[id];save();toast(`Removed ${old.n}`,()=>{S.pals[id]=old;save()})}});
+$('#together').addEventListener('change',e=>{const t=e.target;if(t.id==='tgname'){S.myname=t.value.trim().slice(0,30);save()}if(t.id==='tgmeals'){S.shareMeals=t.checked;save()}if(t.id==='tgkg'){S.shareKg=t.checked;save()}});
+$('#together').addEventListener('toggle',e=>{const d=e.target.closest?.('[data-tgd]');if(d)S.palOpen=d.open?d.dataset.tgd:null},true);
+// opened from a shared link: add the day, then tidy the address bar
+if(/^#p=/.test(location.hash)){const h=location.hash;try{history.replaceState(null,'','#today')}catch(e){}addShared(h).then(ok=>{if(ok)go('today');setTimeout(()=>$('#together')?.scrollIntoView({behavior:'smooth',block:'start'}),300)})}
+function all(){renderTogether();renderNow();renderPlans();renderQuick();renderPlate();renderCoach();renderWater();renderNotify();renderTabs();renderTop();renderChips();renderSearch();renderSel();renderLog();renderTrain();renderKegel();renderVoice();renderFast();renderPortions();renderWeek();renderWeight()}
 
 // ---------- training ----------
 const U=()=>S.unit==='kg'?'kg':'lb',disp=kg=>U()==='lb'?kg*2.20462:kg,undisp=v=>U()==='lb'?v/2.20462:v;
