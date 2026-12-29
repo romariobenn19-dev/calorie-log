@@ -283,6 +283,9 @@ dialog.ph{border:0;border-radius:14px;padding:0;max-width:min(92vw,560px);backgr
  <p class="mut" style="margin:0 0 8px">Walking is the quiet engine of 2 lb a week. Aim for a brisk 30–45 minutes on non-training days.</p>
  <div class="row"><select id="ctype" aria-label="Activity"></select><input id="cmin" type="number" inputmode="numeric" placeholder="Minutes" aria-label="Minutes"></div>
  <button class="go" id="cadd">Log activity</button>
+ <button class="gold wkgo" id="wkgo" type="button">📍 Track a walk with GPS</button>
+ <p class="mut" style="margin:6px 0 0;font-size:14px">Measures distance, pace, hills, steps and calories as you go, and logs it when you finish. Your route stays on this phone.</p>
+ <div id="gpswalks"></div>
  <h3 id="exdaytitle">Logged today</h3>
  <ul class="wl" id="exlog"></ul>
  <p class="mut" id="kgnote" style="margin:8px 0 0"></p>
@@ -482,6 +485,12 @@ dialog.ph{border:0;border-radius:14px;padding:0;max-width:min(92vw,560px);backgr
 .fg-far polyline{fill:none;stroke:currentColor;stroke-width:5;stroke-linecap:round;stroke-linejoin:round;opacity:.4}.fg-near line,.fg-near polyline{fill:none;stroke:currentColor;stroke-width:6;stroke-linecap:round;stroke-linejoin:round}.fg-near circle{fill:currentColor}.fg-near .fg-nose{fill:var(--card,#fff)}.fg-bag{fill:#ffc726}
 .exanim{max-width:250px;margin:2px auto 0;color:var(--blue)}:root[data-theme=dark] .exanim{color:var(--gold)}
 .pl-anim{width:min(300px,76vw);margin:0 auto;color:#fff}.pl-anim.sm{width:min(190px,52vw)}.pl-anim .fg-nose{fill:#00267f}
+.wkbig{font-size:64px;font-weight:800;margin:0;line-height:1}.wkbig small{font-size:24px}
+.wkgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:100%;max-width:420px;margin-top:12px}.wkgrid>div{background:rgba(255,255,255,.1);border-radius:12px;padding:8px 12px;text-align:left}.wkgrid small{display:block;opacity:.75;font-size:13px}.wkgrid b{font-size:22px}
+.wkgrid.lt>div{background:var(--bg)}.wkgrid.lt small{color:var(--mut);opacity:1}.wkgrid.lt b{font-size:18px}.wkmap{width:100%;height:auto;max-height:28vh;display:block;margin-top:10px}
+.wkrow{margin-top:8px;padding:8px 12px;border-radius:12px;background:var(--card)}.wkrow summary{cursor:pointer;min-height:32px}.wkgo{width:100%;margin-top:8px}
+.wklock{position:absolute;inset:0;background:rgba(0,20,70,.92);display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:28px;font-weight:800;color:#fff;touch-action:none;user-select:none;-webkit-user-select:none}.wklock p{margin:4px}.wklock i{display:block;height:6px;width:0;background:var(--gold);border-radius:3px;margin-top:16px;max-width:240px;align-self:center}
+#walker{position:fixed;inset:0;z-index:21;background:#00267f;color:#fff;display:flex;flex-direction:column;padding:calc(12px + env(safe-area-inset-top)) 18px calc(16px + env(safe-area-inset-bottom));overflow:auto}#walker[hidden]{display:none}
 #player{position:fixed;inset:0;z-index:20;background:#00267f;color:#fff;display:flex;flex-direction:column;padding:calc(12px + env(safe-area-inset-top)) 18px calc(16px + env(safe-area-inset-bottom));overflow:auto}
 #player.rest{background:#0b1433}#player.done{background:#00267f}
 .pl-top{display:flex;justify-content:space-between;align-items:center;gap:8px}.pl-top button{background:rgba(255,255,255,.14);color:#fff;min-height:40px;padding:0 14px}
@@ -506,7 +515,7 @@ dialog.ph{border:0;border-radius:14px;padding:0;max-width:min(92vw,560px);backgr
 .toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:30;background:#121a33;color:#fff;border-radius:12px;padding:8px 8px 8px 16px;display:flex;gap:10px;align-items:center;box-shadow:0 8px 24px rgba(0,0,0,.25);max-width:calc(100% - 32px)}
 .toast button{background:var(--gold);color:#121a33}
 </style>
-<div id="player" hidden data-k></div>
+<div id="player" hidden data-k></div><div id="walker" hidden data-k></div>
 <dialog class="ph" id="phview" data-k><img alt="Meal photo"><div><button type="button" id="phdel" style="color:var(--bad)">Delete photo</button><button type="button" class="go" id="phclose">Close</button></div></dialog>
 <div class="toast" id="toast" hidden data-k><span id="tmsg"></span><button id="tundo">Undo</button></div>
 
@@ -1640,7 +1649,88 @@ $('#together').addEventListener('change',e=>{const t=e.target;if(t.id==='tgname'
 $('#together').addEventListener('toggle',e=>{const d=e.target.closest?.('[data-tgd]');if(d)S.palOpen=d.open?d.dataset.tgd:null},true);
 // opened from a shared link: add the day, then tidy the address bar
 if(/^#p=/.test(location.hash)){const h=location.hash;try{history.replaceState(null,'','#today')}catch(e){}addShared(h).then(ok=>{if(ok)go('today');setTimeout(()=>$('#together')?.scrollIntoView({behavior:'smooth',block:'start'}),300)})}
-function all(){renderTogether();renderNow();renderPlans();renderQuick();renderPlate();renderCoach();renderWater();renderNotify();renderTabs();renderTop();renderChips();renderSearch();renderSel();renderLog();renderTrain();renderKegel();renderVoice();renderFast();renderPortions();renderWeek();renderWeight()}
+// ---------- GPS walk tracker: distance, time, pace, climb, incline, steps and calories, all worked out on the phone ----------
+// Nothing leaves the phone: the route is kept only in this app's own storage.
+const WKR={};let WK=null;
+const hav=(a,b)=>{const R=6371000,r=Math.PI/180,dl=(b[0]-a[0])*r,dn=(b[1]-a[1])*r,x=Math.sin(dl/2)**2+Math.cos(a[0]*r)*Math.cos(b[0]*r)*Math.sin(dn/2)**2;return 2*R*Math.asin(Math.sqrt(x))};
+const strideM=()=>{const m=me();const cm=m?.cm||((+S.prof.ft||0)*12+(+S.prof.inch||0))*2.54;return cm>120?cm*.415/100:.75};
+// ACSM walking equation: oxygen for moving forward, for climbing, and for being alive; 5 cal per litre of oxygen
+const walkKcal=(dist,climb,min)=>Math.round((.1*dist+1.8*climb+3.5*min)*latestKg()/1000*5);
+const wkMin=()=>WK?((WK.pausedAt||Date.now())-WK.t0-WK.paused)/6e4:0;
+const fmtPace=(min,m)=>{if(m<50)return'–';const p=min/(m/1000);return `${Math.floor(p)}:${String(Math.round(p%1*60)).padStart(2,'0')} /km`};
+function wkStart(){if(!('geolocation' in navigator)){toast('This phone or browser cannot use GPS.');return}
+ WK={t0:Date.now(),paused:0,pausedAt:null,pts:[],dist:0,gain:0,loss:0,altS:null,altRef:null,hasAlt:false,acc:null,last:null,gapM:0,gapMin:0,steps:0,motion:false,mag:null,avg:null,below:true,lastStep:0,lock:false,fin:false,err:null,hidAt:null};
+ try{if(typeof DeviceMotionEvent!=='undefined'&&DeviceMotionEvent.requestPermission)DeviceMotionEvent.requestPermission().then(r=>{if(r==='granted')addEventListener('devicemotion',wkMotion)}).catch(()=>{});else addEventListener('devicemotion',wkMotion)}catch(e){}
+ WK.watch=navigator.geolocation.watchPosition(wkFix,e=>{if(!WK)return;WK.err=e.code===1?'denied':'nofix';wkRender()},{enableHighAccuracy:true,maximumAge:0,timeout:30000});
+ $('#walker').hidden=false;document.body.style.overflow='hidden';keepAwake(true);wkRender();WKR.iv=setInterval(()=>{if(WK&&!WK.fin)wkLive()},1000)}
+function wkFix(p){if(!WK||WK.fin)return;const c=p.coords,t=p.timestamp||Date.now();WK.err=null;WK.acc=Math.round(c.accuracy);
+ if(WK.pausedAt){WK.last=null;wkLive();return}
+ if(c.accuracy>35){wkLive();return}
+ const pt=[c.latitude,c.longitude,c.altitude,t];
+ if(!WK.last){WK.last=pt;WK.pts.push(pt);wkAlt(c.altitude);wkLive();return}
+ const d=hav(WK.last,pt),dt=(t-WK.last[3])/1000;
+ if(d<Math.max(4,c.accuracy*.6)){wkLive();return}
+ if(d/dt>8){if(dt<60){wkLive();return}}
+ if(dt>=60){WK.gapM+=d;WK.gapMin+=dt/60}
+ WK.dist+=d;WK.last=pt;WK.pts.push(pt);wkAlt(c.altitude);wkLive()}
+// GPS height jumps around by several metres, so it is smoothed and only counted once it has moved 3 m
+function wkAlt(a){if(a==null||!isFinite(a))return;WK.hasAlt=true;WK.altS=WK.altS==null?a:WK.altS+.25*(a-WK.altS);const s=WK.altS;WK.pts[WK.pts.length-1][4]=s;
+ if(WK.altRef==null){WK.altRef=s;return}const d=s-WK.altRef;if(d>=3){WK.gain+=d;WK.altRef=s}else if(d<=-3){WK.loss-=d;WK.altRef=s}}
+// steps from the motion sensor: a step is a bounce in the phone's acceleration, at least 0.3 s after the last one
+function wkMotion(e){if(!WK||WK.pausedAt||WK.fin)return;const a=e.accelerationIncludingGravity;if(!a||a.x==null)return;WK.motion=true;
+ const m=Math.hypot(a.x,a.y,a.z);WK.mag=WK.mag==null?m:WK.mag+.3*(m-WK.mag);WK.avg=WK.avg==null?m:WK.avg+.02*(m-WK.avg);const now=Date.now();
+ if(WK.below&&WK.mag>WK.avg+1.1&&now-WK.lastStep>300){WK.steps++;WK.lastStep=now;WK.below=false}else if(WK.mag<WK.avg)WK.below=true}
+const wkStepsEst=()=>Math.round(WK.dist/strideM());
+// steps: the sensor count when the phone is moving with you, else an estimate from distance and your height
+const wkSteps=()=>{const est=wkStepsEst();return WK.motion&&WK.steps>=est*.5&&WK.steps<=est*1.6+60?{n:WK.steps,src:'counted'}:{n:est,src:'estimated'}};
+// incline over the last 60 m or so of the route
+function wkGrade(){const P=WK.pts.filter(p=>p[4]!=null);if(P.length<3)return null;const e=P[P.length-1];let h=0;for(let i=P.length-2;i>=0;i--){h+=hav(P[i+1],P[i]);if(h>=60)return Math.round((e[4]-P[i][4])/h*100)}return null}
+function wkRoute(pts,w=300,h=150,col='currentColor'){if(pts.length<2)return'';const la=pts.map(p=>p[0]),lo=pts.map(p=>p[1]),k=Math.cos(la[0]*Math.PI/180),x0=Math.min(...lo),x1=Math.max(...lo),y0=Math.min(...la),y1=Math.max(...la),sx=(x1-x0)*k||1e-9,sy=(y1-y0)||1e-9,sc=Math.min((w-20)/sx,(h-20)/sy),ox=(w-sx*sc)/2,oy=(h-sy*sc)/2;
+ const P=pts.map(p=>[ox+(p[1]-x0)*k*sc,h-oy-(p[0]-y0)*sc]),s=P[0],e=P.at(-1);
+ return `<svg viewBox="0 0 ${w} ${h}" class="wkmap" aria-label="Route"><polyline points="${P.map(q=>q.map(v=>v.toFixed(1)).join(',')).join(' ')}" fill="none" stroke="${col}" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="${s[0]}" cy="${s[1]}" r="6" fill="#5ad08b"/><circle cx="${e[0]}" cy="${e[1]}" r="6" fill="#ffc726"/></svg>`}
+function wkStats(){const min=wkMin(),st=wkSteps();return{min,km:WK.dist/1000,kcal:walkKcal(WK.dist,WK.gain,min),st}}
+function wkLive(){if(!WK||WK.fin||$('#walker').hidden)return;const L=wkStats(),g=wkGrade(),q=id=>$('#'+id);if(!q('wk-km')){wkRender();return}
+ q('wk-km').textContent=L.km.toFixed(2);q('wk-t').textContent=fmt(L.min*60);q('wk-pace').textContent=fmtPace(L.min,WK.dist);
+ q('wk-st').textContent=L.st.n.toLocaleString();q('wk-sts').textContent=L.st.src==='counted'?'counted by the motion sensor':'estimated from distance and your height';
+ q('wk-kc').textContent=L.kcal;q('wk-up').textContent=WK.hasAlt?`↑ ${Math.round(WK.gain)} m  ↓ ${Math.round(WK.loss)} m`:'not reported by this phone';
+ q('wk-gr').textContent=g==null?'–':g>=2?`${g}% uphill`:g<=-2?`${-g}% downhill`:'flat';
+ q('wk-gps').innerHTML=WK.err==='denied'?'⚠️ Location is blocked. Allow location for this app in your phone settings, then start again.':WK.err?'⚠️ Looking for GPS… step outside, away from buildings.':WK.acc==null?'Finding GPS…':WK.acc>35?`⚠️ Weak GPS (±${WK.acc} m): waiting for a better signal`:`GPS good (±${WK.acc} m)`;
+ q('wk-map').innerHTML=wkRoute(WK.pts)}
+function wkRender(){const box=$('#walker');if(!WK){box.hidden=true;box.innerHTML='';return}
+ if(WK.fin){const L=WK.sum;box.innerHTML=`<div class="pl-main"><p class="pl-kicker">Walk done</p><p class="pl-name">${L.km.toFixed(2)} km</p><div style="width:100%;max-width:420px;color:#fff">${wkRoute(WK.pts)}</div>
+  <div class="wkgrid"><div><small>Time</small><b>${fmt(L.min*60)}</b></div><div><small>Pace</small><b>${fmtPace(L.min,WK.dist)}</b></div><div><small>Steps</small><b>${L.st.n.toLocaleString()}</b></div><div><small>Calories</small><b>${L.kcal}</b></div><div><small>Climbed</small><b>${WK.hasAlt?Math.round(WK.gain)+' m':'–'}</b></div><div><small>Fat equivalent</small><b>${fatTxt(L.kcal).split(" (")[0]}</b></div></div>
+  ${WK.gapMin>=1?`<p style="opacity:.85;max-width:420px;margin:8px 0 0">The app was closed or the screen was off for about ${Math.round(WK.gapMin)} min, so that part is a straight line between the two points and may be a bit short.</p>`:''}
+  <p style="opacity:.85;max-width:420px;margin:8px 0 0">${L.st.src==='counted'?'Steps counted by the motion sensor.':'Steps estimated from the distance and your height.'} Calories include the hills you climbed.</p></div>
+  <div class="pl-acts">${L.km>=.05?`<button type="button" class="gold" data-wk="save">✓ Save walk</button>`:'<p style="text-align:center;opacity:.85;margin:0">Too short to save.</p>'}<button type="button" class="ghost" data-wk="discard">Discard</button></div>`;return}
+ box.innerHTML=`<div class="pl-top"><button type="button" data-wk="finish">■ Finish</button><span class="num" style="font-weight:700">🐕 Walk</span><button type="button" data-wk="lock" aria-label="Pocket lock">🔒</button></div>
+ <div class="pl-main"><p class="pl-kicker">${WK.pausedAt?'Paused':'Walking'}</p><p class="wkbig"><span id="wk-km">0.00</span><small> km</small></p>
+ <div class="wkgrid"><div><small>Time</small><b id="wk-t">0</b></div><div><small>Pace</small><b id="wk-pace">–</b></div><div><small>Steps</small><b id="wk-st">0</b></div><div><small>Calories</small><b id="wk-kc">0</b></div><div><small>Incline now</small><b id="wk-gr">–</b></div><div><small>Hills</small><b id="wk-up" style="font-size:16px">–</b></div></div>
+ <p id="wk-sts" style="opacity:.75;font-size:13px;margin:4px 0 0"></p><div id="wk-map" style="width:100%;max-width:420px;color:#fff"></div><p id="wk-gps" style="opacity:.85;font-size:14px;margin:6px 0 0"></p>
+ <p style="opacity:.75;font-size:13px;max-width:420px;margin:6px 0 0">Keep the app open: the screen stays on. Tap 🔒 before it goes in your pocket so nothing gets pressed.</p></div>
+ <div class="pl-acts"><button type="button" class="gold" data-wk="pause">${WK.pausedAt?'▶ Resume':'❚❚ Pause'}</button></div>
+ ${WK.lock?'<div class="wklock" data-wk="unlock"><p>🔒 Locked</p><p style="font-size:16px;opacity:.8">Press and hold for 2 seconds to unlock</p><i id="wk-hold"></i></div>':''}`;wkLive()}
+function wkStop(){if(!WK)return;try{navigator.geolocation.clearWatch(WK.watch)}catch(e){}removeEventListener('devicemotion',wkMotion);clearInterval(WKR.iv)}
+function wkClose(){wkStop();WK=null;wkRender();document.body.style.overflow='';keepAwake(false)}
+$('#walker').addEventListener('click',e=>{const b=e.target.closest('[data-wk]');if(!b||!WK)return;const a=b.dataset.wk;
+ if(a==='pause'){if(WK.pausedAt){WK.paused+=Date.now()-WK.pausedAt;WK.pausedAt=null}else WK.pausedAt=Date.now();wkRender()}
+ if(a==='lock'){WK.lock=true;wkRender()}
+ if(a==='finish'){if(WK.dist<50&&!confirm('Finish this walk?'))return;if(!WK.pausedAt)WK.pausedAt=Date.now();wkStop();WK.sum=wkStats();WK.fin=true;WK.lock=false;wkRender()}
+ if(a==='discard'){if(WK.sum.km<.05||confirm('Discard this walk?'))wkClose()}
+ if(a==='save'){const L=WK.sum,k=key(new Date(WK.t0)),min=Math.max(1,Math.round(L.min)),
+   route=[];WK.pts.forEach(p=>{if(!route.length||hav(route.at(-1),p)>=15)route.push([+p[0].toFixed(5),+p[1].toFixed(5)])});
+  (S.ex[k]??=[]).push({id:Date.now().toString(36),kind:'cardio',name:`Walk, ${L.km.toFixed(2)} km${WK.hasAlt&&WK.gain>=5?`, ↑${Math.round(WK.gain)} m`:''}`,min,kcal:L.kcal,km:+L.km.toFixed(2),steps:L.st.n});
+  S.walks??=[];S.walks.unshift({d:k,t0:WK.t0,km:+L.km.toFixed(2),min,gain:WK.hasAlt?Math.round(WK.gain):null,steps:L.st.n,ss:L.st.src,kcal:L.kcal,route:route.slice(0,400)});S.walks=S.walks.slice(0,30);
+  wkClose();save();toast(`Walk saved: ${L.km.toFixed(2)} km, ${L.kcal} cal.`)}});
+// press and hold to unlock, so a pocket cannot do it
+let wkHold=null;
+$('#walker').addEventListener('pointerdown',e=>{if(!WK||!WK.lock||!e.target.closest('.wklock'))return;const i=$('#wk-hold');if(i){i.style.transition='width 2s linear';i.style.width='100%'}wkHold=setTimeout(()=>{WK.lock=false;wkRender()},2000)});
+['pointerup','pointercancel','pointerleave'].forEach(t=>$('#walker').addEventListener(t,()=>{clearTimeout(wkHold);const i=$('#wk-hold');if(i){i.style.transition='none';i.style.width='0'}}));
+document.addEventListener('visibilitychange',()=>{if(WK&&!WK.fin&&document.visibilityState==='visible'){keepAwake(true);wkRender()}});
+function renderWalks(){const box=$('#gpswalks');if(!box)return;const W=S.walks||[];const wk=W.filter(w=>weekKeys(TODAY).includes(w.d)),km=wk.reduce((a,w)=>a+w.km,0);
+ box.innerHTML=W.length?`<h3 style="margin:16px 0 6px">Your tracked walks</h3><p class="mut" style="margin:0 0 6px">This week: <b>${km.toFixed(1)} km</b> in ${wk.length} walk${wk.length===1?'':'s'}${wk.length?`, ${wk.reduce((a,w)=>a+w.steps,0).toLocaleString()} steps`:''}.</p>
+ ${W.slice(0,5).map((w,i)=>`<details class="wkrow"><summary><b>${w.km.toFixed(2)} km</b> · ${w.min} min · ${parse(w.d).toLocaleDateString(undefined,{weekday:'short',day:'numeric',month:'short'})}</summary><div class="wkgrid lt"><div><small>Pace</small><b>${fmtPace(w.min,w.km*1000)}</b></div><div><small>Steps</small><b>${w.steps.toLocaleString()}</b></div><div><small>Calories</small><b>${w.kcal}</b></div><div><small>Climbed</small><b>${w.gain!=null?w.gain+' m':'–'}</b></div></div><div style="color:var(--blue);max-width:360px">${wkRoute(w.route||[])}</div></details>`).join('')}`:''}
+$('#wkgo').onclick=wkStart;
+function all(){renderWalks();renderTogether();renderNow();renderPlans();renderQuick();renderPlate();renderCoach();renderWater();renderNotify();renderTabs();renderTop();renderChips();renderSearch();renderSel();renderLog();renderTrain();renderKegel();renderVoice();renderFast();renderPortions();renderWeek();renderWeight()}
 
 // ---------- training ----------
 const U=()=>S.unit==='kg'?'kg':'lb',disp=kg=>U()==='lb'?kg*2.20462:kg,undisp=v=>U()==='lb'?v/2.20462:v;
