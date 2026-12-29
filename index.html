@@ -282,6 +282,8 @@ dialog.ph{border:0;border-radius:14px;padding:0;max-width:min(92vw,560px);backgr
  <h2>Walks and cardio</h2>
  <p class="mut" style="margin:0 0 8px">Walking is the quiet engine of 2 lb a week. Aim for a brisk 30–45 minutes on non-training days.</p>
  <div class="row"><select id="ctype" aria-label="Activity"></select><input id="cmin" type="number" inputmode="numeric" placeholder="Minutes" aria-label="Minutes"></div>
+ <div class="row" style="margin-top:8px"><input id="ckm" type="number" inputmode="decimal" step="any" min="0" placeholder="km (optional)" aria-label="Distance in km"><input id="csteps" type="number" inputmode="numeric" min="0" placeholder="Steps (optional)" aria-label="Steps"></div>
+ <p class="mut" style="margin:6px 0 8px;font-size:14px">Walked with Samsung Health or a watch? Type its minutes, km and steps here. Calories are worked out from your weight, not copied, so they are not counted twice.</p>
  <button class="go" id="cadd">Log activity</button>
  <button class="gold wkgo" id="wkgo" type="button">📍 Track a walk with GPS</button>
  <p class="mut" style="margin:6px 0 0;font-size:14px">Measures distance, pace, hills, steps and calories as you go, and logs it when you finish. Your route stays on this phone.</p>
@@ -1718,8 +1720,8 @@ $('#walker').addEventListener('click',e=>{const b=e.target.closest('[data-wk]');
  if(a==='discard'){if(WK.sum.km<.05||confirm('Discard this walk?'))wkClose()}
  if(a==='save'){const L=WK.sum,k=key(new Date(WK.t0)),min=Math.max(1,Math.round(L.min)),
    route=[];WK.pts.forEach(p=>{if(!route.length||hav(route.at(-1),p)>=15)route.push([+p[0].toFixed(5),+p[1].toFixed(5)])});
-  (S.ex[k]??=[]).push({id:Date.now().toString(36),kind:'cardio',name:`Walk, ${L.km.toFixed(2)} km${WK.hasAlt&&WK.gain>=5?`, ↑${Math.round(WK.gain)} m`:''}`,min,kcal:L.kcal,km:+L.km.toFixed(2),steps:L.st.n});
-  S.walks??=[];S.walks.unshift({d:k,t0:WK.t0,km:+L.km.toFixed(2),min,gain:WK.hasAlt?Math.round(WK.gain):null,steps:L.st.n,ss:L.st.src,kcal:L.kcal,route:route.slice(0,400)});S.walks=S.walks.slice(0,30);
+  const xid=Date.now().toString(36);(S.ex[k]??=[]).push({id:xid,kind:'cardio',name:`Walk, ${L.km.toFixed(2)} km${WK.hasAlt&&WK.gain>=5?`, ↑${Math.round(WK.gain)} m`:''}`,min,kcal:L.kcal,km:+L.km.toFixed(2),steps:L.st.n});
+  S.walks??=[];S.walks.unshift({x:xid,d:k,t0:WK.t0,km:+L.km.toFixed(2),min,gain:WK.hasAlt?Math.round(WK.gain):null,steps:L.st.n,ss:L.st.src,kcal:L.kcal,route:route.slice(0,400)});S.walks=S.walks.slice(0,30);
   wkClose();save();toast(`Walk saved: ${L.km.toFixed(2)} km, ${L.kcal} cal.`)}});
 // press and hold to unlock, so a pocket cannot do it
 let wkHold=null;
@@ -2652,8 +2654,14 @@ $('#tdone').onclick=()=>{const done=Object.entries(draft).filter(([,r])=>r&&r.so
  const min=Math.max(5,+$("#tmin").value||30),kcal=Math.round(5*latestKg()*min/60),ups=[],downs=[];
  const detail=done.map(([k,r])=>{const X=exOf(k),L=X.L,i=X.i,n=X.n,t=X.tg,reps=r.filter(v=>v>0);if(!X.alt&&reps.length>=3&&reps.every(v=>v>=t)&&i<L.length-1&&!(k==='fin'&&(me()?.bmi||0)>=30)){S.lv[k]=i+1;ups.push(L[i+1][0])}else if(!X.alt&&reps.length&&reps.every(v=>v<t*.5)&&i>0){S.lv[k]=i-1;downs.push(L[i-1][0])}return `${n} ${reps.join('/')}`}).join(' · ');
  draft={};addEx({kind:'cal',name:'Calisthenics workout',min,kcal,detail});toast((ups.length?`Workout saved. Level up: ${ups.join(', ')}`:`Workout saved: about ${kcal} cal burned`)+(downs.length?`. Next time, an easier start: ${downs.join(', ')}`:''))};
-$('#cadd').onclick=()=>{const i=+$('#ctype').value,min=+$('#cmin').value;if(!(min>0&&min<600))return;const [n,met]=CARDIO[i];$('#cmin').value='';addEx({kind:'cardio',name:n,min,kcal:Math.round(met*latestKg()*min/60)})};
-$('#exlog').onclick=e=>{const b=e.target.closest('[data-xdel]');if(!b)return;const L=S.ex[day],i=L.findIndex(x=>x.id===b.dataset.xdel),[it]=L.splice(i,1);save(5000);toast(`Removed ${it.name}`,()=>{L.splice(i,0,it);save()})};
+$('#cadd').onclick=()=>{const i=+$('#ctype').value,min=+$('#cmin').value;if(!(min>0&&min<600)){toast('Type the minutes first');return}const [n,met]=CARDIO[i],km=+$('#ckm').value||0,steps=Math.round(+$('#csteps').value||0),walk=/walk/i.test(n);
+ if(km&&walk&&km/(min/60)>9){toast('That is faster than walking. Check the km and minutes, or pick Jog or Run.');return}
+ // a walk with its distance: same walking formula as the GPS tracker; otherwise by the activity's effort level
+ const kcal=km&&walk?walkKcal(km*1000,0,min):Math.round(met*latestKg()*min/60),o={kind:'cardio',name:km?`${n}, ${km} km`:n,min,kcal};if(km)o.km=km;if(steps)o.steps=steps;
+ ['#cmin','#ckm','#csteps'].forEach(x=>$(x).value='');o.id=Date.now().toString(36)+Math.random().toString(36).slice(2,6);addEx(o);
+ if(walk&&km){S.walks??=[];S.walks.unshift({x:o.id,d:day,t0:Date.now(),km:+km.toFixed(2),min,gain:null,steps:steps||Math.round(km*1000/strideM()),ss:steps?'typed':'estimated',kcal,route:[]});S.walks=S.walks.slice(0,30);save()}
+ toast(`Logged: ${o.name}, ${min} min, ${kcal} cal.`)};
+$('#exlog').onclick=e=>{const b=e.target.closest('[data-xdel]');if(!b)return;const L=S.ex[day],i=L.findIndex(x=>x.id===b.dataset.xdel),[it]=L.splice(i,1);const W=S.walks||[],wi=W.findIndex(w=>w.x===it.id),[wk]=wi>=0?W.splice(wi,1):[];save(5000);toast(`Removed ${it.name}`,()=>{L.splice(i,0,it);if(wk)W.splice(wi,0,wk);save()})};
 $('#units').onclick=e=>{const b=e.target.closest('[data-u]');if(b){S.unit=b.dataset.u;save()}};
 
 // ask Claude: by description or by photo. Items are matched to this app's foods so numbers stay consistent.
